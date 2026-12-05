@@ -1,0 +1,876 @@
+{
+  "version": "1.3",
+  "date": "2026-12-05",
+  "baseline": "V1.2普通通关：仅需铺满",
+  "revised": "V1.3通关：铺满且全部出场偏好满足",
+  "method": "固定MRV格子搜索；先展开候选最少的未覆盖格；带身份布局计数；最多10000解/1000000节点。单步研究枚举初始局部合法放置，检查不挪动该猫是否有通关延续；每分支最多100000节点。",
+  "limitations": [
+    "搜索顺序与布局数不是人的思考时间",
+    "新增约束也可能帮助人推理，不能仅凭解数宣称难度翻倍",
+    "局部合法指几何合法且当前已能判断的需求不冲突；伙伴未出场属于待满足",
+    "exhaustive=false的解数是搜索下界；单步unresolved保留为未知",
+    "新版候选经过搜索代理筛选，因此搜索指标含筛选偏向，真人验证尚未开展"
+  ],
+  "report": [
+    {
+      "id": 1,
+      "old": {
+        "cats": 2,
+        "cells": 6,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 2,
+          "exhaustive": true,
+          "nodes": 6,
+          "deadEnds": 1,
+          "firstSolutionNodes": 4
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 9,
+          "viable": 4,
+          "doomed": 5,
+          "unresolved": 0,
+          "doomedRate": 0.5555555555555556,
+          "searchNodes": 13
+        }
+      },
+      "new": {
+        "cats": 4,
+        "cells": 14,
+        "mandatoryPreferences": 1,
+        "search": {
+          "solutions": 3,
+          "exhaustive": true,
+          "nodes": 35,
+          "deadEnds": 15,
+          "firstSolutionNodes": 25
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 50,
+          "viable": 8,
+          "doomed": 42,
+          "unresolved": 0,
+          "doomedRate": 0.84,
+          "searchNodes": 160
+        }
+      }
+    },
+    {
+      "id": 2,
+      "old": {
+        "cats": 3,
+        "cells": 10,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 2,
+          "exhaustive": true,
+          "nodes": 16,
+          "deadEnds": 6,
+          "firstSolutionNodes": 7
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 25,
+          "viable": 6,
+          "doomed": 19,
+          "unresolved": 0,
+          "doomedRate": 0.76,
+          "searchNodes": 54
+        }
+      },
+      "new": {
+        "cats": 4,
+        "cells": 14,
+        "mandatoryPreferences": 2,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 10,
+          "deadEnds": 3,
+          "firstSolutionNodes": 8
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 32,
+          "viable": 4,
+          "doomed": 28,
+          "unresolved": 0,
+          "doomedRate": 0.875,
+          "searchNodes": 71
+        }
+      }
+    },
+    {
+      "id": 3,
+      "old": {
+        "cats": 3,
+        "cells": 10,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 4,
+          "exhaustive": true,
+          "nodes": 19,
+          "deadEnds": 6,
+          "firstSolutionNodes": 8
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 25,
+          "viable": 10,
+          "doomed": 15,
+          "unresolved": 0,
+          "doomedRate": 0.6,
+          "searchNodes": 57
+        }
+      },
+      "new": {
+        "cats": 4,
+        "cells": 16,
+        "mandatoryPreferences": 2,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 11,
+          "deadEnds": 4,
+          "firstSolutionNodes": 5
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 44,
+          "viable": 4,
+          "doomed": 40,
+          "unresolved": 0,
+          "doomedRate": 0.9090909090909091,
+          "searchNodes": 69
+        }
+      }
+    },
+    {
+      "id": 4,
+      "old": {
+        "cats": 4,
+        "cells": 14,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 8,
+          "exhaustive": true,
+          "nodes": 53,
+          "deadEnds": 20,
+          "firstSolutionNodes": 5
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 52,
+          "viable": 16,
+          "doomed": 36,
+          "unresolved": 0,
+          "doomedRate": 0.6923076923076923,
+          "searchNodes": 184
+        }
+      },
+      "new": {
+        "cats": 5,
+        "cells": 18,
+        "mandatoryPreferences": 2,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 49,
+          "deadEnds": 24,
+          "firstSolutionNodes": 27
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 88,
+          "viable": 5,
+          "doomed": 83,
+          "unresolved": 0,
+          "doomedRate": 0.9431818181818182,
+          "searchNodes": 297
+        }
+      }
+    },
+    {
+      "id": 5,
+      "old": {
+        "cats": 4,
+        "cells": 14,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 2,
+          "exhaustive": true,
+          "nodes": 9,
+          "deadEnds": 1,
+          "firstSolutionNodes": 7
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 47,
+          "viable": 6,
+          "doomed": 41,
+          "unresolved": 0,
+          "doomedRate": 0.8723404255319149,
+          "searchNodes": 88
+        }
+      },
+      "new": {
+        "cats": 5,
+        "cells": 18,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 21,
+          "deadEnds": 10,
+          "firstSolutionNodes": 11
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 88,
+          "viable": 5,
+          "doomed": 83,
+          "unresolved": 0,
+          "doomedRate": 0.9431818181818182,
+          "searchNodes": 170
+        }
+      }
+    },
+    {
+      "id": 6,
+      "old": {
+        "cats": 4,
+        "cells": 14,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 2,
+          "exhaustive": true,
+          "nodes": 8,
+          "deadEnds": 1,
+          "firstSolutionNodes": 6
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 32,
+          "viable": 6,
+          "doomed": 26,
+          "unresolved": 0,
+          "doomedRate": 0.8125,
+          "searchNodes": 61
+        }
+      },
+      "new": {
+        "cats": 6,
+        "cells": 20,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 30,
+          "deadEnds": 17,
+          "firstSolutionNodes": 10
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 105,
+          "viable": 6,
+          "doomed": 99,
+          "unresolved": 0,
+          "doomedRate": 0.9428571428571428,
+          "searchNodes": 432
+        }
+      }
+    },
+    {
+      "id": 7,
+      "old": {
+        "cats": 4,
+        "cells": 14,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 4,
+          "exhaustive": true,
+          "nodes": 22,
+          "deadEnds": 6,
+          "firstSolutionNodes": 9
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 39,
+          "viable": 9,
+          "doomed": 30,
+          "unresolved": 0,
+          "doomedRate": 0.7692307692307693,
+          "searchNodes": 93
+        }
+      },
+      "new": {
+        "cats": 6,
+        "cells": 20,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 26,
+          "deadEnds": 12,
+          "firstSolutionNodes": 9
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 118,
+          "viable": 6,
+          "doomed": 112,
+          "unresolved": 0,
+          "doomedRate": 0.9491525423728814,
+          "searchNodes": 416
+        }
+      }
+    },
+    {
+      "id": 8,
+      "old": {
+        "cats": 4,
+        "cells": 14,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 7,
+          "deadEnds": 2,
+          "firstSolutionNodes": 5
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 34,
+          "viable": 4,
+          "doomed": 30,
+          "unresolved": 0,
+          "doomedRate": 0.8823529411764706,
+          "searchNodes": 58
+        }
+      },
+      "new": {
+        "cats": 6,
+        "cells": 22,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 63,
+          "deadEnds": 29,
+          "firstSolutionNodes": 58
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 166,
+          "viable": 6,
+          "doomed": 160,
+          "unresolved": 0,
+          "doomedRate": 0.963855421686747,
+          "searchNodes": 777
+        }
+      }
+    },
+    {
+      "id": 9,
+      "old": {
+        "cats": 5,
+        "cells": 18,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 20,
+          "exhaustive": true,
+          "nodes": 192,
+          "deadEnds": 77,
+          "firstSolutionNodes": 7
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 85,
+          "viable": 35,
+          "doomed": 50,
+          "unresolved": 0,
+          "doomedRate": 0.5882352941176471,
+          "searchNodes": 703
+        }
+      },
+      "new": {
+        "cats": 6,
+        "cells": 22,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 49,
+          "deadEnds": 30,
+          "firstSolutionNodes": 39
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 150,
+          "viable": 6,
+          "doomed": 144,
+          "unresolved": 0,
+          "doomedRate": 0.96,
+          "searchNodes": 464
+        }
+      }
+    },
+    {
+      "id": 10,
+      "old": {
+        "cats": 5,
+        "cells": 18,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 16,
+          "exhaustive": true,
+          "nodes": 282,
+          "deadEnds": 143,
+          "firstSolutionNodes": 38
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 125,
+          "viable": 35,
+          "doomed": 90,
+          "unresolved": 0,
+          "doomedRate": 0.72,
+          "searchNodes": 1244
+        }
+      },
+      "new": {
+        "cats": 6,
+        "cells": 22,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 2,
+          "exhaustive": true,
+          "nodes": 62,
+          "deadEnds": 35,
+          "firstSolutionNodes": 18
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 150,
+          "viable": 8,
+          "doomed": 142,
+          "unresolved": 0,
+          "doomedRate": 0.9466666666666667,
+          "searchNodes": 478
+        }
+      }
+    },
+    {
+      "id": 11,
+      "old": {
+        "cats": 5,
+        "cells": 18,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 12,
+          "deadEnds": 3,
+          "firstSolutionNodes": 6
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 66,
+          "viable": 5,
+          "doomed": 61,
+          "unresolved": 0,
+          "doomedRate": 0.9242424242424242,
+          "searchNodes": 151
+        }
+      },
+      "new": {
+        "cats": 6,
+        "cells": 22,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 1,
+          "exhaustive": true,
+          "nodes": 47,
+          "deadEnds": 26,
+          "firstSolutionNodes": 32
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 150,
+          "viable": 6,
+          "doomed": 144,
+          "unresolved": 0,
+          "doomedRate": 0.96,
+          "searchNodes": 458
+        }
+      }
+    },
+    {
+      "id": 12,
+      "old": {
+        "cats": 6,
+        "cells": 20,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 13,
+          "exhaustive": true,
+          "nodes": 143,
+          "deadEnds": 52,
+          "firstSolutionNodes": 7
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 143,
+          "viable": 36,
+          "doomed": 107,
+          "unresolved": 0,
+          "doomedRate": 0.7482517482517482,
+          "searchNodes": 1382
+        }
+      },
+      "new": {
+        "cats": 6,
+        "cells": 22,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 2,
+          "exhaustive": true,
+          "nodes": 70,
+          "deadEnds": 43,
+          "firstSolutionNodes": 19
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 150,
+          "viable": 8,
+          "doomed": 142,
+          "unresolved": 0,
+          "doomedRate": 0.9466666666666667,
+          "searchNodes": 499
+        }
+      }
+    },
+    {
+      "id": 13,
+      "old": {
+        "cats": 6,
+        "cells": 20,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 46,
+          "exhaustive": true,
+          "nodes": 509,
+          "deadEnds": 195,
+          "firstSolutionNodes": 7
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 136,
+          "viable": 72,
+          "doomed": 64,
+          "unresolved": 0,
+          "doomedRate": 0.47058823529411764,
+          "searchNodes": 1533
+        }
+      },
+      "new": {
+        "cats": 7,
+        "cells": 24,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 14,
+          "exhaustive": true,
+          "nodes": 959,
+          "deadEnds": 505,
+          "firstSolutionNodes": 15
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 225,
+          "viable": 48,
+          "doomed": 177,
+          "unresolved": 0,
+          "doomedRate": 0.7866666666666666,
+          "searchNodes": 6705
+        }
+      }
+    },
+    {
+      "id": 14,
+      "old": {
+        "cats": 6,
+        "cells": 20,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 24,
+          "exhaustive": true,
+          "nodes": 320,
+          "deadEnds": 125,
+          "firstSolutionNodes": 8
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 145,
+          "viable": 53,
+          "doomed": 92,
+          "unresolved": 0,
+          "doomedRate": 0.6344827586206897,
+          "searchNodes": 1315
+        }
+      },
+      "new": {
+        "cats": 7,
+        "cells": 24,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 14,
+          "exhaustive": true,
+          "nodes": 838,
+          "deadEnds": 407,
+          "firstSolutionNodes": 120
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 195,
+          "viable": 47,
+          "doomed": 148,
+          "unresolved": 0,
+          "doomedRate": 0.7589743589743589,
+          "searchNodes": 5303
+        }
+      }
+    },
+    {
+      "id": 15,
+      "old": {
+        "cats": 6,
+        "cells": 20,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 10,
+          "exhaustive": true,
+          "nodes": 131,
+          "deadEnds": 50,
+          "firstSolutionNodes": 7
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 108,
+          "viable": 31,
+          "doomed": 77,
+          "unresolved": 0,
+          "doomedRate": 0.7129629629629629,
+          "searchNodes": 628
+        }
+      },
+      "new": {
+        "cats": 7,
+        "cells": 26,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 6,
+          "exhaustive": true,
+          "nodes": 309,
+          "deadEnds": 174,
+          "firstSolutionNodes": 60
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 199,
+          "viable": 18,
+          "doomed": 181,
+          "unresolved": 0,
+          "doomedRate": 0.9095477386934674,
+          "searchNodes": 2143
+        }
+      }
+    },
+    {
+      "id": 16,
+      "old": {
+        "cats": 6,
+        "cells": 20,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 12,
+          "exhaustive": true,
+          "nodes": 106,
+          "deadEnds": 35,
+          "firstSolutionNodes": 7
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 105,
+          "viable": 37,
+          "doomed": 68,
+          "unresolved": 0,
+          "doomedRate": 0.6476190476190476,
+          "searchNodes": 637
+        }
+      },
+      "new": {
+        "cats": 7,
+        "cells": 26,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 2,
+          "exhaustive": true,
+          "nodes": 144,
+          "deadEnds": 76,
+          "firstSolutionNodes": 84
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 205,
+          "viable": 9,
+          "doomed": 196,
+          "unresolved": 0,
+          "doomedRate": 0.9560975609756097,
+          "searchNodes": 1603
+        }
+      }
+    },
+    {
+      "id": 17,
+      "old": {
+        "cats": 6,
+        "cells": 20,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 18,
+          "exhaustive": true,
+          "nodes": 191,
+          "deadEnds": 70,
+          "firstSolutionNodes": 7
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 120,
+          "viable": 39,
+          "doomed": 81,
+          "unresolved": 0,
+          "doomedRate": 0.675,
+          "searchNodes": 793
+        }
+      },
+      "new": {
+        "cats": 7,
+        "cells": 26,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 5,
+          "exhaustive": true,
+          "nodes": 163,
+          "deadEnds": 81,
+          "firstSolutionNodes": 46
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 189,
+          "viable": 16,
+          "doomed": 173,
+          "unresolved": 0,
+          "doomedRate": 0.9153439153439153,
+          "searchNodes": 1656
+        }
+      }
+    },
+    {
+      "id": 18,
+      "old": {
+        "cats": 6,
+        "cells": 22,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 22,
+          "exhaustive": true,
+          "nodes": 402,
+          "deadEnds": 187,
+          "firstSolutionNodes": 14
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 159,
+          "viable": 46,
+          "doomed": 113,
+          "unresolved": 0,
+          "doomedRate": 0.710691823899371,
+          "searchNodes": 1487
+        }
+      },
+      "new": {
+        "cats": 7,
+        "cells": 26,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 8,
+          "exhaustive": true,
+          "nodes": 216,
+          "deadEnds": 105,
+          "firstSolutionNodes": 8
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 157,
+          "viable": 23,
+          "doomed": 134,
+          "unresolved": 0,
+          "doomedRate": 0.8535031847133758,
+          "searchNodes": 1853
+        }
+      }
+    },
+    {
+      "id": 19,
+      "old": {
+        "cats": 6,
+        "cells": 22,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 90,
+          "exhaustive": true,
+          "nodes": 992,
+          "deadEnds": 416,
+          "firstSolutionNodes": 7
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 181,
+          "viable": 111,
+          "doomed": 70,
+          "unresolved": 0,
+          "doomedRate": 0.3867403314917127,
+          "searchNodes": 2050
+        }
+      },
+      "new": {
+        "cats": 7,
+        "cells": 26,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 2,
+          "exhaustive": true,
+          "nodes": 99,
+          "deadEnds": 47,
+          "firstSolutionNodes": 90
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 162,
+          "viable": 9,
+          "doomed": 153,
+          "unresolved": 0,
+          "doomedRate": 0.9444444444444444,
+          "searchNodes": 1102
+        }
+      }
+    },
+    {
+      "id": 20,
+      "old": {
+        "cats": 7,
+        "cells": 26,
+        "mandatoryPreferences": 0,
+        "search": {
+          "solutions": 136,
+          "exhaustive": true,
+          "nodes": 2241,
+          "deadEnds": 1018,
+          "firstSolutionNodes": 17
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 249,
+          "viable": 120,
+          "doomed": 129,
+          "unresolved": 0,
+          "doomedRate": 0.5180722891566265,
+          "searchNodes": 4428
+        }
+      },
+      "new": {
+        "cats": 7,
+        "cells": 26,
+        "mandatoryPreferences": 3,
+        "search": {
+          "solutions": 2,
+          "exhaustive": true,
+          "nodes": 335,
+          "deadEnds": 169,
+          "firstSolutionNodes": 20
+        },
+        "firstMoves": {
+          "locallyPlausibleFirstMoves": 234,
+          "viable": 12,
+          "doomed": 222,
+          "unresolved": 0,
+          "doomedRate": 0.9487179487179487,
+          "searchNodes": 3246
+        }
+      }
+    }
+  ]
+}

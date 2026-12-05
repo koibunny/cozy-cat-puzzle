@@ -1,0 +1,108 @@
+{
+  "version": "0.2.0",
+  "date": "2026-12-05",
+  "status": "20关本地浏览器可玩版",
+  "content": {
+    "levels": 20,
+    "cats": 8,
+    "breeds": 6,
+    "validSolutions": 69
+  },
+  "rules": {
+    "passed": 14,
+    "failed": 0,
+    "command": "npm test"
+  },
+  "browser": {
+    "date": "2026-12-05",
+    "version": "0.2.0",
+    "scope": "本机Chrome软件WebGL与模拟触屏；非手机真机",
+    "checks": [
+      "20关菜单、逐关锁定、操作说明可访问",
+      "手机390×844首屏、4猫14格与3D渲染",
+      "越界松手返回待摆区",
+      "真实触摸拖放与90度旋转",
+      "拖动取消不改稳定布局",
+      "系统触摸取消恢复原布局",
+      "刷新恢复稳定存档",
+      "棋盘铺满但需求未满足时禁止收工",
+      "连续撤销恢复前两步",
+      "两阶段提示只展示，不代替玩家放置",
+      "通关就绪后重复提示不会报错",
+      "几何合法但挨着吵闹猫时安静需求失败",
+      "3关均通过实际指针操作完成、结算与下一关",
+      "完成后刷新不重复结算",
+      "全部20关实际指针拖放、伙伴需求、连续结算、终章读档和8猫图鉴解锁",
+      "七猫双行待摆区、20关滚动菜单在320×640、360×740、390×844可见",
+      "360×740与1440×960布局不溢出且操作栏可见"
+    ],
+    "errors": [],
+    "completed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "model": {
+      "models": 7,
+      "triangles": 189120,
+      "drawCalls": 208,
+      "geometries": 144,
+      "webgl": true
+    }
+  },
+  "finalArtAndStateCheck": {
+    "passed": true,
+    "scope": "以可复现的第20关存档夹具检查最终3D美术和图鉴；操作通关另见浏览器验证.json",
+    "model": {
+      "models": 7,
+      "triangles": 189120,
+      "drawCalls": 209,
+      "geometries": 145,
+      "webgl": true
+    },
+    "errors": []
+  },
+  "standalone": {
+    "passed": true,
+    "version": "0.2.0",
+    "scope": "从交付ZIP解压的独立目录启动，无node_modules，无外部网络资源",
+    "verifiedFiles": 17,
+    "levels": 20,
+    "model": {
+      "models": 4,
+      "triangles": 11164,
+      "drawCalls": 40,
+      "geometries": 42,
+      "webgl": true
+    },
+    "errors": [],
+    "external": []
+  },
+  "archive": {
+    "file": "交付/V0.2-猫咪挤一挤-新版猫咪20关可玩版.zip",
+    "bytes": 478719,
+    "sha256": "21ee5c12f92295044bf068fa1fec212fc47fc8f74741804443c7c981ed928489"
+  },
+  "limits": [
+    "尚未进行手机真机性能与真人难度验证",
+    "没有生成APK、接入TapTap或发布外网",
+    "3D角色已采用V2品种与体型；写实毛发细腻度未达到确认效果图"
+  ]
+}

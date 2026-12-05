@@ -1,0 +1,25 @@
+# Dependencies and generated local state
+**/node_modules/
+**/artifacts/
+**/playwright-report/
+**/test-results/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local credentials and machine settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vscode/
+.idea/
+
+# Downloaded reference media stay local; source links are in the analysis documents.
+/01-参考分析/*.mp4
+/01-参考分析/*.jpg
+/01-参考分析/X原帖元数据.json
+
+# Playable archives are distributed through GitHub Releases.
+/交付/*.zip

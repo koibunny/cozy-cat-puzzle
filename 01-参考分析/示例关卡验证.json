@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-05",
+  "scope": "仅验证策划中的示例布局，不代表游戏实现或全量关卡测试",
+  "boardWidth": 5,
+  "boardHeight": 4,
+  "sunCells": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ]
+  ],
+  "baseShapes": {
+    "A": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "B": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "C": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "D": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "E": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "F": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "perfect": {
+    "board": [
+      "B B B C C",
+      "B F F C C",
+      "D A A A A",
+      "D D E E E"
+    ],
+    "rotationOnlyShapes": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "D": true,
+      "E": true,
+      "F": true
+    },
+    "geometricallyComplete": true,
+    "sunCells": 2,
+    "comfort": {
+      "quiet": true,
+      "sun": true,
+      "buddy": true
+    },
+    "ordinaryClearEligible": true,
+    "perfectClearEligible": true
+  },
+  "ordinary": {
+    "board": [
+      "E E E D D",
+      "A A A A D",
+      "C C F F B",
+      "C C B B B"
+    ],
+    "rotationOnlyShapes": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "D": true,
+      "E": true,
+      "F": true
+    },
+    "geometricallyComplete": true,
+    "sunCells": 0,
+    "comfort": {
+      "quiet": true,
+      "sun": false,
+      "buddy": true
+    },
+    "ordinaryClearEligible": true,
+    "perfectClearEligible": false
+  }
+}

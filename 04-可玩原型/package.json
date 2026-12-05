@@ -1,0 +1,17 @@
+{
+  "name": "cozy-cat-puzzle",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-data.mjs",
+    "start": "node server.mjs",
+    "preview": "node start-preview.mjs --open",
+    "test": "node --test test/logic.test.mjs",
+    "test:ui": "node test/browser.mjs",
+    "package": "node scripts/package.mjs",
+    "test:standalone": "node test/standalone.mjs"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "@playwright/test": "1.65.2" }
+}

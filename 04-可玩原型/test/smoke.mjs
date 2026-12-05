@@ -1,0 +1,11 @@
+import {chromium} from '@playwright/test';
+import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
+fs.mkdirSync(new URL('../artifacts/',import.meta.url),{recursive:true});
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
+const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+await page.goto('http://127.0.0.1:4173/?test=1');await page.waitForSelector('[data-ready="true"]',{timeout:90000});await page.waitForTimeout(1200);
+await page.screenshot({path:fileURLToPath(new URL('../artifacts/01-初始界面.png',import.meta.url))});
+console.log(JSON.stringify({errors,model:await page.evaluate(()=>window.__CAT_TEST__.modelInfo()),layout:await page.evaluate(()=>({inner:innerHeight,scroll:document.documentElement.scrollHeight,canvas:document.getElementById('game-canvas').getBoundingClientRect().toJSON(),finish:document.getElementById('finish-button').getBoundingClientRect().toJSON()}))},null,2));
+await browser.close();if(errors.length)process.exitCode=1;

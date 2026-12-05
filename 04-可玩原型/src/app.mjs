@@ -1,0 +1,285 @@
+import {GameSession,orientedShape,poseCells} from './logic.mjs';
+import {CatScene} from './scene.mjs';
+const paths={
+  paw:'M8 14c-1-3 1-5 4-5s5 2 4 5c4 1 4 5 0 5-2 0-2-1-4-1s-2 1-4 1c-4 0-4-4 0-5ZM5 9c-2 0-3-4-1-5 2-1 4 4 1 5Zm5-3c-3 0-3-5-1-5 3 0 4 5 1 5Zm5 0c-3 0-2-5 0-5 3 0 3 5 0 5Zm4 3c-3 0-1-6 1-5 3 1 1 5-1 5Z',
+  grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  settings:'m10 3-1 3-3 1-2-1-2 4 2 2v3l-2 1 2 4 3-1 3 1 1 2h4l1-3 3-1 2 1 2-4-2-2v-3l2-1-2-4-3 1-3-1-1-2h-4Zm6 9a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+  cat:'m4 10 1-7 5 4h4l5-4 1 7v5c0 6-16 6-16 0v-5Zm4 3h.01M16 13h.01m-6 3 2 1 2-1',
+  sun:'M12 3v1m0 16v1M3 12h1m16 0h1M5.6 5.6l.7.7m11.4 11.4.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z',
+  rotate:'M20 8a8 8 0 1 0 0 8m0-8V3m0 5h-5',
+  return:'m9 6-6 6 6 6M3 12h12a5 5 0 0 0 0-10',
+  undo:'m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12',
+  bulb:'M8 16c0-3-3-3-3-7a7 7 0 0 1 14 0c0 4-3 4-3 7M8 17h8m-7 3h6m-5 2h4',
+  reset:'M20 10a8 8 0 0 0-14-5L3 8m0-5v5h5m-4 6a8 8 0 0 0 14 5l3-3m0 5v-5h-5',
+  check:'m5 12 5 5L20 6',
+  close:'m6 6 12 12M18 6 6 18',
+  quiet:'M5 9H2v6h3l5 4V5L5 9Zm10 0 6 6m0-6-6 6',
+  heart:'M12 20 3 11C-2 4 8 0 12 7c4-7 14-3 9 4l-9 9Z',
+  sound:'M5 9H2v6h3l5 4V5L5 9Zm10-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+};
+const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paths[name]??paths.paw)+'"/></svg>';
+const $=id=>document.getElementById(id);
+const icons=root=>(root??document).querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+icons();
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const STORAGE='cozy-cat-puzzle:v1.3:prototype';
+let config,game,scene,selected=null,pending=null,drag=null,hint=null,hintStage=0,activeMs=0,lastFrame=performance.now(),modalOpen=false,toastTimer,audioContext;
+let settings={sound:true,reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches};
+function preferenceText(id){
+  const cat=config.cats[id];
+  return cat.preference==='sun'?'想晒太阳 · 至少'+Math.ceil(config.shapes[cat.shape].length/2)+'格':cat.preference==='quiet'?'想安静 · 别挨着喇叭':cat.preference==='buddy'?'想挨着'+config.cats[cat.partner].name:cat.tags.includes('noisy')?'有点吵闹 · 会打扰面条':'不挑位置，刚好放下就舒服';
+}
+function toast(message,error=false,duration=2300){
+  const el=$('board-message');el.textContent=message;el.classList.toggle('toast-error',error);el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),duration);
+}
+function sound(kind){
+  if(!settings.sound)return;
+  try{
+    audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();
+    const t=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';
+    const initial=kind==='invalid'?210:kind==='finish'?440:kind==='select'?520:360;
+    osc.frequency.setValueAtTime(initial,t);osc.frequency.exponentialRampToValueAtTime(kind==='invalid'?150:initial*1.35,t+.09);
+    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.055,t+.015);gain.gain.exponentialRampToValueAtTime(.0001,t+.16);
+    osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+.18);
+  }catch{}
+}
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(game.serialize(activeMs,settings)));}catch{}}
+function displayPlacements(){if(!drag)return game.placements;return Object.fromEntries(Object.entries(game.placements).filter(([id])=>id!==drag.id));}
+function refresh(){
+  const level=game.level,placements=displayPlacements(),requirements=game.requirements(placements),met=requirements.filter(r=>r.met).length;
+  $('level-name').textContent=level.title;$('level-chip').innerHTML='第 '+String(level.id).padStart(2,'0')+' 关<span> / '+config.levels.length+'</span>';
+  $('app').classList.toggle('many-cats',level.catIds.length>4);
+  $('collection-count').textContent=game.discovered.length+'/8';
+  $('cell-count').textContent=level.availableCells.length;$('placed-count').textContent=Object.keys(placements).length+'/'+level.catIds.length;
+  $('play-area').classList.toggle('has-cats',Object.keys(placements).length>0);
+  $('need-count').textContent=met+'/'+requirements.length;$('needs-button').classList.toggle('all-met',met===requirements.length);
+  $('waiting-count').textContent=(level.catIds.length-Object.keys(placements).length)+'只在等位置';
+  $('undo-button').disabled=!game.history.length||Boolean(drag)||game.finished;
+  $('finish-button').disabled=!game.canFinish||Boolean(drag)||game.finished;
+  $('rotate-button').disabled=!selected||game.finished;$('return-button').disabled=!selected||!game.placements[selected]||Boolean(drag)||game.finished;
+  if(selected){
+    const cat=config.cats[selected],rotation=drag?.id===selected?drag.pose.rotation:game.placements[selected]?.rotation??game.trayRotations[selected];
+    $('selected-name').textContent=cat.name;
+    const requirement=requirements.find(r=>r.id===selected);
+    $('selected-description').textContent=cat.breed+' · '+(requirement?.met?'小要求已满足 ✓':preferenceText(selected));
+    $('selected-portrait').src=scene.thumbnail(selected,rotation);$('selected-portrait').hidden=false;
+  }else{$('selected-name').textContent='先选一只小猫';$('selected-description').textContent='拖进软垫，也可以选猫后点格子';$('selected-portrait').hidden=true;}
+  renderTray();scene.reducedMotion=settings.reducedMotion;scene.sync(game.placements,selected,drag);
+}
+function renderTray(){
+  const tray=$('cat-tray');
+  if(tray.dataset.level!==String(game.level.id)){
+    tray.innerHTML=game.level.catIds.map(id=>'<button class="cat-card" data-cat="'+id+'" aria-label="'+escape(config.cats[id].name)+'"><img draggable="false" alt=""><span class="cat-name">'+escape(config.cats[id].name)+'</span><span class="on-board" hidden>已入位</span><span class="preference-badge" hidden></span><span class="rotation-badge" hidden></span></button>').join('');
+    tray.dataset.level=String(game.level.id);
+  }
+  for(const id of game.level.catIds){
+    const card=tray.querySelector('[data-cat="'+id+'"]'),cat=config.cats[id],p=game.placements[id],rotation=drag?.id===id?drag.pose.rotation:p?.rotation??game.trayRotations[id],isPlaced=Boolean(p)&&drag?.id!==id;
+    card.classList.toggle('placed',isPlaced);card.classList.toggle('selected',selected===id);card.setAttribute('aria-pressed',String(selected===id));
+    const img=card.querySelector('img'),src=scene.thumbnail(id,rotation);if(img.src!==src)img.src=src;
+    card.querySelector('.on-board').hidden=!isPlaced;
+    const requirement=game.requirements(displayPlacements()).find(r=>r.id===id);
+    card.classList.toggle('unmet',Boolean(isPlaced&&requirement&&!requirement.met));card.classList.toggle('need-met',Boolean(requirement?.met));
+    card.setAttribute('aria-label',cat.name+'，'+cat.breed+'，'+preferenceText(id)+(isPlaced?'，已入位':''));
+    const badge=card.querySelector('.preference-badge');badge.hidden=!cat.preference;if(cat.preference)badge.innerHTML=icon(requirement?.met?'check':cat.preference==='sun'?'sun':cat.preference==='quiet'?'quiet':'heart');
+    const rot=card.querySelector('.rotation-badge');rot.hidden=!rotation;rot.textContent=rotation+'°';
+  }
+  if(game.level.catIds.length>4&&!tray.querySelector('.tray-empty')){
+    for(let i=game.level.catIds.length;i<8;i++){const slot=document.createElement('div');slot.className='tray-empty';slot.setAttribute('aria-hidden','true');slot.innerHTML=icon('paw');tray.append(slot);}
+  }
+}
+function select(id){selected=id;hintStage=0;hint=null;scene.preview(null);$('hint-label').hidden=true;refresh();sound('select');}
+function currentShape(id,rotation){return orientedShape(config.shapes[config.cats[id].shape],rotation);}
+function shapeSize(id,rotation){const cells=currentShape(id,rotation);return{w:Math.max(...cells.map(c=>c[0]))+1,h:Math.max(...cells.map(c=>c[1]))+1};}
+function liftFor(type){return type==='touch'?.42:.08;}
+function beginPointer(event){
+  if(modalOpen||game.finished||pending||event.button>0||event.isPrimary===false)return;
+  const card=event.target.closest?.('.cat-card');let id,from,world;
+  if(card){id=card.dataset.cat;from='tray';}
+  else if(event.target===$('game-canvas')){
+    world=scene.screenToWorld(event.clientX,event.clientY);id=scene.hitCat(event.clientX,event.clientY);
+    if(id)from='board';else if(selected){id=selected;from='empty';}else{toast('先选一只小猫，再点软垫');return;}
+  }else return;
+  select(id);
+  const rotation=game.placements[id]?.rotation??game.trayRotations[id],size=shapeSize(id,rotation);
+  let grab={x:(size.w-1)/2,y:(size.h-1)/2};
+  if(from==='board'&&game.placements[id]){
+    const p=scene.worldForCell(game.placements[id].x,game.placements[id].y);grab={x:world.x-p.x,y:world.z-p.z};
+  }
+  pending={id,from,rotation,grab,pointerId:event.pointerId,type:event.pointerType,startX:event.clientX,startY:event.clientY};
+}
+function updateDrag(event){
+  if(!drag)return;const world=scene.screenToWorld(event.clientX,event.clientY);
+  drag.clientX=event.clientX;drag.clientY=event.clientY;
+  drag.pose.x=Math.round(world.x+(game.level.width-1)/2-drag.grab.x);
+  drag.pose.y=Math.round(world.z+(game.level.height-1)/2-drag.grab.y-liftFor(drag.type));
+  const result=game.evaluate(drag.id,drag.pose);
+  scene.preview(poseCells(config,drag.id,drag.pose),result.valid?'valid':'invalid');scene.sync(game.placements,selected,drag);
+}
+function movePointer(event){
+  if(!pending||event.pointerId!==pending.pointerId)return;
+  if(!drag&&Math.hypot(event.clientX-pending.startX,event.clientY-pending.startY)>8){
+    drag={...pending,pose:{x:0,y:0,rotation:pending.rotation}};
+    try{$('app').setPointerCapture(event.pointerId);}catch{}
+    refresh();
+  }
+  if(drag){event.preventDefault();updateDrag(event);}
+}
+function pointerWithin(element,x,y){const r=element.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;}
+function commitPlacement(id,pose){
+  const result=game.place(id,pose);
+  if(result.valid){if(result.changed)scene.bounce(id);sound('place');}
+  else{toast(result.reason,true);sound('invalid');}
+  hint=null;hintStage=0;$('hint-label').hidden=true;save();return result;
+}
+function endPointer(event){
+  if(!pending||event.pointerId!==pending.pointerId)return;
+  const source=pending;
+  if(drag){
+    updateDrag(event);
+    if(pointerWithin($('waiting-area'),event.clientX,event.clientY)){game.takeBack(drag.id);sound('place');save();}
+    else if(pointerWithin($('game-canvas'),event.clientX,event.clientY))commitPlacement(drag.id,{...drag.pose});
+    else{toast('放回原来的位置啦');sound('invalid');}
+  }else if(source.from==='empty'){
+    const world=scene.screenToWorld(event.clientX,event.clientY);
+    const pose={x:Math.round(world.x+(game.level.width-1)/2),y:Math.round(world.z+(game.level.height-1)/2),rotation:source.rotation};
+    commitPlacement(source.id,pose);
+  }
+  pending=null;drag=null;scene.preview(null);refresh();
+  try{$('app').releasePointerCapture(event.pointerId);}catch{}
+}
+function cancelDrag(){
+  const pointerId=pending?.pointerId;pending=null;drag=null;
+  if(scene){scene.preview(null);refresh();}
+  if(pointerId!==undefined)try{$('app').releasePointerCapture(pointerId);}catch{}
+}
+function rotate(){
+  if(!selected||game.finished)return;
+  if(drag){
+    const size=shapeSize(drag.id,drag.pose.rotation);drag.grab={x:size.h-1-drag.grab.y,y:drag.grab.x};drag.pose.rotation=(drag.pose.rotation+90)%360;
+    updateDrag({clientX:drag.clientX,clientY:drag.clientY});refresh();sound('select');
+  }else{
+    const result=game.rotate(selected);if(!result.valid){toast(result.reason,true);sound('invalid');}else sound('select');refresh();save();
+  }
+}
+function closeModal(){
+  $('modal-backdrop').hidden=true;modalOpen=false;$('modal-content').innerHTML='';lastFrame=performance.now();
+  if(modalReturnFocus?.isConnected)modalReturnFocus.focus();
+}
+let modalReturnFocus=null;
+function openModal(html){
+  if(!modalOpen)modalReturnFocus=document.activeElement;
+  cancelDrag();modalOpen=true;$('modal-content').innerHTML=html;$('modal-backdrop').hidden=false;icons($('modal-content'));
+  $('modal').scrollTop=0;
+  requestAnimationFrame(()=>$('modal-content').querySelector('button')?.focus());
+}
+function showLevels(){
+  const options=config.levels.map((level,i)=>{
+    const unlocked=game.isUnlocked(i)||game.completed.includes(level.id);
+    return'<button class="level-option '+(game.levelIndex===i?'current':'')+'" data-level="'+i+'" '+(!unlocked?'disabled':'')+'><strong>'+String(level.id).padStart(2,'0')+'</strong><span>'+escape(level.title)+'</span><span style="margin-left:auto">'+(game.completed.includes(level.id)?'✓':unlocked?'→':'未开启')+'</span></button>';
+  }).join('');
+  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">午睡安排</h2><p class="modal-subtitle">已完成 '+game.completed.length+' / '+config.levels.length+' 关 · 把每一屋的小猫安排得刚刚好。</p><div class="level-grid">'+options+'</div>');
+  $('modal-content').querySelectorAll('[data-level]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.level);if(index!==game.levelIndex)loadLevel(index);closeModal();});
+}
+function loadLevel(index){
+  cancelDrag();game.setLevel(index);selected=null;hint=null;hintStage=0;activeMs=0;lastFrame=performance.now();
+  scene.setLevel(game.level);$('cat-tray').dataset.level='';$('hint-label').hidden=true;refresh();save();
+  toast(index===0?'蛋挞想晒到至少2格阳光':index===1?'面条想安静，别让它挨着喇叭':index===4?'糯米想挨着芝麻，上下左右碰到就好':game.level.lesson,false,3800);
+}
+function requirementLabel(r){
+  const cat=config.cats[r.id];
+  return cat.name+' · '+(r.type==='sun'?'晒到至少'+Math.ceil(config.shapes[cat.shape].length/2)+'格阳光':r.type==='quiet'?'不与喇叭上下左右相邻':'和'+config.cats[cat.partner].name+'共一条边');
+}
+function showNeeds(){
+  const rows=game.requirements().map(r=>'<div class="need-row '+(r.met?'met':'')+'"><i>'+icon(r.met?'check':r.type==='sun'?'sun':r.type==='quiet'?'quiet':'heart')+'</i><span>'+escape(requirementLabel(r))+'<br><small style="color:#aa957a">'+escape(r.message)+'</small></span></div>').join('');
+  openModal('<div class="modal-hero">'+icon('sun')+'</div><h2 id="modal-title">小猫的小要求</h2><p class="modal-subtitle">每项需求都满足后，才可以收工。<br>可以先暂放，再慢慢调整位置。</p>'+rows+'<button class="modal-primary" id="needs-close">知道啦</button>');
+  $('needs-close').onclick=closeModal;
+}
+function showSettings(){
+  openModal('<h2 id="modal-title">午后设置</h2><p class="modal-subtitle">按你舒服的方式，慢慢安排。</p><div class="setting-row"><span>轻声音效</span><button id="sound-toggle" class="'+(settings.sound?'on':'')+'" aria-pressed="'+settings.sound+'">'+(settings.sound?'开启':'关闭')+'</button></div><div class="setting-row"><span>减少晃动</span><button id="motion-toggle" class="'+(settings.reducedMotion?'on':'')+'" aria-pressed="'+settings.reducedMotion+'">'+(settings.reducedMotion?'开启':'关闭')+'</button></div><button class="modal-secondary" id="export-records">导出试玩记录</button><p class="modal-subtitle" style="font-size:10px;margin-top:17px;margin-bottom:0">20关 · 8只猫 · 进度自动保存在本机浏览器<br>V0.2 · 午后小憩</p>');
+  $('sound-toggle').onclick=()=>{settings.sound=!settings.sound;save();showSettings();};
+  $('motion-toggle').onclick=()=>{settings.reducedMotion=!settings.reducedMotion;save();refresh();showSettings();};
+  $('export-records').onclick=()=>{
+    const blob=new Blob([JSON.stringify({version:config.version,records:game.records},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='猫咪挤一挤-试玩记录.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+}
+function showCollection(){
+  const discovered=game.discovered;
+  const cards=Object.entries(config.cats).map(([id,cat])=>{
+    const known=discovered.includes(id),first=config.levels.find(l=>l.catIds.includes(id));
+    return '<article class="collection-card '+(known?'':'undiscovered')+'"><img src="'+scene.thumbnail(id)+'" alt="'+(known?escape(cat.breed):'未解锁猫咪')+'"><div><strong>'+escape(known?cat.name:'等你来认识')+'</strong><span>'+escape(known?cat.breed+' · '+config.shapes[cat.shape].length+'格':'完成第'+first.id+'关解锁')+'</span></div><p>'+escape(known?cat.description:'给小猫安排好午睡，就能收集它的卡片。')+'</p></article>';
+  }).join('');
+  openModal('<div class="modal-hero">'+icon('cat')+'</div><h2 id="modal-title">午睡猫咪图鉴</h2><p class="modal-subtitle">已认识 '+discovered.length+' / 8 只猫。每次收工，留下一张小小的相遇。</p><div class="collection-grid">'+cards+'</div>');
+}
+function showHelp(){
+  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">安排一个好午觉</h2><p class="modal-subtitle">没有倒计时，慢慢想也没关系。</p><ol class="help-steps"><li><strong>把猫拖到软垫上</strong><span>也可先选猫，再点格子。绿框能放，红框要换个位置。</span></li><li><strong>转个方向，留好空位</strong><span>点旋转，或在电脑按 R。可拖回待摆区，也能随时撤销。</span></li><li><strong>照顾三种小要求</strong><span>蛋挞至少晒2格阳光；面条别挨喇叭；糯米要挨芝麻。相邻只算上下左右。</span></li><li><strong>摆满、满意，再收工</strong><span>右上角可查看本关需求。卡住就点两次提示，金框会给出一种位置。</span></li></ol><button class="modal-primary" id="help-close">去安排小猫</button>');
+  $('help-close').onclick=closeModal;
+}
+function showReset(){
+  if(!Object.keys(game.placements).length&&!game.moves)return toast('软垫已经准备好啦');
+  openModal('<div class="modal-hero">'+icon('reset')+'</div><h2 id="modal-title">重新安排这一屋？</h2><p class="modal-subtitle">小猫会回到待摆区，已完成的关卡会保留。</p><button class="modal-primary" id="confirm-reset">重新开始</button><button class="modal-secondary" id="cancel-reset">继续安排</button>');
+  $('confirm-reset').onclick=()=>{loadLevel(game.levelIndex);closeModal();};$('cancel-reset').onclick=closeModal;
+}
+function showHint(){
+  if(game.finished)return toast('这一屋已经安排好啦');
+  if(game.canFinish)return toast('大家都安排好啦，可以收工了');
+  if(drag)cancelDrag();
+  if(hintStage===0||!hint){
+    hint=game.hint();hintStage=1;save();
+    if(hint.complete){toast(hint.reason);return;}
+    selected=hint.id;refresh();toast(hint.reason+'；再点提示看看位置',false,3900);
+  }else{
+    game.hintPresses++;save();scene.preview(poseCells(config,hint.id,hint.pose),'hint');
+    const label=$('hint-label');label.hidden=false;label.textContent=hint.blockers.length?'先挪开'+hint.blockers.map(id=>config.cats[id].name).join('、')+'，再试试金色位置':'金色位置是一种可行安排，记得调整朝向';
+    hintStage=0;
+  }
+}
+function finish(){
+  cancelDrag();const previous=game.discovered;const record=game.finish(activeMs);if(!record)return;save();refresh();sound('finish');
+  const seconds=Math.floor(record.activeMs/1000),time=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+  const last=game.levelIndex===config.levels.length-1;
+  const newCats=game.discovered.filter(id=>!previous.includes(id));
+  const unlocks=newCats.length?'<div class="new-friends"><span>新朋友加入图鉴</span><div>'+newCats.map(id=>'<figure><img src="'+scene.thumbnail(id)+'" alt=""><figcaption>'+escape(config.cats[id].name)+'</figcaption></figure>').join('')+'</div></div>':'';
+  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">'+(last?'二十屋猫，都睡着啦':'这一屋，都睡着啦')+'</h2><p class="modal-subtitle">'+(last?'20关全部完成。谢谢你，给每只猫都留了好位置。':'软垫刚好铺满，每只猫的小要求也满足了。')+'</p><div class="result-stats"><div><strong>'+time+'</strong><span>有效用时</span></div><div><strong>'+record.moves+'</strong><span>调整次数</span></div><div><strong>'+record.hintPresses+'</strong><span>提示次数</span></div></div>'+unlocks+'<button class="modal-primary" id="next-button">'+(last?'回顾午睡旅程':'去下一屋')+'</button><button class="modal-secondary" id="stay-button">再看看小猫</button>');
+  $('next-button').onclick=()=>{if(last)showLevels();else{loadLevel(game.levelIndex+1);closeModal();}};$('stay-button').onclick=closeModal;
+}
+async function start(){
+  config=await fetch('/data/levels.json').then(r=>{if(!r.ok)throw Error('关卡读取失败');return r.json();});
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(STORAGE));}catch{}
+  if(saved?.settings)for(const k of['sound','reducedMotion'])if(typeof saved.settings[k]==='boolean')settings[k]=saved.settings[k];
+  game=new GameSession(config,saved);activeMs=game.restoredActiveMs??0;
+  scene=new CatScene($('game-canvas'),config);scene.setLevel(game.level);refresh();
+  document.addEventListener('pointerdown',beginPointer);document.addEventListener('pointermove',movePointer,{passive:false});document.addEventListener('pointerup',endPointer);document.addEventListener('pointercancel',cancelDrag);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){if(modalOpen)closeModal();else cancelDrag();}
+    if(event.key.toLowerCase()==='r'&&!modalOpen){event.preventDefault();rotate();}
+    if(event.key==='Tab'&&modalOpen){const focusable=[...$('modal').querySelectorAll('button:not(:disabled)')],first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
+  });
+  $('rotate-button').onclick=rotate;$('return-button').onclick=()=>{cancelDrag();if(game.takeBack(selected)){sound('place');refresh();save();}};
+  $('undo-button').onclick=()=>{cancelDrag();if(game.undo()){hint=null;hintStage=0;$('hint-label').hidden=true;refresh();save();sound('place');}};
+  $('hint-button').onclick=showHint;$('reset-button').onclick=showReset;$('finish-button').onclick=finish;
+  $('settings-button').onclick=showSettings;$('levels-button').onclick=showLevels;$('level-chip').onclick=showLevels;$('needs-button').onclick=showNeeds;$('modal-close').onclick=closeModal;
+  $('collection-button').onclick=showCollection;$('help-button').onclick=showHelp;
+  $('modal-backdrop').onclick=e=>{if(e.target===$('modal-backdrop'))closeModal();};
+  document.addEventListener('visibilitychange',()=>{cancelDrag();save();lastFrame=performance.now();});
+  window.addEventListener('blur',()=>{cancelDrag();save();});window.addEventListener('pagehide',()=>{cancelDrag();save();});
+  let lastSave=performance.now(),lastRender=0;
+  function animate(now){
+    if(!document.hidden&&!modalOpen&&!game.finished)activeMs+=Math.max(0,now-lastFrame);
+    lastFrame=now;
+    if(!document.hidden&&now-lastRender>=1000/30){scene.render(now/1000);lastRender=now;}
+    if(now-lastSave>5000){save();lastSave=now;}requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);$('loading').hidden=true;$('play-area').dataset.ready='true';
+  toast(game.finished?'这一屋已经收工，可从关卡菜单继续':game.levelIndex===0?'把小猫放进软垫，让蛋挞晒到2格阳光':'欢迎回来，继续安排小猫吧',false,3600);
+  if(new URLSearchParams(location.search).has('test')){
+    window.__CAT_TEST__=Object.freeze({
+      snapshot:()=>structuredClone({levelIndex:game.levelIndex,levelId:game.level.id,placements:game.placements,trayRotations:game.trayRotations,requirements:game.requirements(),canFinish:game.canFinish,completed:game.completed,records:game.records,selected,drag:drag?{id:drag.id,pose:drag.pose}:null,activeMs}),
+      screenForCell:(x,y)=>scene.screenForCell(x,y),
+      screenForDrop:(id,pose,type='mouse')=>{const size=shapeSize(id,pose.rotation);return scene.screenForCell(pose.x+(size.w-1)/2,pose.y+(size.h-1)/2+liftFor(type));},
+      modelInfo:()=>({models:scene.catModels.size,triangles:scene.renderer.info.render.triangles,drawCalls:scene.renderer.info.render.calls,geometries:scene.renderer.info.memory.geometries,webgl:true}),
+    });
+  }
+}
+start().catch(error=>{
+  console.error(error);$('loading').innerHTML='<p>小猫暂时没能到齐</p><p>请刷新页面再试一次</p><button class="modal-primary" onclick="location.reload()">重新打开</button>';
+});

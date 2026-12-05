@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {GameSession,poseFromCells,poseCells,orientedShape} from '../src/logic.mjs';
+import {makeSearch} from '../src/shared-puzzle.mjs';
+const config=JSON.parse(fs.readFileSync(new URL('../data/levels.json',import.meta.url),'utf8'));
+function fill(session,solution=session.level.solutions[0]){
+  for(const[id,cells]of Object.entries(solution))assert.equal(session.place(id,poseFromCells(config,id,cells)).valid,true);
+}
+test('V1.3全部20关通过真实裁决器，接受全部已穷举有效解',()=>{
+  assert.equal(config.levels.length,20);
+  for(let i=0;i<config.levels.length;i++)for(const solution of config.levels[i].solutions){
+    const s=new GameSession(config);s.setLevel(i);fill(s,solution);assert.equal(s.canFinish,true);
+  }
+});
+test('第7关铺满且其他需求满足时，仍不能跳过伙伴；第5关伙伴状态可恢复',()=>{
+  const withoutBuddy=structuredClone(config);withoutBuddy.cats.D.preference=null;
+  const level=config.levels[6],solutions=makeSearch(withoutBuddy,level,true).solve({collectWitnesses:true,limit:10000});
+  let checked=false;
+  for(const solution of solutions.witnesses){
+    const s=new GameSession(config);s.setLevel(6);fill(s,solution);
+    if(s.requirements().some(r=>r.type==='buddy'&&!r.met)&&s.requirements().filter(r=>r.type!=='buddy').every(r=>r.met)){
+      assert.equal(s.canFinish,false);assert.equal(s.finish(),false);checked=true;break;
+    }
+  }
+  assert.equal(checked,true,'测试需要一个只缺伙伴的实际满盘布局');
+  const s=new GameSession(config);s.setLevel(4);fill(s);
+  assert.equal(s.requirements().find(r=>r.id==='D').met,true);
+  s.takeBack('E');assert.equal(s.requirements().find(r=>r.id==='D').met,false);
+  s.undo();assert.equal(s.requirements().find(r=>r.id==='D').met,true);
+});
+test('伙伴对角接触不算相邻',()=>{
+  const c=structuredClone(config);c.shapes.ONE=[[0,0]];c.cats.D.shape='ONE';c.cats.E.shape='ONE';
+  c.levels=[{id:1,catIds:['D','E'],width:2,height:2,availableCells:[[0,0],[1,0],[0,1],[1,1]],sunCells:[]}];
+  const s=new GameSession(c);s.place('D',{x:0,y:0,rotation:0});s.place('E',{x:1,y:1,rotation:0});
+  assert.equal(s.requirements()[0].met,false);s.place('E',{x:1,y:0,rotation:0});assert.equal(s.requirements()[0].met,true);
+});
+test('20关顺序解锁、8只猫图鉴与终章存档可以完整恢复',()=>{
+  const s=new GameSession(config);
+  assert.equal(s.isUnlocked(1),false);assert.deepEqual(s.discovered,[]);
+  for(let i=0;i<20;i++){
+    assert.equal(s.isUnlocked(i),true);s.setLevel(i);fill(s);assert.ok(s.finish());
+  }
+  assert.equal(s.discovered.length,8);assert.equal(s.completed.length,20);
+  const restored=new GameSession(config,s.serialize(8765));assert.equal(restored.levelIndex,19);assert.equal(restored.completed.length,20);assert.equal(restored.discovered.length,8);assert.equal(restored.restoredActiveMs,8765);assert.equal(restored.finish(),false);
+});
+test('旧前三关进度、布局、设置与记录迁移到20关',()=>{
+  const s=new GameSession(config);fill(s);s.finish();s.setLevel(1);s.place('A',poseFromCells(config,'A',s.level.solutions[0].A));
+  const old=s.serialize(3210,{sound:false});old.version='1.3-prototype-0.1';
+  const migrated=new GameSession(config,old);assert.deepEqual(migrated.placements,s.placements);assert.deepEqual(migrated.completed,[1]);assert.equal(migrated.records.length,1);assert.equal(migrated.restoredActiveMs,3210);assert.equal(migrated.isUnlocked(1),true);
+});
+test('所有20关的两阶段提示都有可行目标且不改动当前布局',()=>{
+  for(let i=0;i<20;i++){
+    const s=new GameSession(config);s.setLevel(i);
+    for(let n=0;n<s.level.catIds.length;n++){
+      const before=s.snapshot(),h=s.hint();assert.deepEqual(s.snapshot(),before);assert.ok(h.id);
+      assert.equal(s.place(h.id,h.pose).valid,true);
+    }
+    assert.equal(s.canFinish,true);
+  }
+});
+test('收工后不能再改变布局、撤销或旋转',()=>{
+  const s=new GameSession(config);fill(s);s.finish();const before=s.snapshot();
+  assert.equal(s.takeBack('C'),false);assert.equal(s.undo(),false);assert.equal(s.rotate('F').valid,false);assert.equal(s.place('C',s.placements.C).valid,false);assert.deepEqual(s.snapshot(),before);
+});
+test('铺满但阳光不够时不能通关',()=>{
+  const s=new GameSession(config),solution=structuredClone(s.level.solutions[0]);
+  [solution.C,solution.H]=[solution.H,solution.C];fill(s,solution);
+  assert.equal(Object.keys(s.placements).length,4);assert.equal(s.canFinish,false);
+  assert.equal(s.requirements().find(r=>r.id==='C').met,false);assert.equal(s.finish(),false);
+});
+test('无效放置不改变稳定布局，重叠与越界都可解释',()=>{
+  const s=new GameSession(config),p=poseFromCells(config,'C',s.level.solutions[0].C);
+  assert.equal(s.place('C',p).valid,true);const before=s.snapshot(),history=s.history.length;
+  assert.equal(s.place('H',p).valid,false);assert.deepEqual(s.snapshot(),before);
+  assert.equal(s.place('G',{x:99,y:99,rotation:0}).valid,false);assert.equal(s.history.length,history);
+});
+test('旋转、取回和撤销恢复同一稳定布局',()=>{
+  const s=new GameSession(config);assert.equal(s.rotate('F').valid,true);assert.equal(s.trayRotations.F,90);s.undo();assert.equal(s.trayRotations.F,0);
+  const p=poseFromCells(config,'G',s.level.solutions[0].G);s.place('G',p);assert.equal(s.takeBack('G'),true);assert.equal(s.placements.G,undefined);s.undo();assert.deepEqual(s.placements.G,p);
+  assert.deepEqual(orientedShape(config.shapes.I2,90),[[0,0],[0,1]]);
+});
+test('稳定存档可恢复，篡改重叠存档被拒绝',()=>{
+  const s=new GameSession(config);fill(s);const raw=s.serialize(1234);
+  const restored=new GameSession(config,raw);assert.equal(restored.canFinish,true);assert.equal(restored.restoredActiveMs,1234);
+  const invalid=structuredClone(raw);invalid.placements.H={...invalid.placements.C};
+  const rejected=new GameSession(config,invalid);assert.equal(Object.keys(rejected.placements).length,0);
+});
+test('安静状态随邻居变化重算，对角接触不算共边',()=>{
+  const s=new GameSession(config);s.setLevel(1);fill(s);assert.equal(s.requirements().find(r=>r.id==='A').met,true);
+  const s2=new GameSession(config);s2.setLevel(2);fill(s2);assert.equal(s2.requirements().find(r=>r.id==='A').met,true);
+  const before=s2.snapshot();s2.takeBack('B');assert.equal(s2.requirements().find(r=>r.id==='A').met,true);s2.undo();assert.deepEqual(s2.snapshot(),before);
+  const conflict=new GameSession(config);conflict.setLevel(2);
+  assert.equal(conflict.place('A',{x:0,y:1,rotation:0}).valid,true);
+  assert.equal(conflict.place('B',{x:3,y:0,rotation:180}).valid,true);
+  assert.equal(conflict.requirements().find(r=>r.id==='A').met,false);
+  conflict.takeBack('B');assert.equal(conflict.requirements().find(r=>r.id==='A').met,true);
+});
+test('提示不偷偷改布局，阻挡对象需要玩家自行调整',()=>{
+  const s=new GameSession(config);const wrong=poseFromCells(config,'H',s.level.solutions[0].C);s.place('H',wrong);
+  const before=s.snapshot(),h=s.hint();assert.deepEqual(s.snapshot(),before);assert.ok(h.id);assert.ok(h.pose);assert.equal(s.hintPresses,1);
+  assert.ok(poseCells(config,h.id,h.pose).length);
+});
+test('一次收工只记一条结果；读档后不能重复结算',()=>{
+  const s=new GameSession(config);fill(s);assert.ok(s.finish(5000));assert.equal(s.finish(5000),false);assert.equal(s.records.length,1);assert.deepEqual(s.completed,[1]);
+  const restored=new GameSession(config,s.serialize());assert.equal(restored.finish(),false);assert.equal(restored.records.length,1);
+});

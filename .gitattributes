@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.zip binary
+# The level source hash is computed over the original bytes.
+03-关卡设计/*.json -text

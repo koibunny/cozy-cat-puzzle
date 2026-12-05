@@ -1,0 +1,4198 @@
+{
+  "version": "1.2",
+  "date": "2026-12-05",
+  "scope": "原第1关移出当前关卡；原第2至20关前移；新增26格第20关。候选可解性已检查，实际难度未真人验证。",
+  "source": "游戏制作策划V1.2；原2至20关保持布局；新增26格末关",
+  "cats": {
+    "A": {
+      "name": "面条",
+      "shape": "I4",
+      "tags": [],
+      "preference": "quiet"
+    },
+    "B": {
+      "name": "喇叭",
+      "shape": "L4",
+      "tags": [
+        "noisy"
+      ],
+      "preference": null
+    },
+    "C": {
+      "name": "蛋挞",
+      "shape": "O4",
+      "tags": [],
+      "preference": "sun"
+    },
+    "D": {
+      "name": "糯米",
+      "shape": "L3",
+      "tags": [],
+      "preference": "buddy",
+      "partner": "E"
+    },
+    "E": {
+      "name": "芝麻",
+      "shape": "I3",
+      "tags": [],
+      "preference": null
+    },
+    "F": {
+      "name": "团团",
+      "shape": "I2",
+      "tags": [],
+      "preference": null
+    },
+    "G": {
+      "name": "奶盖",
+      "shape": "L4",
+      "tags": [],
+      "preference": null
+    },
+    "H": {
+      "name": "豆包",
+      "shape": "O4",
+      "tags": [],
+      "preference": null
+    }
+  },
+  "shapes": {
+    "I2": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "I3": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "I4": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "L3": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "L4": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "O4": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "levels": [
+    {
+      "id": 1,
+      "targetOrder": 1,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "两只猫开始的拖放与旋转教学",
+      "intendedIncrement": "以原第2关作为开局，提供拖放与旋转短引导",
+      "catIds": [
+        "F",
+        "H"
+      ],
+      "width": 3,
+      "height": 2,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "sunCells": [],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "F": 0,
+        "H": 0
+      },
+      "witness": {
+        "H": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "F": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "seed": 20262202,
+      "constructionAttempts": 1,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true
+      },
+      "preferenceCount": 0,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 2
+    },
+    {
+      "id": 2,
+      "targetOrder": 2,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "引入转角体型",
+      "intendedIncrement": "第三只猫和转角轮廓要求先观察再放",
+      "catIds": [
+        "F",
+        "G",
+        "H"
+      ],
+      "width": 4,
+      "height": 3,
+      "availableCells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "sunCells": [],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "F": 0,
+        "G": 0,
+        "H": 0
+      },
+      "witness": {
+        "G": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "H": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "F": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "seed": 20263199,
+      "constructionAttempts": 1,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true
+      },
+      "preferenceCount": 0,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 3
+    },
+    {
+      "id": 3,
+      "targetOrder": 3,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "认识晒太阳",
+      "intendedIncrement": "保留三猫规模，增加一个可见的位置要求",
+      "catIds": [
+        "F",
+        "G",
+        "C"
+      ],
+      "width": 4,
+      "height": 3,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "sunCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "F": 0,
+        "G": 0,
+        "C": 0
+      },
+      "witness": {
+        "G": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "C": [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "F": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "seed": 20264196,
+      "constructionAttempts": 1,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "sun": true
+      },
+      "preferenceCount": 1,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 4
+    },
+    {
+      "id": 4,
+      "targetOrder": 4,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "为晒太阳的猫预留空间",
+      "intendedIncrement": "四只猫竞争大块完整空间",
+      "catIds": [
+        "F",
+        "G",
+        "H",
+        "C"
+      ],
+      "width": 4,
+      "height": 4,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "sunCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "F": 0,
+        "G": 0,
+        "H": 0,
+        "C": 0
+      },
+      "witness": {
+        "G": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "H": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "C": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "F": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "seed": 20265193,
+      "constructionAttempts": 7,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "sun": true
+      },
+      "preferenceCount": 1,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 5
+    },
+    {
+      "id": 5,
+      "targetOrder": 5,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "更准确地安排阳光位置",
+      "intendedIncrement": "阳光可用区收窄，要求明确预留位置",
+      "catIds": [
+        "F",
+        "G",
+        "H",
+        "C"
+      ],
+      "width": 4,
+      "height": 4,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "sunCells": [
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "F": 0,
+        "G": 0,
+        "H": 0,
+        "C": 0
+      },
+      "witness": {
+        "G": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "H": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "C": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "F": [
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "seed": 20266190,
+      "constructionAttempts": 2,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "sun": true
+      },
+      "preferenceCount": 1,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 6
+    },
+    {
+      "id": 6,
+      "targetOrder": 6,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "认识安静与吵闹",
+      "intendedIncrement": "相邻关系同时约束两只猫，四猫规模保持",
+      "catIds": [
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "width": 5,
+      "height": 4,
+      "availableCells": [
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "sunCells": [],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "F": 0,
+        "G": 0,
+        "A": 0,
+        "B": 0
+      },
+      "witness": {
+        "G": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "A": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "B": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "F": [
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "seed": 20267187,
+      "constructionAttempts": 3,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true
+      },
+      "preferenceCount": 1,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 7
+    },
+    {
+      "id": 7,
+      "targetOrder": 7,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "为安静猫保留隔离空间",
+      "intendedIncrement": "改变区域轮廓，增加容易提前占用的关键边角",
+      "catIds": [
+        "F",
+        "G",
+        "A",
+        "B"
+      ],
+      "width": 5,
+      "height": 4,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "sunCells": [],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "F": 0,
+        "G": 0,
+        "A": 0,
+        "B": 0
+      },
+      "witness": {
+        "G": [
+          [
+            3,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "A": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "B": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "F": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "seed": 20268184,
+      "constructionAttempts": 3,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true
+      },
+      "preferenceCount": 1,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 8
+    },
+    {
+      "id": 8,
+      "targetOrder": 8,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "阳光与安静同时成立",
+      "intendedIncrement": "在四猫规模下组合两种已学偏好",
+      "catIds": [
+        "F",
+        "C",
+        "A",
+        "B"
+      ],
+      "width": 5,
+      "height": 4,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "sunCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "F": 0,
+        "C": 0,
+        "A": 0,
+        "B": 0
+      },
+      "witness": {
+        "C": [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "A": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "B": [
+          [
+            4,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "F": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "seed": 20269181,
+      "constructionAttempts": 1,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true
+      },
+      "preferenceCount": 2,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 9
+    },
+    {
+      "id": 9,
+      "targetOrder": 9,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "处理中型布局的空间竞争",
+      "intendedIncrement": "第五只猫加入，阳光与隔离空间都需预留",
+      "catIds": [
+        "F",
+        "C",
+        "H",
+        "A",
+        "B"
+      ],
+      "width": 5,
+      "height": 4,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "sunCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "F": 0,
+        "C": 0,
+        "H": 0,
+        "A": 0,
+        "B": 0
+      },
+      "witness": {
+        "C": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "H": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "A": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "B": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "F": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "seed": 20270178,
+      "constructionAttempts": 3,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true
+      },
+      "preferenceCount": 2,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 10
+    },
+    {
+      "id": 10,
+      "targetOrder": 10,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "认识伙伴共边",
+      "intendedIncrement": "五猫规模与18格面积保持，引入指定伙伴关系",
+      "catIds": [
+        "A",
+        "B",
+        "G",
+        "D",
+        "E"
+      ],
+      "width": 4,
+      "height": 5,
+      "availableCells": [
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "sunCells": [],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "G": 0,
+        "D": 0,
+        "E": 0
+      },
+      "witness": {
+        "A": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "B": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "G": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "D": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "E": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "seed": 20271175,
+      "constructionAttempts": 1,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "buddy": true
+      },
+      "preferenceCount": 2,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 11
+    },
+    {
+      "id": 11,
+      "targetOrder": 11,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "第一次同时满足三类偏好",
+      "intendedIncrement": "五猫规模不变，将中性猫换成阳光猫",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "width": 5,
+      "height": 5,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "sunCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "witness": {
+        "A": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "B": [
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "C": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "D": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "E": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "seed": 20272172,
+      "constructionAttempts": 8,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true,
+        "buddy": true
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 12
+    },
+    {
+      "id": 12,
+      "targetOrder": 12,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "安排第六只猫",
+      "intendedIncrement": "增加短猫，最后空位与整体布局开始相互影响",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "width": 5,
+      "height": 5,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "sunCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      },
+      "witness": {
+        "A": [
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "B": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "C": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "D": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "E": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "F": [
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      "seed": 20273169,
+      "constructionAttempts": 1,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true,
+        "buddy": true
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 13
+    },
+    {
+      "id": 13,
+      "targetOrder": 13,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "更早锁定阳光位置",
+      "intendedIncrement": "相同六猫规模下收窄阳光选择",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "width": 5,
+      "height": 5,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "sunCells": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      },
+      "witness": {
+        "A": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "B": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "C": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "D": [
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "E": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "F": [
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "seed": 20274166,
+      "constructionAttempts": 9,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true,
+        "buddy": true
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 14
+    },
+    {
+      "id": 14,
+      "targetOrder": 14,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "处理边缘凹口",
+      "intendedIncrement": "候选可用区采用不规则边缘，练习先摆难放体型",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "width": 5,
+      "height": 5,
+      "availableCells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "sunCells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      },
+      "witness": {
+        "A": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "B": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "C": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "D": [
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "E": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "F": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "seed": 20275163,
+      "constructionAttempts": 1,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true,
+        "buddy": true
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 15
+    },
+    {
+      "id": 15,
+      "targetOrder": 15,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "比较相似的转角摆法",
+      "intendedIncrement": "同类轮廓的局部可行摆法可能影响后续空间",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "width": 5,
+      "height": 5,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "sunCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      },
+      "witness": {
+        "A": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "B": [
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "C": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "D": [
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "E": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "F": [
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "seed": 20276160,
+      "constructionAttempts": 2,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true,
+        "buddy": true
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 16
+    },
+    {
+      "id": 16,
+      "targetOrder": 16,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "同时为隔离和伙伴留位置",
+      "intendedIncrement": "两项相邻关系同时占用边缘与通用空间",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "width": 5,
+      "height": 5,
+      "availableCells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "sunCells": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      },
+      "witness": {
+        "A": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "B": [
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "C": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "D": [
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "E": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "F": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "seed": 20277157,
+      "constructionAttempts": 4,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true,
+        "buddy": true
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 17
+    },
+    {
+      "id": 17,
+      "targetOrder": 17,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "检查只剩小空位的局面",
+      "intendedIncrement": "布局组合提高，鼓励发现需要回调已有猫的局面",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "width": 5,
+      "height": 5,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "sunCells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      },
+      "witness": {
+        "A": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "B": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "C": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "D": [
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "E": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "F": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "seed": 20278154,
+      "constructionAttempts": 2,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true,
+        "buddy": true
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 18
+    },
+    {
+      "id": 18,
+      "targetOrder": 18,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "把短条换成大转角",
+      "intendedIncrement": "仍为六只猫，面积从20增加到22格，转角选择更重要",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "G"
+      ],
+      "width": 5,
+      "height": 5,
+      "availableCells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "sunCells": [
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "G": 0
+      },
+      "witness": {
+        "A": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "B": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "C": [
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "G": [
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "D": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "E": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "seed": 20279151,
+      "constructionAttempts": 33,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true,
+        "buddy": true
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 19
+    },
+    {
+      "id": 19,
+      "targetOrder": 19,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "首章综合挑战",
+      "intendedIncrement": "组合六猫、三类偏好与不规则区域，校准为首章最高目标难度",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "G"
+      ],
+      "width": 5,
+      "height": 5,
+      "availableCells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "sunCells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "G": 0
+      },
+      "witness": {
+        "A": [
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "B": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "C": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "G": [
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "D": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "E": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "seed": 20280148,
+      "constructionAttempts": 1,
+      "validation": {
+        "fullCoverage": true,
+        "shapeRotationOnly": true,
+        "noOverlap": true,
+        "connectedBoard": true,
+        "noInteriorHoles": true,
+        "quiet": true,
+        "sun": true,
+        "buddy": true
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "1.1",
+      "sourceLevelId": 20
+    },
+    {
+      "id": 20,
+      "targetOrder": 20,
+      "status": "solvable-candidate-not-playtested",
+      "lesson": "26格首章综合挑战",
+      "intendedIncrement": "在原末关22格基础上增加一只4格猫，形成26格、7猫、三类偏好的综合布局",
+      "catIds": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "G",
+        "H"
+      ],
+      "width": 5,
+      "height": 6,
+      "availableCells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "sunCells": [
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "initialPlacedCats": [],
+      "initialRotationDegrees": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "G": 0,
+        "H": 0
+      },
+      "witness": {
+        "B": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "E": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "C": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "A": [
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "G": [
+          [
+            3,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "D": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        "H": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      },
+      "preferenceCount": 3,
+      "sourceVersion": "new-in-1.2",
+      "snapshot": {
+        "placedCats": [
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "heldCat": "A",
+        "waitingCats": [
+          "G",
+          "H"
+        ],
+        "placedCount": 4,
+        "totalCats": 7,
+        "completedPreferences": 2,
+        "totalPreferences": 3,
+        "previewTarget": [
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      }
+    }
+  ],
+  "changeLog": [
+    "删除原第1关（2格、1只猫）作为当前内容；历史V1.1文件保留",
+    "原第2至20关原样前移至新第1至19关",
+    "新增第20关：26格、7猫、3项偏好；5列6行，四角不可用"
+  ]
+}
