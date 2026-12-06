@@ -1,0 +1,421 @@
+{
+  "version": "0.4.0",
+  "date": "2026-12-06",
+  "stage": "Android preview and publicly playable browser game; not a formal TapTap release",
+  "runtimeSourceCommit": "d73db760bd2ec4751fcfd8dc073dd8ab99cebae1",
+  "changes": [
+    "猫脸、耳廓、渐细尾巴、连续长毛围脖与渐隐发丝",
+    "逐像素毛色，平滑虎斑与多色斑块边界",
+    "眼部合批、360×240缩略图、装饰毛发和胡须不参与点选",
+    "旧浏览器能力缺失和模块加载失败提示",
+    "系统文件保存与JSON读回验收",
+    "公开GitHub Pages网页试玩入口"
+  ],
+  "rules": {
+    "passed": 15,
+    "failed": 0,
+    "levels": 20,
+    "validSolutions": 69,
+    "sameShapeBreedsUnique": true,
+    "levelDataUnchanged": true,
+    "saveFormatUnchanged": true
+  },
+  "visual": {
+    "passed": true,
+    "version": "0.4.0",
+    "date": "2026-12-06",
+    "scope": "第1、3、20关3D外观与图鉴检查；完整20关规则解集另由npm test验证",
+    "checkedLevels": [
+      1,
+      3,
+      20
+    ],
+    "model": {
+      "models": 7,
+      "cats": [
+        {
+          "id": "A",
+          "breed": "狸花猫",
+          "coat": "tabby",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "B",
+          "breed": "奶牛猫",
+          "coat": "cow",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        },
+        {
+          "id": "D",
+          "breed": "三花猫",
+          "coat": "calico",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "E",
+          "breed": "布偶猫",
+          "coat": "bicolor",
+          "fur": "long",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        }
+      ],
+      "triangles": 137094,
+      "drawCalls": 119,
+      "geometries": 114,
+      "webgl": true
+    },
+    "errors": [],
+    "comparison": {
+      "scope": "Same level 20, seven cats, first valid arrangement, camera and viewport; rendering workload only",
+      "previousVersion": "0.3.0",
+      "trianglesBefore": 195600,
+      "trianglesAfter": 137094,
+      "drawCallsBefore": 159,
+      "drawCallsAfter": 119,
+      "note": "三角面约减少30%，绘制调用约减少25%；未据此推断真实手机帧率或发热。"
+    }
+  },
+  "picking": {
+    "passed": true,
+    "version": "0.4.0",
+    "scope": "实际模拟触屏点选3D模型；第1、3、20关；装饰毛发与胡须不占用触摸范围",
+    "checkedCats": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H"
+    ],
+    "checkedLevels": [
+      1,
+      3,
+      20
+    ],
+    "adjacentEmptyCellStaysUnselected": true,
+    "errors": []
+  },
+  "compatibility": {
+    "passed": true,
+    "version": "0.4.0",
+    "scope": "缺少浏览器能力或模块加载失败时给出可操作提示，不停留在无期限加载",
+    "checks": [
+      "importmap",
+      "structuredClone",
+      "PointerEvent",
+      "module-load"
+    ]
+  },
+  "mobileAdapter": {
+    "passed": true,
+    "version": "0.4.0",
+    "scope": "浏览器中的安卓接口适配检查；原生设备触摸由Android instrumentation另行验证",
+    "checks": [
+      "系统返回优先关闭弹层",
+      "系统返回取消悬空拖动",
+      "切后台暂停有效计时并恢复",
+      "导出记录调用原生保存入口",
+      "安卓前台时钟与网页时间解耦"
+    ],
+    "errors": []
+  },
+  "browser": {
+    "date": "2026-12-06",
+    "version": "0.4.0",
+    "scope": "本机Chrome软件WebGL与模拟触屏；非手机真机",
+    "checks": [
+      "20关菜单、逐关锁定、操作说明可访问",
+      "手机390×844首屏、4猫14格与3D渲染",
+      "越界松手返回待摆区",
+      "真实触摸拖放与90度旋转",
+      "拖动取消不改稳定布局",
+      "系统触摸取消恢复原布局",
+      "刷新恢复稳定存档",
+      "棋盘铺满但需求未满足时禁止收工",
+      "连续撤销恢复前两步",
+      "两阶段提示只展示，不代替玩家放置",
+      "通关就绪后重复提示不会报错",
+      "几何合法但挨着吵闹猫时安静需求失败",
+      "3关均通过实际指针操作完成、结算与下一关",
+      "完成后刷新不重复结算",
+      "全部20关实际指针拖放、伙伴需求、连续结算、终章读档和8猫图鉴解锁",
+      "七猫双行待摆区、20关滚动菜单在320×640、360×740、390×844可见",
+      "360×740与1440×960布局不溢出且操作栏可见"
+    ],
+    "errors": [],
+    "completed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "model": {
+      "models": 7,
+      "cats": [
+        {
+          "id": "A",
+          "breed": "狸花猫",
+          "coat": "tabby",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "B",
+          "breed": "奶牛猫",
+          "coat": "cow",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        },
+        {
+          "id": "D",
+          "breed": "三花猫",
+          "coat": "calico",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "E",
+          "breed": "布偶猫",
+          "coat": "bicolor",
+          "fur": "long",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        }
+      ],
+      "triangles": 137094,
+      "drawCalls": 118,
+      "geometries": 113,
+      "webgl": true
+    },
+    "note": "V0.4模型完成后跑完20关；随后装饰线命中与启动入口改动分别由点选、启动兼容、移动适配和独立包检查覆盖。最终Android全关检查使用含这些改动的源码。"
+  },
+  "standalone": {
+    "passed": true,
+    "version": "0.4.0",
+    "scope": "从交付ZIP解压的独立目录启动，无node_modules，无外部网络资源",
+    "verifiedFiles": 20,
+    "levels": 20,
+    "model": {
+      "models": 4,
+      "cats": [
+        {
+          "id": "F",
+          "breed": "橘猫",
+          "coat": "ginger",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        }
+      ],
+      "triangles": 11164,
+      "drawCalls": 7,
+      "geometries": 9,
+      "webgl": true
+    },
+    "errors": [],
+    "external": []
+  },
+  "android": {
+    "packageName": "com.koibunny.cozycatpuzzle",
+    "versionCode": 4,
+    "minSDK": 26,
+    "targetSDK": 36,
+    "networkPermission": false,
+    "deviceChecks": {
+      "passed": true,
+      "scope": "Android emulator; native touch input; not a physical phone",
+      "android": "15",
+      "sdk": 35,
+      "device": "sdk_gphone64_x86_64",
+      "webView": "124.0.6367.219",
+      "completed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "lifecycle": {
+        "backgroundClockDeltaMs": 0,
+        "returnedToSameLevel": true,
+        "reloadPreservesTwentyLevels": true
+      },
+      "error": "",
+      "run": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47644628611",
+      "rawReport": "V0.4.0-安卓模拟器验证.json",
+      "note": "原生触摸和系统文件导出在调试包执行；签名发行包使用相同游戏资源，另验离线安装和启动画面。"
+    },
+    "systemExport": {
+      "passed": true,
+      "scope": "Android emulator; actual system document picker and JSON read-back",
+      "systemFilePicker": true,
+      "recordsWrittenAndRead": 20,
+      "jsonReadBack": true
+    },
+    "packageVerification": {
+      "passed": true,
+      "version": "0.4.0",
+      "buildRun": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47644628611",
+      "sha256": "3ffd9cdb8f07cd1f07ee5b5fa68276346f18d5e4a64725fa9681433c1cc7fcb3",
+      "bytes": 1390320,
+      "signatureScheme": "APK Signature Scheme v2; verified by Android apksigner in CI",
+      "signerCertificateSHA256": "2ad4d66983ac04b861dd8e0d8a1dad622718b4ab1d51e1dfefbd86dc2430b7d5",
+      "runtimeFilesVerified": 16,
+      "localSourceMatches": true,
+      "comparison": "APK bytes match the bundled SHA256 manifest; local text comparison normalizes Git line endings and UTF-8 BOM only",
+      "levelSourceSHA256": "258be3961ef528274ac09531fd7bdefb2e1da04f13598c305d24193f824d7962"
+    },
+    "releaseStartup": {
+      "passed": true,
+      "scope": "Signed release APK; Android 15 emulator; offline startup",
+      "apkSHA256": "3ffd9cdb8f07cd1f07ee5b5fa68276346f18d5e4a64725fa9681433c1cc7fcb3",
+      "installed": true,
+      "processRunning": true,
+      "firstLevelCatsVisible": 4,
+      "boardVisible": true,
+      "bottomControlsVisible": true,
+      "loadingMessageAbsent": true,
+      "method": "Automated installation, checksum and process checks plus direct assistant inspection of release-start.png",
+      "run": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47644628611"
+    },
+    "physicalPhone": {
+      "tested": false,
+      "reason": "用户暂时不方便使用手机；真实性能、发热与触屏手感待测"
+    }
+  },
+  "publicWebsite": {
+    "passed": true,
+    "version": "0.4.0",
+    "scope": "已发布网站：桌面Chrome模拟触屏；非手机真机",
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "verifiedFiles": 17,
+    "firstLevelPointerComplete": true,
+    "reloadPreservesProgress": true,
+    "levelMenuCount": 20,
+    "external": [],
+    "errors": [],
+    "buildRun": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47645472307",
+    "source": "07-网页发布/build.mjs",
+    "note": "发布构建仅调整静态资源路径，规则和模型来自同一源码；本地、在线与APK的存档各自独立。"
+  },
+  "archives": [
+    {
+      "file": "交付/猫咪挤一挤-v0.4.0-安卓测试版.apk",
+      "bytes": 1390320,
+      "sha256": "3ffd9cdb8f07cd1f07ee5b5fa68276346f18d5e4a64725fa9681433c1cc7fcb3"
+    },
+    {
+      "file": "交付/V0.4.0-猫咪挤一挤-可玩版.zip",
+      "bytes": 484855,
+      "sha256": "6f0b278d93a208b8dd8ca5ca2b690791172a0969632a97b9ce6c3e641f1c6912"
+    }
+  ],
+  "remaining": [
+    "实体安卓手机体验与真人难度校准",
+    "与高精度效果图相比的毛发、材质和解剖细节仍有差距",
+    "TapTap目标身份、物料规格、资料与资质核对及提审发布"
+  ],
+  "tapTap": {
+    "localDraftOnly": true,
+    "uploaded": false,
+    "submitted": false,
+    "published": false
+  }
+}
