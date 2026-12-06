@@ -1,0 +1,822 @@
+{
+  "version": "0.6.0",
+  "date": "2026-12-07",
+  "runtimeSourceCommit": "2723f8cba38c3ef91c13f5a604ca0ae8e76b5acd",
+  "stage": "Public browser and offline Android previews; not a formal TapTap release",
+  "changes": [
+    "肩背、腰部、后躯轮廓与头脸比例精修",
+    "贴合脸部的鼻口、圆润内耳、前爪趾缝、虎斑与长毛调整",
+    "头部与尾根独立转轴、连续眨眼",
+    "真实拖起、缓落、回弹与无效放置回摆，减少晃动可关闭",
+    "落垫阴影同步回稳"
+  ],
+  "rules": {
+    "passed": 15,
+    "failed": 0,
+    "levels": 20,
+    "validSolutions": 69,
+    "sameShapeBreedsUnique": true,
+    "levelSourceSHA256": "258be3961ef528274ac09531fd7bdefb2e1da04f13598c305d24193f824d7962",
+    "saveVersion": "1.3-game-0.2",
+    "saveFormatUnchanged": true
+  },
+  "visual": {
+    "passed": true,
+    "version": "0.6.0",
+    "scope": "第1、3、20关3D外观与图鉴检查；完整20关规则解集另由npm test验证",
+    "checkedLevels": [
+      1,
+      3,
+      20
+    ],
+    "model": {
+      "models": 7,
+      "cats": [
+        {
+          "id": "A",
+          "breed": "狸花猫",
+          "coat": "tabby",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "B",
+          "breed": "奶牛猫",
+          "coat": "cow",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        },
+        {
+          "id": "D",
+          "breed": "三花猫",
+          "coat": "calico",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "E",
+          "breed": "布偶猫",
+          "coat": "bicolor",
+          "fur": "long",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        }
+      ],
+      "triangles": 141308,
+      "drawCalls": 119,
+      "geometries": 114,
+      "webgl": true
+    },
+    "errors": []
+  },
+  "picking": {
+    "passed": true,
+    "version": "0.6.0",
+    "scope": "实际模拟触屏点选3D模型；第1、3、20关；装饰毛发与胡须不占用触摸范围",
+    "checkedCats": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H"
+    ],
+    "checkedLevels": [
+      1,
+      3,
+      20
+    ],
+    "adjacentEmptyCellStaysUnselected": true,
+    "errors": []
+  },
+  "motion": {
+    "passed": true,
+    "version": "0.6.0",
+    "scope": "Chrome模拟触屏真实拖放与3D变换观察；非手机真机",
+    "checks": [
+      "真实触摸拖起，猫咪抬离软垫",
+      "松手立即完成合法放置，视觉缓落不阻塞输入",
+      "落垫后高度与形体回稳，不改变占格",
+      "无效放置反馈后回到原位置，布局保持完整",
+      "减少晃动关闭缓落、弹性与尾部动作"
+    ],
+    "held": {
+      "id": "G",
+      "visible": true,
+      "held": true,
+      "x": -1.5,
+      "z": -1.4962943746169861,
+      "height": 0.72,
+      "scale": [
+        1,
+        0.9749206120209821,
+        1
+      ],
+      "headAngle": 0,
+      "tailAngle": -0.010692714819440773,
+      "landingAge": 1,
+      "rejectAge": 1,
+      "targetX": -1.5,
+      "targetZ": -1.5
+    },
+    "dropped": {
+      "id": "G",
+      "visible": true,
+      "held": false,
+      "x": -1.5,
+      "z": -1.5,
+      "height": 0.72,
+      "scale": [
+        1,
+        0.9706147133988586,
+        1
+      ],
+      "headAngle": 0,
+      "tailAngle": 0.03088903415629349,
+      "landingAge": 0,
+      "rejectAge": 1,
+      "targetX": -1.5,
+      "targetZ": -1.5
+    },
+    "settled": {
+      "id": "G",
+      "visible": true,
+      "held": false,
+      "x": -1.500000012616473,
+      "z": -1.5,
+      "height": 0.25500002411124817,
+      "scale": [
+        0.9999999819168031,
+        0.9989530682588167,
+        0.9999999819168031
+      ],
+      "headAngle": -1.8083196904066452e-8,
+      "tailAngle": 0.01598001608254863,
+      "landingAge": 1,
+      "rejectAge": 1,
+      "targetX": -1.5,
+      "targetZ": -1.5
+    },
+    "reduced": {
+      "id": "F",
+      "visible": true,
+      "held": false,
+      "x": 1.5,
+      "z": -1.5,
+      "height": 0.255,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "headAngle": 0,
+      "tailAngle": 0,
+      "landingAge": 0.1,
+      "rejectAge": 1,
+      "targetX": 1.5,
+      "targetZ": -1.5
+    },
+    "errors": []
+  },
+  "browser": {
+    "date": "2026-12-07",
+    "version": "0.6.0",
+    "scope": "本机Chrome软件WebGL与模拟触屏；非手机真机",
+    "checks": [
+      "20关菜单、逐关锁定、操作说明可访问",
+      "手机390×844首屏、4猫14格与3D渲染",
+      "越界松手返回待摆区",
+      "真实触摸拖放与90度旋转",
+      "拖动取消不改稳定布局",
+      "系统触摸取消恢复原布局",
+      "刷新恢复稳定存档",
+      "棋盘铺满但需求未满足时禁止收工",
+      "连续撤销恢复前两步",
+      "两阶段提示只展示，不代替玩家放置",
+      "通关就绪后重复提示不会报错",
+      "几何合法但挨着吵闹猫时安静需求失败",
+      "3关均通过实际指针操作完成、结算与下一关",
+      "完成后刷新不重复结算",
+      "全部20关实际指针拖放、伙伴需求、连续结算、终章读档和8猫图鉴解锁",
+      "七猫双行待摆区、20关滚动菜单在320×640、360×740、390×844可见",
+      "360×740与1440×960布局不溢出且操作栏可见"
+    ],
+    "errors": [],
+    "completed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "model": {
+      "models": 7,
+      "cats": [
+        {
+          "id": "A",
+          "breed": "狸花猫",
+          "coat": "tabby",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "B",
+          "breed": "奶牛猫",
+          "coat": "cow",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        },
+        {
+          "id": "D",
+          "breed": "三花猫",
+          "coat": "calico",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "E",
+          "breed": "布偶猫",
+          "coat": "bicolor",
+          "fur": "long",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        }
+      ],
+      "triangles": 141308,
+      "drawCalls": 118,
+      "geometries": 113,
+      "webgl": true
+    }
+  },
+  "rendering": {
+    "scope": "同一第20关、7猫、同一布局与镜头、减少晃动开启；非手机帧率测量",
+    "before": {
+      "version": "0.5.0",
+      "triangles": 137094,
+      "drawCalls": 119
+    },
+    "after": {
+      "version": "0.6.0",
+      "triangles": 141308,
+      "drawCalls": 119
+    },
+    "triangleChangePercent": 3.07
+  },
+  "android": {
+    "passed": true,
+    "version": "0.6.0",
+    "buildRun": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47671521958",
+    "sha256": "83b2b9ec116365ff78e5a0cac133a954e2a959a7e74fc329d3f9feb554c11363",
+    "bytes": 2247814,
+    "signatureScheme": "APK Signature Scheme v2; verified by Android apksigner in CI",
+    "signerCertificateSHA256": "2ad4d66983ac04b861dd8e0d8a1dad622718b4ab1d51e1dfefbd86dc2430b7d5",
+    "runtimeFilesVerified": 18,
+    "localSourceMatches": true,
+    "comparison": "APK bytes match the bundled SHA256 manifest; binary assets match exact hashes; local text comparison normalizes Git line endings and UTF-8 BOM only",
+    "levelSourceSHA256": "258be3961ef528274ac09531fd7bdefb2e1da04f13598c305d24193f824d7962",
+    "nativeScope": "full: native audio controls, all 20 levels, lifecycle and system document export",
+    "native": {
+      "passed": true,
+      "scope": "Android emulator; native touch input; not a physical phone",
+      "android": "15",
+      "sdk": 35,
+      "device": "sdk_gphone64_x86_64",
+      "webView": "124.0.6367.219",
+      "completed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "model": {
+        "cats": [
+          {
+            "breed": "狸花猫",
+            "coat": "tabby",
+            "face": "normal",
+            "fur": "short",
+            "id": "A"
+          },
+          {
+            "breed": "奶牛猫",
+            "coat": "cow",
+            "face": "normal",
+            "fur": "short",
+            "id": "B"
+          },
+          {
+            "breed": "英短蓝猫",
+            "coat": "blue",
+            "face": "round",
+            "fur": "short",
+            "id": "C"
+          },
+          {
+            "breed": "三花猫",
+            "coat": "calico",
+            "face": "normal",
+            "fur": "short",
+            "id": "D"
+          },
+          {
+            "breed": "布偶猫",
+            "coat": "bicolor",
+            "face": "normal",
+            "fur": "long",
+            "id": "E"
+          },
+          {
+            "breed": "暹罗猫",
+            "coat": "point",
+            "face": "slender",
+            "fur": "short",
+            "id": "G"
+          },
+          {
+            "breed": "波斯猫",
+            "coat": "solid-white",
+            "face": "flat-round",
+            "fur": "long",
+            "id": "H"
+          }
+        ],
+        "drawCalls": 118,
+        "geometries": 113,
+        "models": 7,
+        "triangles": 141308,
+        "webgl": true
+      },
+      "state": {
+        "activeMs": 73812,
+        "canFinish": true,
+        "clockSource": "android-foreground",
+        "completed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "drag": null,
+        "levelId": 20,
+        "levelIndex": 19,
+        "placements": {
+          "A": {
+            "rotation": 90,
+            "x": 4,
+            "y": 1
+          },
+          "B": {
+            "rotation": 0,
+            "x": 1,
+            "y": 0
+          },
+          "C": {
+            "rotation": 0,
+            "x": 2,
+            "y": 0
+          },
+          "D": {
+            "rotation": 180,
+            "x": 0,
+            "y": 4
+          },
+          "E": {
+            "rotation": 90,
+            "x": 0,
+            "y": 1
+          },
+          "G": {
+            "rotation": 270,
+            "x": 1,
+            "y": 2
+          },
+          "H": {
+            "rotation": 0,
+            "x": 2,
+            "y": 4
+          }
+        },
+        "records": [
+          {
+            "activeMs": 74312,
+            "at": "2026-12-06T16:15:50.548Z",
+            "hintPresses": 0,
+            "level": 1,
+            "moves": 5
+          },
+          {
+            "activeMs": 63545,
+            "at": "2026-12-06T16:16:58.283Z",
+            "hintPresses": 0,
+            "level": 2,
+            "moves": 9
+          },
+          {
+            "activeMs": 28128,
+            "at": "2026-12-06T16:17:27.553Z",
+            "hintPresses": 0,
+            "level": 3,
+            "moves": 7
+          },
+          {
+            "activeMs": 44034,
+            "at": "2026-12-06T16:18:12.237Z",
+            "hintPresses": 0,
+            "level": 4,
+            "moves": 11
+          },
+          {
+            "activeMs": 32388,
+            "at": "2026-12-06T16:18:45.684Z",
+            "hintPresses": 0,
+            "level": 5,
+            "moves": 8
+          },
+          {
+            "activeMs": 43196,
+            "at": "2026-12-06T16:19:30.171Z",
+            "hintPresses": 0,
+            "level": 6,
+            "moves": 10
+          },
+          {
+            "activeMs": 52768,
+            "at": "2026-12-06T16:20:24.095Z",
+            "hintPresses": 0,
+            "level": 7,
+            "moves": 13
+          },
+          {
+            "activeMs": 54981,
+            "at": "2026-12-06T16:21:19.918Z",
+            "hintPresses": 0,
+            "level": 8,
+            "moves": 13
+          },
+          {
+            "activeMs": 54878,
+            "at": "2026-12-06T16:22:16.027Z",
+            "hintPresses": 0,
+            "level": 9,
+            "moves": 10
+          },
+          {
+            "activeMs": 74286,
+            "at": "2026-12-06T16:23:31.077Z",
+            "hintPresses": 0,
+            "level": 10,
+            "moves": 10
+          },
+          {
+            "activeMs": 51852,
+            "at": "2026-12-06T16:24:23.790Z",
+            "hintPresses": 0,
+            "level": 11,
+            "moves": 13
+          },
+          {
+            "activeMs": 51685,
+            "at": "2026-12-06T16:25:16.996Z",
+            "hintPresses": 0,
+            "level": 12,
+            "moves": 13
+          },
+          {
+            "activeMs": 50783,
+            "at": "2026-12-06T16:26:08.909Z",
+            "hintPresses": 0,
+            "level": 13,
+            "moves": 10
+          },
+          {
+            "activeMs": 57136,
+            "at": "2026-12-06T16:27:06.951Z",
+            "hintPresses": 0,
+            "level": 14,
+            "moves": 8
+          },
+          {
+            "activeMs": 59673,
+            "at": "2026-12-06T16:28:07.764Z",
+            "hintPresses": 0,
+            "level": 15,
+            "moves": 14
+          },
+          {
+            "activeMs": 54052,
+            "at": "2026-12-06T16:29:02.307Z",
+            "hintPresses": 0,
+            "level": 16,
+            "moves": 11
+          },
+          {
+            "activeMs": 49829,
+            "at": "2026-12-06T16:29:53.177Z",
+            "hintPresses": 0,
+            "level": 17,
+            "moves": 12
+          },
+          {
+            "activeMs": 64232,
+            "at": "2026-12-06T16:30:58.293Z",
+            "hintPresses": 0,
+            "level": 18,
+            "moves": 10
+          },
+          {
+            "activeMs": 71216,
+            "at": "2026-12-06T16:32:10.780Z",
+            "hintPresses": 0,
+            "level": 19,
+            "moves": 13
+          },
+          {
+            "activeMs": 73812,
+            "at": "2026-12-06T16:33:25.835Z",
+            "hintPresses": 0,
+            "level": 20,
+            "moves": 14
+          }
+        ],
+        "requirements": [
+          {
+            "conflicts": [],
+            "id": "A",
+            "message": "面条可以安静午睡",
+            "met": true,
+            "type": "quiet"
+          },
+          {
+            "count": 2,
+            "id": "C",
+            "message": "蛋挞的阳光 2/2格",
+            "met": true,
+            "need": 2,
+            "type": "sun"
+          },
+          {
+            "id": "D",
+            "message": "伙伴已经挨在一起",
+            "met": true,
+            "type": "buddy"
+          }
+        ],
+        "selected": null,
+        "trayRotations": {
+          "A": 90,
+          "B": 0,
+          "C": 0,
+          "D": 180,
+          "E": 90,
+          "G": 270,
+          "H": 0
+        }
+      },
+      "lifecycle": {
+        "backgroundClockDeltaMs": 0,
+        "returnedToSameLevel": true,
+        "reloadPreservesTwentyLevels": true
+      },
+      "error": ""
+    },
+    "nativeAudio": {
+      "passed": true,
+      "scope": "Android emulator; native taps; decoded audio signal and lifecycle, not physical speakers",
+      "decodedSignalRms": 0.027982634978255587,
+      "loopSeconds": 58.0165,
+      "backgroundContextSuspended": true,
+      "foregroundResumesSameTrack": true,
+      "savedVolume": 0.5,
+      "reloadPreservesMusicSettings": true
+    },
+    "nativeExport": {
+      "passed": true,
+      "scope": "Android emulator; actual system document picker and JSON read-back",
+      "systemFilePicker": true,
+      "recordsWrittenAndRead": 20,
+      "jsonReadBack": true
+    }
+  },
+  "standalone": {
+    "passed": true,
+    "version": "0.6.0",
+    "scope": "从交付ZIP解压的独立目录启动，无node_modules，无外部网络资源",
+    "verifiedFiles": 22,
+    "levels": 20,
+    "model": {
+      "models": 4,
+      "cats": [
+        {
+          "id": "F",
+          "breed": "橘猫",
+          "coat": "ginger",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        }
+      ],
+      "triangles": 11164,
+      "drawCalls": 7,
+      "geometries": 9,
+      "webgl": true
+    },
+    "errors": [],
+    "external": []
+  },
+  "mobileAdapters": {
+    "passed": true,
+    "version": "0.6.0",
+    "scope": "浏览器中的安卓接口适配检查；原生设备触摸由Android instrumentation另行验证",
+    "checks": [
+      "系统返回优先关闭弹层",
+      "系统返回取消悬空拖动",
+      "切后台暂停有效计时并恢复",
+      "导出记录调用原生保存入口",
+      "安卓前台时钟与网页时间解耦"
+    ],
+    "errors": []
+  },
+  "publicWebsite": {
+    "passed": true,
+    "version": "0.6.0",
+    "scope": "已发布网站：桌面Chrome模拟触屏；非手机真机",
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "verifiedFiles": 19,
+    "firstLevelPointerComplete": true,
+    "reloadPreservesProgress": true,
+    "levelMenuCount": 20,
+    "external": [],
+    "errors": []
+  },
+  "publicAudio": {
+    "passed": true,
+    "version": "0.6.0",
+    "scope": "已发布网页音乐与控制检查",
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "checks": [
+      "首次交互前不播放",
+      "真实音频解码、播放并测得非零声波",
+      "关闭操作音效不关闭背景音乐",
+      "设置开关静音，并同步主界面状态",
+      "关闭背景音乐后操作音效仍独立生效",
+      "快捷切换无重复音轨",
+      "刷新保留开关和音量",
+      "原生后台暂停与返回恢复",
+      "网页失焦与焦点事件暂停和恢复音频",
+      "320、360、390像素主界面按钮无重叠"
+    ],
+    "audio": {
+      "unlocked": true,
+      "contextState": "running",
+      "paused": false,
+      "musicEnabled": true,
+      "effectsEnabled": true,
+      "volume": 0.25,
+      "gain": 0.25,
+      "loaded": true,
+      "sourceStarts": 1,
+      "playing": true,
+      "musicRms": 0.021863785047297912,
+      "loopSeconds": 58,
+      "elapsed": 0.4906666666666667,
+      "effectCount": 0,
+      "error": null
+    },
+    "errors": []
+  },
+  "musicAssetUnchanged": true,
+  "deployment": {
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "workflow": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47672701871"
+  },
+  "deliveries": {
+    "apk": {
+      "file": "猫咪挤一挤-v0.6.0-安卓测试版.apk",
+      "bytes": 2247814,
+      "sha256": "83b2b9ec116365ff78e5a0cac133a954e2a959a7e74fc329d3f9feb554c11363"
+    },
+    "desktop": {
+      "file": "V0.6.0-猫咪挤一挤-可玩版.zip",
+      "sha256": "1fbdc1de2160dfd75cb0058063f07a503331b9c94c098dd60b737df2e1e9c4a3"
+    },
+    "motionVideo": {
+      "file": "V0.6.0-猫咪动作实录.mp4",
+      "sha256": "9126d046c64fb499c6028b09a3ecf96a2fe79576b55555e98faaab678d2399f8",
+      "scope": "实际Chrome模拟触屏操作录像；非手机真机"
+    }
+  },
+  "limits": [
+    "实际模型与历史高精度效果图的毛发和材质细腻度仍有差距",
+    "设备验收使用Android模拟器；真实手机性能、手感和扬声器听感待验证",
+    "20关几何与需求验证已通过，真人难度排序尚待试玩校准"
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "passed": true,
+  "scope": "Android emulator; native touch input; not a physical phone",
+  "android": "15",
+  "sdk": 35,
+  "device": "sdk_gphone64_x86_64",
+  "webView": "124.0.6367.219",
+  "completed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "model": {
+    "cats": [
+      {
+        "breed": "狸花猫",
+        "coat": "tabby",
+        "face": "normal",
+        "fur": "short",
+        "id": "A"
+      },
+      {
+        "breed": "奶牛猫",
+        "coat": "cow",
+        "face": "normal",
+        "fur": "short",
+        "id": "B"
+      },
+      {
+        "breed": "英短蓝猫",
+        "coat": "blue",
+        "face": "round",
+        "fur": "short",
+        "id": "C"
+      },
+      {
+        "breed": "三花猫",
+        "coat": "calico",
+        "face": "normal",
+        "fur": "short",
+        "id": "D"
+      },
+      {
+        "breed": "布偶猫",
+        "coat": "bicolor",
+        "face": "normal",
+        "fur": "long",
+        "id": "E"
+      },
+      {
+        "breed": "暹罗猫",
+        "coat": "point",
+        "face": "slender",
+        "fur": "short",
+        "id": "G"
+      },
+      {
+        "breed": "波斯猫",
+        "coat": "solid-white",
+        "face": "flat-round",
+        "fur": "long",
+        "id": "H"
+      }
+    ],
+    "drawCalls": 118,
+    "geometries": 113,
+    "models": 7,
+    "triangles": 141308,
+    "webgl": true
+  },
+  "state": {
+    "activeMs": 73812,
+    "canFinish": true,
+    "clockSource": "android-foreground",
+    "completed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "drag": null,
+    "levelId": 20,
+    "levelIndex": 19,
+    "placements": {
+      "A": {
+        "rotation": 90,
+        "x": 4,
+        "y": 1
+      },
+      "B": {
+        "rotation": 0,
+        "x": 1,
+        "y": 0
+      },
+      "C": {
+        "rotation": 0,
+        "x": 2,
+        "y": 0
+      },
+      "D": {
+        "rotation": 180,
+        "x": 0,
+        "y": 4
+      },
+      "E": {
+        "rotation": 90,
+        "x": 0,
+        "y": 1
+      },
+      "G": {
+        "rotation": 270,
+        "x": 1,
+        "y": 2
+      },
+      "H": {
+        "rotation": 0,
+        "x": 2,
+        "y": 4
+      }
+    },
+    "records": [
+      {
+        "activeMs": 74312,
+        "at": "2026-12-06T16:15:50.548Z",
+        "hintPresses": 0,
+        "level": 1,
+        "moves": 5
+      },
+      {
+        "activeMs": 63545,
+        "at": "2026-12-06T16:16:58.283Z",
+        "hintPresses": 0,
+        "level": 2,
+        "moves": 9
+      },
+      {
+        "activeMs": 28128,
+        "at": "2026-12-06T16:17:27.553Z",
+        "hintPresses": 0,
+        "level": 3,
+        "moves": 7
+      },
+      {
+        "activeMs": 44034,
+        "at": "2026-12-06T16:18:12.237Z",
+        "hintPresses": 0,
+        "level": 4,
+        "moves": 11
+      },
+      {
+        "activeMs": 32388,
+        "at": "2026-12-06T16:18:45.684Z",
+        "hintPresses": 0,
+        "level": 5,
+        "moves": 8
+      },
+      {
+        "activeMs": 43196,
+        "at": "2026-12-06T16:19:30.171Z",
+        "hintPresses": 0,
+        "level": 6,
+        "moves": 10
+      },
+      {
+        "activeMs": 52768,
+        "at": "2026-12-06T16:20:24.095Z",
+        "hintPresses": 0,
+        "level": 7,
+        "moves": 13
+      },
+      {
+        "activeMs": 54981,
+        "at": "2026-12-06T16:21:19.918Z",
+        "hintPresses": 0,
+        "level": 8,
+        "moves": 13
+      },
+      {
+        "activeMs": 54878,
+        "at": "2026-12-06T16:22:16.027Z",
+        "hintPresses": 0,
+        "level": 9,
+        "moves": 10
+      },
+      {
+        "activeMs": 74286,
+        "at": "2026-12-06T16:23:31.077Z",
+        "hintPresses": 0,
+        "level": 10,
+        "moves": 10
+      },
+      {
+        "activeMs": 51852,
+        "at": "2026-12-06T16:24:23.790Z",
+        "hintPresses": 0,
+        "level": 11,
+        "moves": 13
+      },
+      {
+        "activeMs": 51685,
+        "at": "2026-12-06T16:25:16.996Z",
+        "hintPresses": 0,
+        "level": 12,
+        "moves": 13
+      },
+      {
+        "activeMs": 50783,
+        "at": "2026-12-06T16:26:08.909Z",
+        "hintPresses": 0,
+        "level": 13,
+        "moves": 10
+      },
+      {
+        "activeMs": 57136,
+        "at": "2026-12-06T16:27:06.951Z",
+        "hintPresses": 0,
+        "level": 14,
+        "moves": 8
+      },
+      {
+        "activeMs": 59673,
+        "at": "2026-12-06T16:28:07.764Z",
+        "hintPresses": 0,
+        "level": 15,
+        "moves": 14
+      },
+      {
+        "activeMs": 54052,
+        "at": "2026-12-06T16:29:02.307Z",
+        "hintPresses": 0,
+        "level": 16,
+        "moves": 11
+      },
+      {
+        "activeMs": 49829,
+        "at": "2026-12-06T16:29:53.177Z",
+        "hintPresses": 0,
+        "level": 17,
+        "moves": 12
+      },
+      {
+        "activeMs": 64232,
+        "at": "2026-12-06T16:30:58.293Z",
+        "hintPresses": 0,
+        "level": 18,
+        "moves": 10
+      },
+      {
+        "activeMs": 71216,
+        "at": "2026-12-06T16:32:10.780Z",
+        "hintPresses": 0,
+        "level": 19,
+        "moves": 13
+      },
+      {
+        "activeMs": 73812,
+        "at": "2026-12-06T16:33:25.835Z",
+        "hintPresses": 0,
+        "level": 20,
+        "moves": 14
+      }
+    ],
+    "requirements": [
+      {
+        "conflicts": [],
+        "id": "A",
+        "message": "面条可以安静午睡",
+        "met": true,
+        "type": "quiet"
+      },
+      {
+        "count": 2,
+        "id": "C",
+        "message": "蛋挞的阳光 2\/2格",
+        "met": true,
+        "need": 2,
+        "type": "sun"
+      },
+      {
+        "id": "D",
+        "message": "伙伴已经挨在一起",
+        "met": true,
+        "type": "buddy"
+      }
+    ],
+    "selected": null,
+    "trayRotations": {
+      "A": 90,
+      "B": 0,
+      "C": 0,
+      "D": 180,
+      "E": 90,
+      "G": 270,
+      "H": 0
+    }
+  },
+  "lifecycle": {
+    "backgroundClockDeltaMs": 0,
+    "returnedToSameLevel": true,
+    "reloadPreservesTwentyLevels": true
+  },
+  "error": ""
+}
