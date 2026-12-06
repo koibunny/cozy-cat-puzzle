@@ -1,0 +1,227 @@
+{
+  "version": "0.5.0",
+  "date": "2026-12-06",
+  "runtimeSourceCommit": "8d9c10a9142fc71c89ceabe4faa37014afdaccb3",
+  "stage": "Public browser preview and offline Android preview; not a formal TapTap release",
+  "changes": [
+    "58秒循环背景音乐，首次用户交互后播放",
+    "主界面快捷音乐开关、设置内音乐开关及0至100%音量",
+    "音乐和操作音效独立控制，开关和音量自动保存",
+    "网页失焦、原生切后台暂停；返回后从同一音轨继续"
+  ],
+  "music": {
+    "file": "04-可玩原型/src/audio/afternoon-nap.ogg",
+    "codec": "Ogg Vorbis",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 58,
+    "bytes": 854046,
+    "sha256": "a08a0756aaafb6ede44986a846d6d4c7301192a0ebf29d7b07b9eb92464d7618",
+    "defaultVolume": 0.35,
+    "loopCrossfadeSeconds": 2,
+    "completeDecodePeakDbFS": -4.804322,
+    "completeDecodeRmsDbFS": -20.955073
+  },
+  "rules": {
+    "passed": 15,
+    "failed": 0,
+    "levels": 20,
+    "validSolutions": 69,
+    "sameShapeBreedsUnique": true,
+    "saveFormatUnchanged": true,
+    "levelRulesUnchanged": true
+  },
+  "browserAudio": {
+    "passed": true,
+    "version": "0.5.0",
+    "scope": "本机Chrome实际音频解码及Web Audio信号检查；不代表实体手机扬声器",
+    "url": "http://127.0.0.1:4173/",
+    "checks": [
+      "首次交互前不播放",
+      "真实音频解码、播放并测得非零声波",
+      "关闭操作音效不关闭背景音乐",
+      "设置开关静音，并同步主界面状态",
+      "关闭背景音乐后操作音效仍独立生效",
+      "快捷切换无重复音轨",
+      "刷新保留开关和音量",
+      "原生后台暂停与返回恢复",
+      "网页失焦与焦点事件暂停和恢复音频",
+      "320、360、390像素主界面按钮无重叠",
+      "实际跨越完整乐段后继续循环播放"
+    ],
+    "audio": {
+      "unlocked": true,
+      "contextState": "running",
+      "paused": false,
+      "musicEnabled": true,
+      "effectsEnabled": true,
+      "volume": 0.25,
+      "gain": 0.25,
+      "loaded": true,
+      "sourceStarts": 1,
+      "playing": true,
+      "musicRms": 0.02678683367118566,
+      "loopSeconds": 58,
+      "elapsed": 58.410666666666664,
+      "effectCount": 0,
+      "error": null
+    },
+    "errors": []
+  },
+  "publicAudio": {
+    "passed": true,
+    "version": "0.5.0",
+    "scope": "已发布网页音乐与控制检查",
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "checks": [
+      "首次交互前不播放",
+      "真实音频解码、播放并测得非零声波",
+      "关闭操作音效不关闭背景音乐",
+      "设置开关静音，并同步主界面状态",
+      "关闭背景音乐后操作音效仍独立生效",
+      "快捷切换无重复音轨",
+      "刷新保留开关和音量",
+      "原生后台暂停与返回恢复",
+      "网页失焦与焦点事件暂停和恢复音频",
+      "320、360、390像素主界面按钮无重叠"
+    ],
+    "audio": {
+      "unlocked": true,
+      "contextState": "running",
+      "paused": false,
+      "musicEnabled": true,
+      "effectsEnabled": true,
+      "volume": 0.25,
+      "gain": 0.25,
+      "loaded": true,
+      "sourceStarts": 1,
+      "playing": true,
+      "musicRms": 0.02486139638266209,
+      "loopSeconds": 58,
+      "elapsed": 0.4693333333333333,
+      "effectCount": 0,
+      "error": null
+    },
+    "errors": []
+  },
+  "nativeAudio": {
+    "passed": true,
+    "scope": "Android emulator; native taps; decoded audio signal and lifecycle, not physical speakers",
+    "decodedSignalRms": 0.02401717485029908,
+    "loopSeconds": 58.0165,
+    "backgroundContextSuspended": true,
+    "foregroundResumesSameTrack": true,
+    "savedVolume": 0.5,
+    "reloadPreservesMusicSettings": true
+  },
+  "android": {
+    "passed": true,
+    "version": "0.5.0",
+    "buildRun": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47658260078",
+    "sha256": "9af265bd9235a959ca4effc5907535d0c625141375630e2a9aba0881881a8447",
+    "bytes": 2246794,
+    "signatureScheme": "APK Signature Scheme v2; verified by Android apksigner in CI",
+    "signerCertificateSHA256": "2ad4d66983ac04b861dd8e0d8a1dad622718b4ab1d51e1dfefbd86dc2430b7d5",
+    "runtimeFilesVerified": 18,
+    "localSourceMatches": true,
+    "comparison": "APK bytes match the bundled SHA256 manifest; binary assets match exact hashes; local text comparison normalizes Git line endings and UTF-8 BOM only",
+    "levelSourceSHA256": "258be3961ef528274ac09531fd7bdefb2e1da04f13598c305d24193f824d7962",
+    "device": "Android 15/API 35 x86_64 emulator",
+    "nativeScope": "audioControlsAndLifecycle only; native touch, real Home/resume, settings persistence",
+    "networkDisabledDuringChecks": true,
+    "priorFull20LevelAndSystemExportBaseline": "V0.4.0-验证结果.json",
+    "full20LevelNativeRerunInThisVersion": false
+  },
+  "standalone": {
+    "passed": true,
+    "version": "0.5.0",
+    "scope": "从交付ZIP解压的独立目录启动，无node_modules，无外部网络资源",
+    "verifiedFiles": 22,
+    "levels": 20,
+    "model": {
+      "models": 4,
+      "cats": [
+        {
+          "id": "F",
+          "breed": "橘猫",
+          "coat": "ginger",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        }
+      ],
+      "triangles": 11164,
+      "drawCalls": 7,
+      "geometries": 9,
+      "webgl": true
+    },
+    "errors": [],
+    "external": []
+  },
+  "publicWebsite": {
+    "passed": true,
+    "version": "0.5.0",
+    "scope": "已发布网站：桌面Chrome模拟触屏；非手机真机",
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "verifiedFiles": 19,
+    "firstLevelPointerComplete": true,
+    "reloadPreservesProgress": true,
+    "levelMenuCount": 20,
+    "external": [],
+    "errors": []
+  },
+  "mobileAdapters": {
+    "passed": true,
+    "version": "0.5.0",
+    "scope": "浏览器中的安卓接口适配检查；原生设备触摸由Android instrumentation另行验证",
+    "checks": [
+      "系统返回优先关闭弹层",
+      "系统返回取消悬空拖动",
+      "切后台暂停有效计时并恢复",
+      "导出记录调用原生保存入口",
+      "安卓前台时钟与网页时间解耦"
+    ],
+    "errors": []
+  },
+  "deployment": {
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "workflow": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47658269298"
+  },
+  "deliveries": {
+    "apk": {
+      "file": "猫咪挤一挤-v0.5.0-安卓测试版.apk",
+      "bytes": 2246794,
+      "sha256": "9af265bd9235a959ca4effc5907535d0c625141375630e2a9aba0881881a8447"
+    },
+    "desktop": {
+      "file": "V0.5.0-猫咪挤一挤-可玩版.zip",
+      "bytes": 1332191,
+      "sha256": "54aca0a8d84976fc88054eef17f2a8041d57ad397ebbe3ae4d45728da00102d3"
+    }
+  },
+  "limits": [
+    "Audio validation measures decoded Web Audio signals; physical phone speakers and subjective listening were not tested",
+    "Android audio checks use an emulator; physical phone performance and play difficulty remain unverified",
+    "Programmatic cat models retain the previously documented visual detail limits"
+  ]
+}

@@ -27,6 +27,8 @@ GitHub工作流 [Android build and device checks](../.github/workflows/android.y
 
 V0.4加入系统文件保存验收：从游戏设置进入Android“保存文件”界面，填写文件名并保存，再通过返回的文档地址读取JSON，核对记录数量与内容。完整检查先完成20关，再验证导出20条记录；手动运行工作流时可选export，仅检查当前初始存档的系统导出。
 
+V0.5加入背景音乐验收：原生触摸开关、音量、刷新记忆，以及实际Home切后台和返回后的音频状态与信号。手动工作流可选audio，只检查这些音频行为；完整full检查同时覆盖音频、20关和系统导出。测试测量解码后的音频信号，模拟器未检查实体扬声器听感。
+
 ```sh
 gradle -p 05-安卓 :app:connectedDebugAndroidTest
 ```
