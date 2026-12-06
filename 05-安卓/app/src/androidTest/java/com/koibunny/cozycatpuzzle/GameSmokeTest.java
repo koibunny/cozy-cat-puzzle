@@ -48,6 +48,11 @@ public class GameSmokeTest {
         assertTrue("JavaScript callback timed out",latch.await(30,TimeUnit.SECONDS));return result.get();
     }
     private JSONObject state() throws Exception {return new JSONObject(evaluate("window.__CAT_TEST__.snapshot()"));}
+    private JSONObject audioState() throws Exception {return new JSONObject(evaluate("window.__CAT_TEST__.audioStatus()"));}
+    private void waitForMusic() throws Exception {
+        for(int n=0;n<80;n++){JSONObject a=audioState();if(a.getBoolean("playing")&&a.getDouble("musicRms")>.00001)return;SystemClock.sleep(250);}
+        fail("Music did not play: "+audioState());
+    }
     private void ready() throws Exception {
         for(int n=0;n<120;n++){if("true".equals(evaluate("!!window.__CAT_TEST__")))return;SystemClock.sleep(500);}
         fail("WebView did not start: "+evaluate("document.body.innerText"));
@@ -123,6 +128,35 @@ public class GameSmokeTest {
             SystemClock.sleep(250);
         }
         throw new AssertionError("System document control did not appear");
+    }
+    @Test public void audioControlsAndLifecycle() throws Exception {
+        Intent intent=new Intent(instrument.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("smoke_test",true);
+        activity=(MainActivity)instrument.startActivitySync(intent);web=activity.getGameWebView();
+        output=new File(activity.getExternalFilesDir(null),"smoke");assertTrue(output.mkdirs()||output.isDirectory());
+        JSONObject report=new JSONObject().put("passed",false).put("scope","Android emulator; native taps; decoded audio signal and lifecycle, not physical speakers");
+        try{
+            ready();assertFalse(audioState().getBoolean("unlocked"));
+            tapUntil("#settings-button","!!document.getElementById('music-toggle')");waitForMusic();
+            report.put("decodedSignalRms",audioState().getDouble("musicRms")).put("loopSeconds",audioState().getDouble("loopSeconds"));
+            tapUntil("#music-toggle","!window.__CAT_TEST__.audioStatus().musicEnabled");SystemClock.sleep(200);assertTrue(audioState().getDouble("musicRms")<.00001);
+            instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(300);tap("#music-button");waitForMusic();
+            assertEquals(1,audioState().getInt("sourceStarts"));
+            shell("input keyevent 3");for(int n=0;n<40&&activity.isGameForeground();n++)SystemClock.sleep(250);assertFalse(activity.isGameForeground());
+            assertEquals("suspended",audioState().getString("contextState"));report.put("backgroundContextSuspended",true);
+            shell("am start -W -n com.koibunny.cozycatpuzzle.debug/com.koibunny.cozycatpuzzle.MainActivity");
+            for(int n=0;n<40&&!activity.isGameForeground();n++)SystemClock.sleep(250);waitForMusic();assertEquals(1,audioState().getInt("sourceStarts"));
+            report.put("foregroundResumesSameTrack",true);
+            tapUntil("#settings-button","!!document.getElementById('music-volume')");tap("#music-volume");
+            double volume=audioState().getDouble("volume");assertTrue(volume>=.4&&volume<=.6);
+            tapUntil("#music-toggle","!window.__CAT_TEST__.audioStatus().musicEnabled");screenshot("audio-settings.png");
+            evaluate("window.__CAT_TEST__=undefined;location.reload();true");ready();
+            assertFalse(audioState().getBoolean("musicEnabled"));assertEquals(volume,audioState().getDouble("volume"),.001);assertEquals(0,audioState().getInt("sourceStarts"));
+            report.put("savedVolume",volume).put("reloadPreservesMusicSettings",true).put("passed",true);
+        }catch(Throwable error){report.put("error",error.toString());try{screenshot("audio-failure.png");}catch(Exception ignored){}throw new AssertionError(error);}
+        finally{
+            try(Writer writer=new OutputStreamWriter(new FileOutputStream(new File(output,"android-audio.json")),StandardCharsets.UTF_8)){writer.write(report.toString(2));}
+            instrument.runOnMainSync(()->activity.finish());instrument.waitForIdleSync();
+        }
     }
     @Test public void zExportRecordsThroughSystemPicker() throws Exception {
         Intent intent=new Intent(instrument.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("smoke_test",true);

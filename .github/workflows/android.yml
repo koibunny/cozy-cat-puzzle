@@ -6,7 +6,7 @@ on:
         type: choice
         description: Native checks to run
         default: full
-        options: [full, export]
+        options: [full, export, audio]
   push:
     branches: [main]
     paths: ['04-可玩原型/**', '05-安卓/**', '.github/workflows/android.yml']

@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{
   try{requestPath=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch{res.writeHead(400);res.end();return;}
   if(requestPath==='/__cat_health'){
     res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
-    res.end(JSON.stringify({app:'cozy-cat-puzzle',version:'0.4.0',pid:process.pid}));return;
+    res.end(JSON.stringify({app:'cozy-cat-puzzle',version:'0.5.0',pid:process.pid}));return;
   }
   if(requestPath==='/')requestPath='/index.html';
   if(requestPath==='/favicon.ico'){res.writeHead(204);res.end();return;}

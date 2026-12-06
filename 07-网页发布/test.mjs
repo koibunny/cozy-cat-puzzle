@@ -29,7 +29,8 @@ await Promise.all(Object.entries(manifest.files).map(async([name,expected])=>{
   const bytes=Buffer.from(await response.arrayBuffer());
   assert.equal(createHash('sha256').update(bytes).digest('hex'),expected,name+' hash');
   const normalized=data=>data.toString('utf8').replace(/^\uFEFF/,'').replaceAll('\r\n','\n');
-  assert.equal(normalized(bytes),normalized(fs.readFileSync(path.join(stage,name))),name+' source');
+  if(/\.(?:html|m?js|css|json|txt)$/.test(name))assert.equal(normalized(bytes),normalized(fs.readFileSync(path.join(stage,name))),name+' source');
+  else assert.deepEqual(bytes,fs.readFileSync(path.join(stage,name)),name+' source');
 }));
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
 const errors=[],external=[];

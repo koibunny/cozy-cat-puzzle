@@ -1,5 +1,6 @@
 import {GameSession,orientedShape,poseCells} from './logic.mjs';
 import {CatScene} from './scene.mjs';
+import {GameAudio} from './audio.mjs';
 const paths={
   paw:'M8 14c-1-3 1-5 4-5s5 2 4 5c4 1 4 5 0 5-2 0-2-1-4-1s-2 1-4 1c-4 0-4-4 0-5ZM5 9c-2 0-3-4-1-5 2-1 4 4 1 5Zm5-3c-3 0-3-5-1-5 3 0 4 5 1 5Zm5 0c-3 0-2-5 0-5 3 0 3 5 0 5Zm4 3c-3 0-1-6 1-5 3 1 1 5-1 5Z',
   grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -16,6 +17,8 @@ const paths={
   quiet:'M5 9H2v6h3l5 4V5L5 9Zm10 0 6 6m0-6-6 6',
   heart:'M12 20 3 11C-2 4 8 0 12 7c4-7 14-3 9 4l-9 9Z',
   sound:'M5 9H2v6h3l5 4V5L5 9Zm10-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+  music:'M9 18V5l11-2v13M9 9l11-2M9 18c0 3-6 4-6 1s6-4 6-1Zm11-2c0 3-6 4-6 1s6-4 6-1Z',
+  musicOff:'M9 18V5l11-2v10M9 18c0 3-6 4-6 1s6-4 6-1ZM3 3l18 18',
 };
 const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paths[name]??paths.paw)+'"/></svg>';
 const $=id=>document.getElementById(id);
@@ -24,9 +27,10 @@ icons();
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const STORAGE='cozy-cat-puzzle:v1.3:prototype';
 function playClock(){return window.CatPuzzleAndroid?.foregroundMillis?.()??performance.now();}
-let config,game,scene,selected=null,pending=null,drag=null,hint=null,hintStage=0,activeMs=0,lastFrame=playClock(),modalOpen=false,toastTimer,audioContext;
+let config,game,scene,audio,selected=null,pending=null,drag=null,hint=null,hintStage=0,activeMs=0,lastFrame=playClock(),modalOpen=false,toastTimer;
 let appPaused=false;
-let settings={sound:true,reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches};
+let windowFocused=document.hasFocus();
+let settings={sound:true,music:true,musicVolume:.35,reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 function preferenceText(id){
   const cat=config.cats[id];
   return cat.preference==='sun'?'想晒太阳 · 至少'+Math.ceil(config.shapes[cat.shape].length/2)+'格':cat.preference==='quiet'?'想安静 · 别挨着喇叭':cat.preference==='buddy'?'想挨着'+config.cats[cat.partner].name:cat.tags.includes('noisy')?'有点吵闹 · 会打扰面条':'不挑位置，刚好放下就舒服';
@@ -34,20 +38,18 @@ function preferenceText(id){
 function toast(message,error=false,duration=2300){
   const el=$('board-message');el.textContent=message;el.classList.toggle('toast-error',error);el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),duration);
 }
-function sound(kind){
-  if(!settings.sound)return;
-  try{
-    audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();
-    const t=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';
-    const initial=kind==='invalid'?210:kind==='finish'?440:kind==='select'?520:360;
-    osc.frequency.setValueAtTime(initial,t);osc.frequency.exponentialRampToValueAtTime(kind==='invalid'?150:initial*1.35,t+.09);
-    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.055,t+.015);gain.gain.exponentialRampToValueAtTime(.0001,t+.16);
-    osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+.18);
-  }catch{}
+function sound(kind){audio?.playEffect(kind);}
+function renderMusicButton(){
+  const button=$('music-button');button.innerHTML=icon(settings.music?'music':'musicOff');
+  button.classList.toggle('is-on',settings.music);button.setAttribute('aria-pressed',String(settings.music));
+  button.setAttribute('aria-label',settings.music?'关闭背景音乐':'开启背景音乐');button.title=settings.music?'关闭背景音乐':'开启背景音乐';
 }
+function toggleMusic(){settings.music=!settings.music;audio.sync();renderMusicButton();save();}
+function syncAudioLifecycle(){audio?.setPaused(appPaused||document.hidden||(!window.CatPuzzleAndroid&&!windowFocused));}
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(game.serialize(activeMs,settings)));}catch{}}
 function displayPlacements(){if(!drag)return game.placements;return Object.fromEntries(Object.entries(game.placements).filter(([id])=>id!==drag.id));}
 function refresh(){
+  renderMusicButton();
   const level=game.level,placements=displayPlacements(),requirements=game.requirements(placements),met=requirements.filter(r=>r.met).length;
   $('level-name').textContent=level.title;$('level-chip').innerHTML='第 '+String(level.id).padStart(2,'0')+' 关<span> / '+config.levels.length+'</span>';
   $('app').classList.toggle('many-cats',level.catIds.length>4);
@@ -197,7 +199,9 @@ function showNeeds(){
   $('needs-close').onclick=closeModal;
 }
 function showSettings(){
-  openModal('<h2 id="modal-title">午后设置</h2><p class="modal-subtitle">按你舒服的方式，慢慢安排。</p><div class="setting-row"><span>轻声音效</span><button id="sound-toggle" class="'+(settings.sound?'on':'')+'" aria-pressed="'+settings.sound+'">'+(settings.sound?'开启':'关闭')+'</button></div><div class="setting-row"><span>减少晃动</span><button id="motion-toggle" class="'+(settings.reducedMotion?'on':'')+'" aria-pressed="'+settings.reducedMotion+'">'+(settings.reducedMotion?'开启':'关闭')+'</button></div><button class="modal-secondary" id="export-records">导出试玩记录</button><p class="modal-subtitle" style="font-size:10px;margin-top:17px;margin-bottom:0">20关 · 8只猫 · 进度自动保存在本机浏览器<br>V'+escape(config.appVersion)+' · 午后小憩</p>');
+  openModal('<h2 id="modal-title">午后设置</h2><p class="modal-subtitle">按你舒服的方式，慢慢安排。</p><div class="setting-row"><span>背景音乐</span><button id="music-toggle" class="'+(settings.music?'on':'')+'" aria-pressed="'+settings.music+'">'+(settings.music?'开启':'关闭')+'</button></div><label class="music-volume-row" for="music-volume"><span>音乐音量</span><input id="music-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settings.musicVolume*100)+'"><output id="music-volume-value">'+Math.round(settings.musicVolume*100)+'%</output></label><div class="setting-row"><span>轻声音效</span><button id="sound-toggle" class="'+(settings.sound?'on':'')+'" aria-pressed="'+settings.sound+'">'+(settings.sound?'开启':'关闭')+'</button></div><div class="setting-row"><span>减少晃动</span><button id="motion-toggle" class="'+(settings.reducedMotion?'on':'')+'" aria-pressed="'+settings.reducedMotion+'">'+(settings.reducedMotion?'开启':'关闭')+'</button></div><button class="modal-secondary" id="export-records">导出试玩记录</button><p class="modal-subtitle" style="font-size:10px;margin-top:17px;margin-bottom:0">20关 · 8只猫 · 进度自动保存在本机<br>V'+escape(config.appVersion)+' · 午后小憩</p>');
+  $('music-toggle').onclick=()=>{toggleMusic();showSettings();};
+  $('music-volume').oninput=event=>{settings.musicVolume=Number(event.target.value)/100;$('music-volume-value').value=event.target.value+'%';audio.sync();save();};
   $('sound-toggle').onclick=()=>{settings.sound=!settings.sound;save();showSettings();};
   $('motion-toggle').onclick=()=>{settings.reducedMotion=!settings.reducedMotion;save();refresh();showSettings();};
   $('export-records').onclick=()=>{
@@ -249,9 +253,13 @@ function finish(){
 async function start(){
   config=await fetch('/data/levels.json').then(r=>{if(!r.ok)throw Error('关卡读取失败');return r.json();});
   let saved=null;try{saved=JSON.parse(localStorage.getItem(STORAGE));}catch{}
-  if(saved?.settings)for(const k of['sound','reducedMotion'])if(typeof saved.settings[k]==='boolean')settings[k]=saved.settings[k];
+  if(saved?.settings)for(const k of['sound','music','reducedMotion'])if(typeof saved.settings[k]==='boolean')settings[k]=saved.settings[k];
+  if(Number.isFinite(saved?.settings?.musicVolume))settings.musicVolume=Math.max(0,Math.min(1,saved.settings.musicVolume));
   game=new GameSession(config,saved);activeMs=game.restoredActiveMs??0;
+  audio=new GameAudio(settings,()=>toast('背景音乐未能加载，请重新开启试试',true));syncAudioLifecycle();
   scene=new CatScene($('game-canvas'),config);scene.setLevel(game.level);refresh();
+  const unlockAudio=event=>{if(!event.isTrusted)return;const quiet=!audio.unlocked&&settings.music&&event.target.closest?.('#music-button,#music-toggle');windowFocused=true;syncAudioLifecycle();audio.unlock(Boolean(quiet));};
+  document.addEventListener('pointerdown',unlockAudio,{capture:true});document.addEventListener('keydown',unlockAudio,{capture:true});
   document.addEventListener('pointerdown',beginPointer);document.addEventListener('pointermove',movePointer,{passive:false});document.addEventListener('pointerup',endPointer);document.addEventListener('pointercancel',cancelDrag);
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'){if(modalOpen)closeModal();else cancelDrag();}
@@ -262,12 +270,16 @@ async function start(){
   $('undo-button').onclick=()=>{cancelDrag();if(game.undo()){hint=null;hintStage=0;$('hint-label').hidden=true;refresh();save();sound('place');}};
   $('hint-button').onclick=showHint;$('reset-button').onclick=showReset;$('finish-button').onclick=finish;
   $('settings-button').onclick=showSettings;$('levels-button').onclick=showLevels;$('level-chip').onclick=showLevels;$('needs-button').onclick=showNeeds;$('modal-close').onclick=closeModal;
+  $('music-button').onclick=toggleMusic;
   $('collection-button').onclick=showCollection;$('help-button').onclick=showHelp;
   $('modal-backdrop').onclick=e=>{if(e.target===$('modal-backdrop'))closeModal();};
-  document.addEventListener('visibilitychange',()=>{cancelDrag();save();lastFrame=playClock();});
+  document.addEventListener('visibilitychange',()=>{cancelDrag();save();lastFrame=playClock();syncAudioLifecycle();});
   window.catPuzzleNativeBack=()=>{if(modalOpen){closeModal();return true;}if(pending||drag){cancelDrag();return true;}save();return false;};
-  window.catPuzzleLifecycle=active=>{appPaused=!active;cancelDrag();save();lastFrame=playClock();if(appPaused)audioContext?.suspend();};
-  window.addEventListener('blur',()=>{cancelDrag();save();});window.addEventListener('pagehide',()=>{cancelDrag();save();});
+  window.catPuzzleLifecycle=active=>{appPaused=!active;cancelDrag();save();lastFrame=playClock();syncAudioLifecycle();};
+  window.addEventListener('blur',()=>{windowFocused=false;cancelDrag();save();syncAudioLifecycle();});
+  window.addEventListener('focus',()=>{windowFocused=true;syncAudioLifecycle();});
+  window.addEventListener('pagehide',()=>{cancelDrag();save();audio.setPaused(true);});
+  window.addEventListener('pageshow',()=>{windowFocused=document.hasFocus();syncAudioLifecycle();});
   let lastSave=performance.now(),lastRender=0;lastFrame=playClock();
   function animate(now){
     const clock=playClock();
@@ -280,6 +292,7 @@ async function start(){
   toast(game.finished?'这一屋已经收工，可从关卡菜单继续':game.levelIndex===0?'把小猫放进软垫，让蛋挞晒到2格阳光':'欢迎回来，继续安排小猫吧',false,3600);
   if(new URLSearchParams(location.search).has('test')){
     window.__CAT_TEST__=Object.freeze({
+      audioStatus:()=>audio.status(),
       snapshot:()=>structuredClone({levelIndex:game.levelIndex,levelId:game.level.id,placements:game.placements,trayRotations:game.trayRotations,requirements:game.requirements(),canFinish:game.canFinish,completed:game.completed,records:game.records,selected,drag:drag?{id:drag.id,pose:drag.pose}:null,activeMs,clockSource:window.CatPuzzleAndroid?.foregroundMillis?'android-foreground':'browser'}),
       screenForCell:(x,y)=>scene.screenForCell(x,y),
       screenForDrop:(id,pose,type='mouse')=>{const size=shapeSize(id,pose.rotation);return scene.screenForCell(pose.x+(size.w-1)/2,pose.y+(size.h-1)/2+liftFor(type));},
