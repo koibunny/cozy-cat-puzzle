@@ -13,11 +13,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Download the APK from the passing full-game run
+      - name: Download the verified V0.3.0 APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 47638270228 --repo koibunny/cozy-cat-puzzle --name cozy-cat-android-apk --dir release-input
+          if ! gh release download v0.3.0 --repo koibunny/cozy-cat-puzzle --pattern cozy-cat-puzzle-v0.3.0-android.apk --dir release-input; then
+            gh run download 47638270228 --repo koibunny/cozy-cat-puzzle --name cozy-cat-android-apk --dir release-input
+          fi
           echo '43e8ac4e7508d37ab97987027088d827bf5cbfa3fa8fcdc3669950328108f10b  release-input/cozy-cat-puzzle-v0.3.0-android.apk' | sha256sum --check
       - name: Allow emulator acceleration
         run: |

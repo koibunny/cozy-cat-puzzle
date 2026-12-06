@@ -18,7 +18,11 @@ try{
   await page.waitForTimeout(500);const after=await page.evaluate(()=>window.__CAT_TEST__.snapshot().activeMs);assert.equal(after,before);
   await page.evaluate(()=>window.catPuzzleLifecycle(true));await page.waitForTimeout(120);assert.ok(await page.evaluate(()=>window.__CAT_TEST__.snapshot().activeMs)>after);
   await page.locator('#settings-button').click();await page.locator('#export-records').click();const exported=JSON.parse(await page.evaluate(()=>window.__exportedRecords));assert.equal(exported.version,config.version);assert.ok(Array.isArray(exported.records));
+  await page.evaluate(()=>{window.catPuzzleNativeBack();window.__nativeClock=0;window.CatPuzzleAndroid.foregroundMillis=()=>window.__nativeClock;});
+  await page.waitForTimeout(100);const nativeBefore=await page.evaluate(()=>window.__CAT_TEST__.snapshot().activeMs);
+  await page.waitForTimeout(180);assert.equal(await page.evaluate(()=>window.__CAT_TEST__.snapshot().activeMs),nativeBefore);
+  await page.evaluate(()=>{window.__nativeClock+=900;});await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>window.__CAT_TEST__.snapshot().activeMs),nativeBefore+900);
   assert.deepEqual(errors,[]);
-  const result={passed:true,version:config.appVersion,scope:'浏览器中的安卓接口适配检查；原生设备触摸由Android instrumentation另行验证',checks:['系统返回优先关闭弹层','系统返回取消悬空拖动','切后台暂停有效计时并恢复','导出记录调用原生保存入口'],errors};
+  const result={passed:true,version:config.appVersion,scope:'浏览器中的安卓接口适配检查；原生设备触摸由Android instrumentation另行验证',checks:['系统返回优先关闭弹层','系统返回取消悬空拖动','切后台暂停有效计时并恢复','导出记录调用原生保存入口','安卓前台时钟与网页时间解耦'],errors};
   fs.writeFileSync(new URL('../artifacts/V'+config.appVersion+'-移动适配检查.json',import.meta.url),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }finally{await browser.close();}
