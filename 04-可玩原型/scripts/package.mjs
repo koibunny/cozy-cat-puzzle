@@ -20,7 +20,7 @@ function visit(dir){
   }
 }
 visit(stage);fs.writeFileSync(path.join(stage,'manifest.json'),JSON.stringify({version,files},null,2)+'\n');
-const archive=path.join(delivery,'V0.2-猫咪挤一挤-新版猫咪20关可玩版.zip');
+const archive=path.join(delivery,'V'+version+'-猫咪挤一挤-可玩版.zip');
 if(process.platform!=='win32')throw Error('当前打包步骤使用Windows Compress-Archive');
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
 const command=`$ErrorActionPreference='Stop'; Compress-Archive -Path ${quote(stage+path.sep+'*')} -DestinationPath ${quote(archive)} -Force`;

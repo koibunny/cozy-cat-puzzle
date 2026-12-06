@@ -6,8 +6,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
-const root=fileURLToPath(new URL('../artifacts/独立包验证-0.2.0/',import.meta.url));
-const archive=fileURLToPath(new URL('../../交付/V0.2-猫咪挤一挤-新版猫咪20关可玩版.zip',import.meta.url));
+const {version}=JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+const root=fileURLToPath(new URL('../artifacts/独立包验证-'+version+'/',import.meta.url));
+const archive=fileURLToPath(new URL('../../交付/V'+version+'-猫咪挤一挤-可玩版.zip',import.meta.url));
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
 const command=`$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath ${quote(archive)} -DestinationPath ${quote(root)} -Force`;
 const unpack=spawnSync('powershell.exe',['-NoProfile','-EncodedCommand',Buffer.from(command,'utf16le').toString('base64')],{encoding:'utf8',windowsHide:true});
@@ -36,7 +37,7 @@ try{
   assert.equal(model.models,4);assert.equal(model.webgl,true);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   const data=await page.evaluate(()=>fetch('/data/levels.json').then(r=>r.json()));assert.equal(data.levels.length,20);assert.equal(Object.keys(data.cats).length,8);
   await page.locator('#levels-button').click();assert.equal(await page.locator('.level-option').count(),20);await page.locator('#modal-close').click();
-  await page.screenshot({path:path.join(root,'..','V0.2-独立包启动.png')});
+  await page.screenshot({path:path.join(root,'..','V'+version+'-独立包启动.png')});
   const result={passed:true,version:manifest.version,scope:'从交付ZIP解压的独立目录启动，无node_modules，无外部网络资源',verifiedFiles:Object.keys(manifest.files).length,levels:data.levels.length,model,errors,external};
-  fs.writeFileSync(path.join(root,'..','V0.2-独立包验证.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
+  fs.writeFileSync(path.join(root,'..','V'+version+'-独立包验证.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }finally{await browser?.close();if(server.exitCode===null){const ended=once(server,'exit');server.kill();await ended.catch(()=>{});}}

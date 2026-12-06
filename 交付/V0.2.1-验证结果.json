@@ -1,0 +1,154 @@
+{
+  "version": "0.2.1",
+  "date": "2026-12-06",
+  "changes": {
+    "G": {
+      "name": "奶盖",
+      "shape": "L4",
+      "from": "奶牛猫",
+      "to": "暹罗猫"
+    },
+    "H": {
+      "name": "豆包",
+      "shape": "O4",
+      "from": "英短蓝猫",
+      "to": "波斯猫"
+    }
+  },
+  "rules": {
+    "passed": 15,
+    "failed": 0,
+    "levels": 20,
+    "validSolutions": 69,
+    "sameShapeBreedsUnique": true,
+    "levelDataUnchanged": true,
+    "saveFormatUnchanged": true
+  },
+  "visual": {
+    "passed": true,
+    "version": "0.2.1",
+    "date": "2026-12-06",
+    "scope": "第1、3、20关3D外观与图鉴检查；完整20关规则解集另由npm test验证",
+    "checkedLevels": [
+      1,
+      3,
+      20
+    ],
+    "model": {
+      "models": 7,
+      "cats": [
+        {
+          "id": "A",
+          "breed": "狸花猫",
+          "coat": "tabby",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "B",
+          "breed": "奶牛猫",
+          "coat": "cow",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        },
+        {
+          "id": "D",
+          "breed": "三花猫",
+          "coat": "calico",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "E",
+          "breed": "布偶猫",
+          "coat": "bicolor",
+          "fur": "long",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        }
+      ],
+      "triangles": 195600,
+      "drawCalls": 210,
+      "geometries": 146,
+      "webgl": true
+    },
+    "errors": []
+  },
+  "standalone": {
+    "passed": true,
+    "version": "0.2.1",
+    "scope": "从交付ZIP解压的独立目录启动，无node_modules，无外部网络资源",
+    "verifiedFiles": 18,
+    "levels": 20,
+    "model": {
+      "models": 4,
+      "cats": [
+        {
+          "id": "F",
+          "breed": "橘猫",
+          "coat": "ginger",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        }
+      ],
+      "triangles": 11164,
+      "drawCalls": 40,
+      "geometries": 42,
+      "webgl": true
+    },
+    "errors": [],
+    "external": []
+  },
+  "previousFullPointerRun": {
+    "version": "0.2.0",
+    "date": "2026-12-05",
+    "report": "V0.2-验证结果.json",
+    "note": "本次外观更新未重跑完整20关指针流程，当前规则解集、重复品种和代表关卡3D外观已重新验证"
+  },
+  "archive": {
+    "file": "交付/V0.2.1-猫咪挤一挤-可玩版.zip",
+    "bytes": 480294,
+    "sha256": "d010b86a2e5aceebf88f4f08d0414815bdfc3c5df342b0d97ac74578b0019d3c"
+  }
+}

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {poseFromCells} from '../src/logic.mjs';
 const config=JSON.parse(fs.readFileSync(new URL('../data/levels.json',import.meta.url),'utf8'));
+const prefix='V'+config.appVersion;
 const output=fileURLToPath(new URL('../artifacts/',import.meta.url));fs.mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
 const errors=[],checks=[];
@@ -85,16 +86,16 @@ try{
     assert.equal((await state(page)).canFinish,true,'第'+(i+1)+'关未就绪');
     assert.equal(await page.locator('.cat-card.unmet').count(),0);
     if(i>=4)assert.equal((await state(page)).requirements.find(r=>r.type==='buddy').met,true);
-    if([4,12,19].includes(i))await saveImage(page,'V0.2-第'+String(i+1).padStart(2,'0')+'关-完成布局.png');
+    if([4,12,19].includes(i))await saveImage(page,prefix+'-第'+String(i+1).padStart(2,'0')+'关-完成布局.png');
     await page.locator('#finish-button').click();assert.equal((await state(page)).records.length,i+1);
     console.log('实际指针通关 '+(i+1)+'/20');
     if(i<19)await page.locator('#next-button').click();
   }
   assert.equal((await state(page)).completed.length,20);assert.ok((await page.locator('#modal-title').textContent()).includes('二十屋'));
-  await saveImage(page,'V0.2-20关通关结算.png');await page.locator('#stay-button').click();
+  await saveImage(page,prefix+'-20关通关结算.png');await page.locator('#stay-button').click();
   await page.reload();await wait(page);assert.equal((await state(page)).completed.length,20);assert.equal((await state(page)).records.length,20);
   await page.locator('#collection-button').click();assert.equal(await page.locator('.collection-card').count(),8);assert.equal(await page.locator('.undiscovered').count(),0);
-  await saveImage(page,'V0.2-八只猫图鉴.png');await page.locator('#modal-close').click();
+  await saveImage(page,prefix+'-八只猫图鉴.png');await page.locator('#modal-close').click();
   checks.push('全部20关实际指针拖放、伙伴需求、连续结算、终章读档和8猫图鉴解锁');
   const completeState=await state(page);
   for(const viewport of[{width:360,height:740},{width:1440,height:960}]){
@@ -107,12 +108,12 @@ try{
     await page.setViewportSize(viewport);
     const layout=await page.evaluate(()=>({height:innerHeight,scroll:document.documentElement.scrollHeight,buttonBottom:document.getElementById('finish-button').getBoundingClientRect().bottom,cards:[...document.querySelectorAll('.cat-card')].map(e=>e.getBoundingClientRect().toJSON())}));
     assert.ok(layout.scroll<=layout.height);assert.ok(layout.buttonBottom<=layout.height);assert.equal(layout.cards.length,7);assert.ok(layout.cards.every(r=>r.y+r.height<=layout.height));
-    await saveImage(page,'V0.2-七猫-'+viewport.width+'x'+viewport.height+'.png');
+    await saveImage(page,prefix+'-七猫-'+viewport.width+'x'+viewport.height+'.png');
     await page.locator('#levels-button').click();await page.locator('.level-option[data-level="19"]').scrollIntoViewIfNeeded();assert.equal(await page.locator('.level-option[data-level="19"]').isEnabled(),true);await page.locator('#modal-close').click();
   }
   checks.push('七猫双行待摆区、20关滚动菜单在320×640、360×740、390×844可见');
   checks.push('360×740与1440×960布局不溢出且操作栏可见');assert.deepEqual(errors,[]);
-  const result={date:'2026-12-05',version:'0.2.0',scope:'本机Chrome软件WebGL与模拟触屏；非手机真机',checks,errors,completed:completeState.completed,model:await page.evaluate(()=>window.__CAT_TEST__.modelInfo())};
+  const result={date:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()),version:config.appVersion,scope:'本机Chrome软件WebGL与模拟触屏；非手机真机',checks,errors,completed:completeState.completed,model:await page.evaluate(()=>window.__CAT_TEST__.modelInfo())};
   fs.writeFileSync(output+'/浏览器验证.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }catch(error){
   console.error(error);await page.screenshot({path:output+'/失败现场.png'}).catch(()=>{});console.log(JSON.stringify({state:await state(page).catch(()=>null),errors},null,2));process.exitCode=1;

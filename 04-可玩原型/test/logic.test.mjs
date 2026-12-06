@@ -3,7 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameSession,poseFromCells,poseCells,orientedShape} from '../src/logic.mjs';
 import {makeSearch} from '../src/shared-puzzle.mjs';
+import {CAT_LOOKS} from '../src/cat-looks.mjs';
 const config=JSON.parse(fs.readFileSync(new URL('../data/levels.json',import.meta.url),'utf8'));
+test('全部20关同形状角色使用不同品种，运行数据与3D外观配置一致',()=>{
+  for(const level of config.levels){
+    const seen=new Set();
+    for(const id of level.catIds){
+      const cat=config.cats[id],look=CAT_LOOKS[id],key=cat.shape+':'+cat.breed;
+      assert.equal(seen.has(key),false,'第'+level.id+'关重复品种 '+key);seen.add(key);
+      assert.equal(cat.breed,look.breed);assert.deepEqual(cat.appearance,{coat:look.coat,fur:look.fur,face:look.face});
+    }
+  }
+  assert.notEqual(CAT_LOOKS.B.coat,CAT_LOOKS.G.coat);assert.notEqual(CAT_LOOKS.C.fur,CAT_LOOKS.H.fur);
+});
 function fill(session,solution=session.level.solutions[0]){
   for(const[id,cells]of Object.entries(solution))assert.equal(session.place(id,poseFromCells(config,id,cells)).valid,true);
 }

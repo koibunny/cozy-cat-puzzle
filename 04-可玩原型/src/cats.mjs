@@ -1,17 +1,9 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {CAT_LOOKS} from './cat-looks.mjs';
 
-// Six approved breeds share the puzzle anchors; coat and anatomy are visual only.
-const palettes={
-  A:{base:'#9c8568',light:'#dbc7a4',dark:'#382f28',eye:'#a2b94a',nose:'#b87e71'},
-  B:{base:'#f1ebdf',light:'#fff7e8',dark:'#302d2c',eye:'#c4bf51',nose:'#db9d99'},
-  C:{base:'#7e8698',light:'#9ba1ad',dark:'#535c70',eye:'#dca54c',nose:'#9d7f88'},
-  D:{base:'#f2e9d9',light:'#fff4df',dark:'#38332e',orange:'#cb8748',eye:'#b4b451',nose:'#da9b98'},
-  E:{base:'#e4d3b8',light:'#f7efdf',dark:'#776051',eye:'#5caccb',nose:'#d69e9c'},
-  F:{base:'#d9a05e',light:'#f5d8a7',dark:'#ae703b',eye:'#c29a44',nose:'#d49687'},
-  G:{base:'#f2ece0',light:'#fff7e8',dark:'#383433',eye:'#b9bc62',nose:'#d89896'},
-  H:{base:'#737e90',light:'#929cad',dark:'#4b5669',eye:'#cda15c',nose:'#997b87'}
-};
+// Appearance is independent of puzzle cells, placement and preferences.
+const palettes=Object.fromEntries(Object.entries(CAT_LOOKS).map(([id,look])=>[id,look.palette]));
 const mats=new Map(),cache=new Map();
 const unitSphere=new THREE.SphereGeometry(1,24,16);
 const furMaterial=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.30,depthWrite:false});
@@ -28,24 +20,31 @@ function material(color,roughness=.9){
 const ink=material('#3e3633'),white=material('#fff9ee',.25),pink=material('#d8a29b');
 function rng(seed){let n=seed;return()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};}
 function coat(id,x,y,z,face=false){
-  const p=palettes[id];let color=p.base;
-  if(id==='A'||id==='F'){
+  const p=palettes[id],look=CAT_LOOKS[id];let color=p.base;
+  if(look.coat==='tabby'||look.coat==='ginger'){
     const bands=Math.sin(x*10.7+Math.sin(z*6)*1.5+Math.sin(y*9)*.7);
     if(bands>.5&&(!face||z<-.04||Math.abs(x)>.27))color=p.dark;
     if(face&&z>.18&&Math.abs(x)<.26)color=p.light;
   }
-  if(id==='B'||id==='G'){
-    const spot=Math.sin(x*3.8+(id==='B'?.8:2.6))+Math.cos(z*4.1-x*.7)+Math.sin(y*6)*.35;
+  if(look.coat==='cow'){
+    const spot=Math.sin(x*3.8+.8)+Math.cos(z*4.1-x*.7)+Math.sin(y*6)*.35;
     if(face?(z<.1&&Math.abs(x)>.055+Math.max(0,z)*.5):spot>.38)color=p.dark;
   }
-  if(id==='D'){
+  if(look.coat==='calico'){
     const patch=Math.sin(x*3.6+z*1.8)+Math.cos(z*4.7-y*2);
     color=patch>.65?p.dark:patch<-.25?p.orange:p.base;
     if(face){color=x<-.10?p.orange:x>.1&&z<.15?p.dark:p.base;}
   }
-  if(id==='E'){
+  if(look.coat==='bicolor'){
     if(face)color=z<.15&&Math.abs(x)>.06+Math.max(0,z)*.8?p.dark:p.light;
     else if(x>1.55)color=new THREE.Color(p.base).lerp(new THREE.Color(p.dark),Math.min(.65,(x-1.55)*.5)).getStyle();
+  }
+  if(look.coat==='point'){
+    if(face)color=p.dark;
+    else{
+      const point=Math.max(y<.22?.65:0,Math.max(0,1-Math.hypot(x,z)/.66)*.8);
+      color=new THREE.Color(p.base).lerp(new THREE.Color(p.dark),point).getStyle();
+    }
   }
   const c=new THREE.Color(color),noise=Math.sin(x*153+Math.sin(z*218)+y*173)*.025;
   c.offsetHSL(0,0,noise);return c;
@@ -95,8 +94,8 @@ function bodyGeometry(shape,cells,id){
   }
   paint(geo,id);cache.set(key,geo);return geo;
 }
-function furOn(parent,geo,id,count,face=false,long=false,offset=null){
-  const key='fur:'+id+':'+(face?'face':'body')+':'+long;let fur=cache.get(key);
+function furOn(parent,geo,id,count,face=false,long=false,offset=null,part='body'){
+  const key='fur:'+id+':'+(face?'face':part)+':'+long;let fur=cache.get(key);
   if(!fur){
     const pos=geo.attributes.position,norm=geo.attributes.normal,indices=geo.index,triangles=(indices?.count??pos.count)/3;
     const r=rng(id.charCodeAt(0)*547+(face?1:0)),vertices=[],colors=[];
@@ -117,23 +116,25 @@ function furOn(parent,geo,id,count,face=false,long=false,offset=null){
   const strands=new THREE.LineSegments(fur,furMaterial);if(offset)strands.position.copy(offset);parent.add(strands);
 }
 function ear(parent,id,side,x,z){
-  const p=palettes[id],outer=id==='C'||id==='H'?p.base:id==='F'?p.base:id==='A'?p.dark:id==='D'?(side<0?p.orange:p.dark):p.dark;
-  const shape=new THREE.Shape();shape.moveTo(-.145,0);shape.quadraticCurveTo(-.17,.08,-.07,.31);shape.quadraticCurveTo(-.045,.35,0,.32);shape.lineTo(.16,.015);shape.closePath();
+  const p=palettes[id],look=CAT_LOOKS[id],outer=['blue','solid-white','ginger'].includes(look.coat)?p.base:look.coat==='calico'?(side<0?p.orange:p.dark):p.dark;
+  const shape=new THREE.Shape();shape.moveTo(-.145,0);shape.quadraticCurveTo(-.17,.08,-.07,id==='H'?.22:.31);shape.quadraticCurveTo(-.045,id==='H'?.27:.35,0,id==='H'?.24:.32);shape.lineTo(.16,.015);shape.closePath();
   const geo=new THREE.ExtrudeGeometry(shape,{depth:.055,bevelEnabled:true,bevelSegments:3,bevelSize:.025,bevelThickness:.025,curveSegments:7});
   const mesh=new THREE.Mesh(geo,material(outer));mesh.position.set(x+side*.27,.78,z-.22);mesh.rotation.set(-Math.PI/3,side*.1,-side*.16);mesh.castShadow=true;parent.add(mesh);
+  const earScale=id==='G'?1.12:id==='H'?.82:1;mesh.scale.setScalar(earScale);
   const inside=new THREE.Mesh(new THREE.ShapeGeometry(shape),pink);inside.position.copy(mesh.position);inside.position.y+=.072;inside.position.z+=.018;inside.scale.set(.61,.68,.61);inside.rotation.copy(mesh.rotation);parent.add(inside);
+  inside.scale.multiplyScalar(earScale);
 }
 function face(parent,id,hx,hz){
-  const p=palettes[id],head=new THREE.Group();head.position.set(hx,0,hz);parent.add(head);
-  const round=id==='C'||id==='H',long=id==='E';
-  const geo=new THREE.SphereGeometry(1,40,26);geo.scale(round?.47:.415,round?.37:.34,.405);paint(geo,id,true);
+  const p=palettes[id],look=CAT_LOOKS[id],head=new THREE.Group();head.position.set(hx,0,hz);parent.add(head);
+  const round=look.face==='round'||look.face==='flat-round',long=look.fur==='long';
+  const geo=new THREE.SphereGeometry(1,40,26);geo.scale(id==='H'?.49:round?.47:id==='G'?.375:.415,id==='H'?.32:round?.37:.34,.405);paint(geo,id,true);
   const skull=new THREE.Mesh(geo,bodyMaterial);skull.position.y=.64;skull.castShadow=true;skull.receiveShadow=true;head.add(skull);
   furOn(head,geo,id,long?1250:850,true,long,new THREE.Vector3(0,.64,0));
   for(const side of[-1,1]){
     ear(head,id,side,0,0);
-    const muzzle=(round?p.light:p.light),cheekMat=material(muzzle);
-    ellipse(head,cheekMat,side*.115,.855,.235,.155,.13,.17);
-    ellipse(head,material(id==='C'||id==='H'?p.base:p.light),side*.23,.14,.33,.15,.105,.18);
+    const muzzle=look.coat==='point'?new THREE.Color(p.dark).lerp(new THREE.Color(p.light),.25).getStyle():p.light,cheekMat=material(muzzle);
+    ellipse(head,cheekMat,side*.115,.855,.235,id==='H'?.18:.155,.13,id==='H'?.14:.17);
+    ellipse(head,material(look.coat==='point'?p.dark:round?p.base:p.light),side*.23,.14,.33,.15,.105,.18);
     for(let i=0;i<2;i++)stroke(head,[[side*(.20+i*.047),.222,.37],[side*(.20+i*.047),.23,.42]],material(p.dark),.0035);
   }
   const eyeParts=[];
@@ -168,20 +169,21 @@ function face(parent,id,hx,hz){
   return{head,eyeParts};
 }
 export function makeCat(config,id){
-  const cat=config.cats[id],cells=config.shapes[cat.shape],p=palettes[id];
+  const cat=config.cats[id],cells=config.shapes[cat.shape],p=palettes[id],look=CAT_LOOKS[id],long=look.fur==='long';
   const root=new THREE.Group(),inner=new THREE.Group();root.add(inner);
   const geo=bodyGeometry(cat.shape,cells,id),body=new THREE.Mesh(geo,bodyMaterial);body.castShadow=true;body.receiveShadow=true;inner.add(body);
-  furOn(inner,geo,id,id==='E'?4200:2600,false,id==='E');
+  furOn(inner,geo,id,long?4200:2600,false,long);
   const maxX=Math.max(...cells.map(c=>c[0]));let hx=0,hz=0;
   if(cat.shape==='O4'){hx=.37;hz=.96;}
   const {head,eyeParts}=face(inner,id,hx,hz);
   if(cat.shape==='O4')head.position.y=.24;
-  const tail=new THREE.Group();inner.add(tail);const tailMat=material(id==='E'?p.dark:p.base);
+  const tail=new THREE.Group();inner.add(tail);const tailMat=material(id==='E'||look.coat==='point'?p.dark:p.base);
   let points;
   if(cat.shape==='O4')points=[[1.12,.69,.07],[1.30,.68,.38],[1.26,.68,.93],[1.02,.69,1.22],[.87,.71,1.06]];
   else if(cat.shape.startsWith('L')){const[x,z]=cells.at(-1);points=[[x-.20,.56,z+.12],[x+.07,.62,z+.27],[x+.28,.62,z+.10],[x+.18,.63,z-.09]];}
   else points=[[maxX-.25,.68,-.13],[maxX+.15,.62,-.08],[maxX+.20,.62,.23],[maxX-.10,.65,.28],[maxX-.40,.67,.17]];
-  stroke(tail,points,tailMat,id==='E'?.145:.105);
+  const tailMesh=stroke(tail,points,tailMat,long?.145:.105);
+  if(id==='H')furOn(tail,tailMesh.geometry,id,850,false,true,null,'tail');
   if(id==='A'||id==='F'){
     const curve=new THREE.CatmullRomCurve3(points.map(a=>new THREE.Vector3(...a)));
     for(const t of[.3,.48,.67,.86]){
@@ -190,7 +192,7 @@ export function makeCat(config,id){
   }
   compact(head);compact(tail);
   root.traverse(o=>{o.userData.catId=id;});
-  root.userData={id,inner,head,tail,eyeParts,rotation:0,baseHeight:.26,bounce:0,seed:id.charCodeAt(0),targetX:0,targetZ:0};return root;
+  root.userData={id,breed:look.breed,coat:look.coat,fur:look.fur,face:look.face,inner,head,tail,eyeParts,rotation:0,baseHeight:.26,bounce:0,seed:id.charCodeAt(0),targetX:0,targetZ:0};return root;
 }
 export function disposeCat(model){
   const shared=new Set([unitSphere,...cache.values()]);model.traverse(o=>{if(o.geometry&&!shared.has(o.geometry))o.geometry.dispose();});
