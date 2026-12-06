@@ -11,7 +11,11 @@ collect() {
 trap collect EXIT
 adb shell svc wifi disable
 adb shell svc data disable
-gradle -p 05-安卓 :app:connectedDebugAndroidTest --stacktrace 2>&1 | tee android-delivery/native-test.log
+adb install -r 05-安卓/app/build/outputs/apk/debug/app-debug.apk
+adb install -r 05-安卓/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w -r com.koibunny.cozycatpuzzle.debug.test/androidx.test.runner.AndroidJUnitRunner | tee android-delivery/native-test.log
+adb pull /sdcard/Android/data/com.koibunny.cozycatpuzzle.debug/files/smoke/. android-delivery/device-checks/
+node -e "const r=require('./android-delivery/device-checks/android-smoke.json');if(!r.passed||r.completed.length!==20)process.exit(1);console.log('Native Android touch checks passed: '+r.completed.length+' levels');"
 adb install -r android-delivery/cozy-cat-puzzle-v0.3.0-android.apk
 adb shell am start -n com.koibunny.cozycatpuzzle/.MainActivity
 sleep 8

@@ -31,4 +31,6 @@ gradle -p 05-安卓 :app:connectedDebugAndroidTest
 
 测试APK使用独立的`.debug`包名，测试入口只在调试构建开放。模拟设备报告和截图随构建Artifact保存；它们不能替代真实手机性能和真人试玩。
 
+云端设备脚本直接调用AndroidJUnitRunner，保留被测应用及其截图，防止Gradle测试清理阶段删除诊断存档。检查由结果JSON中的通过状态与20关完成记录共同裁决。
+
 安装包、检查状态与下载入口以项目根目录说明和对应版本验证报告为准。TapTap资料、资质、提审和正式发行另行处理。

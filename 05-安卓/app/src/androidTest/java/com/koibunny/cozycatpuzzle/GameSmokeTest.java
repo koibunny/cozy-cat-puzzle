@@ -47,7 +47,11 @@ public class GameSmokeTest {
     }
     private float[] element(String selector) throws Exception {
         String quoted=JSONObject.quote(selector);
-        return point(new JSONObject(evaluate("(()=>{const e=document.querySelector("+quoted+");e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};})()")));
+        for(int attempt=0;attempt<50;attempt++){
+            String value=evaluate("(()=>{const e=document.querySelector("+quoted+");if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();if(!r.width||!r.height)return null;return{x:r.left+r.width/2,y:r.top+r.height/2};})()");
+            if(!"null".equals(value))return point(new JSONObject(value));SystemClock.sleep(100);
+        }
+        throw new AssertionError("Element did not appear: "+selector);
     }
     private void touch(long down,int action,float x,float y) {
         MotionEvent event=MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,x,y,0);
@@ -106,7 +110,7 @@ public class GameSmokeTest {
                 if(i==0){
                     tap("#stay-button");tap("#settings-button");instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(250);
                     assertEquals("true",evaluate("document.getElementById('modal-backdrop').hidden"));
-                    instrument.runOnMainSync(()->web.reload());ready();assertEquals(1,state().getJSONArray("records").length());
+                    evaluate("window.__CAT_TEST__=undefined;location.reload();true");ready();assertEquals(1,state().getJSONArray("records").length());
                     tap("#levels-button");tap(".level-option[data-level=\"1\"]");
                     double before=state().getDouble("activeMs");
                     instrument.runOnMainSync(()->activity.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)));
