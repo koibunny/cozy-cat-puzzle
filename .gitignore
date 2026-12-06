@@ -13,6 +13,15 @@ Thumbs.db
 !.env.example
 *.pem
 *.key
+*.jks
+*.keystore
+*.p12
+.gradle/
+**/build/
+local.properties
+/05-安卓/app/src/main/assets/
+/05-安卓/app/src/androidTest/assets/
+/交付/*.apk
 .vscode/
 .idea/
 

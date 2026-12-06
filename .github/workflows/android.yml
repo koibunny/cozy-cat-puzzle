@@ -1,0 +1,86 @@
+name: Android build and device checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['04-可玩原型/**', '05-安卓/**', '.github/workflows/android.yml']
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6.4.1
+        with:
+          gradle-version: '8.13'
+      - name: Prepare and verify game assets
+        run: |
+          node --test 04-可玩原型/test/logic.test.mjs
+          node 04-可玩原型/scripts/prepare-android.mjs
+      - name: Restore signing key
+        env:
+          KEYSTORE: ${{ secrets.COZY_ANDROID_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE"
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/cozy-release.jks"
+      - name: Build APKs
+        env:
+          COZY_KEYSTORE_PATH: ${{ runner.temp }}/cozy-release.jks
+          COZY_STORE_PASSWORD: ${{ secrets.COZY_ANDROID_STORE_PASSWORD }}
+          COZY_KEY_ALIAS: ${{ secrets.COZY_ANDROID_KEY_ALIAS }}
+          COZY_KEY_PASSWORD: ${{ secrets.COZY_ANDROID_KEY_PASSWORD }}
+        run: |
+          gradle -p 05-安卓 :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+          mkdir -p android-delivery
+          cp 05-安卓/app/build/outputs/apk/release/app-release.apk android-delivery/cozy-cat-puzzle-v0.3.0-android.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs android-delivery/*.apk > android-delivery/signature.txt
+          sha256sum android-delivery/*.apk > android-delivery/SHA256SUMS
+      - name: Allow emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Android native touch and lifecycle checks
+        uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb shell svc wifi disable
+            adb shell svc data disable
+            gradle -p 05-安卓 :app:connectedDebugAndroidTest --stacktrace
+            adb pull /sdcard/Android/data/com.koibunny.cozycatpuzzle.debug/files/smoke android-delivery/device-checks
+            adb install -r android-delivery/cozy-cat-puzzle-v0.3.0-android.apk
+            adb shell am start -n com.koibunny.cozycatpuzzle/.MainActivity
+            sleep 8
+            adb exec-out screencap -p > android-delivery/release-start.png
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          adb logcat -d > android-delivery/logcat.txt || true
+          adb pull /sdcard/Android/data/com.koibunny.cozycatpuzzle.debug/files/smoke android-delivery/device-checks || true
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: cozy-cat-android
+          path: |
+            android-delivery/
+            05-安卓/app/build/reports/androidTests/
+            05-安卓/app/build/outputs/androidTest-results/
+          retention-days: 14

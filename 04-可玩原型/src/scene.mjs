@@ -48,7 +48,7 @@ function lighting(scene,shadows=true){
 export class CatScene{
   constructor(canvas,config){
     this.canvas=canvas;this.config=config;this.scene=new THREE.Scene();this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));this.renderer.setClearColor('#dec6a4');this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.0;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,window.matchMedia('(pointer:coarse)').matches?1.5:2));this.renderer.setClearColor('#dec6a4');this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.0;
     this.camera=new THREE.OrthographicCamera(-4,4,4,-4,.1,50);this.camera.position.set(0,15,4.2);this.camera.up.set(0,0,-1);this.camera.lookAt(0,0,0);
     lighting(this.scene);
     const floor=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({map:woodTexture(),roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.07;floor.receiveShadow=true;this.scene.add(floor);
@@ -71,20 +71,24 @@ export class CatScene{
     for(const model of this.catModels.values()){this.scene.remove(model);disposeCat(model);}this.catModels.clear();
     const cells=level.availableCells.map(([x,z])=>[x-(level.width-1)/2,z-(level.height-1)/2]);
     const mat=extruded(shapeFromLoop(boundary(cells)), '#9daf90',.12,.12);mat.position.y=-.09;this.boardGroup.add(mat);
-    const sunSet=new Set(level.sunCells.map(c=>c.join(',')));
+    const sunSet=new Set(level.sunCells.map(c=>c.join(','))),stitchPoints=[],matrix=new THREE.Matrix4();
+    const tiles=new THREE.InstancedMesh(new RoundedBoxGeometry(.967,.055,.967,3,.045),new THREE.MeshStandardMaterial({roughness:1}),level.availableCells.length);tiles.receiveShadow=true;this.boardGroup.add(tiles);
+    const sunDisks=new THREE.InstancedMesh(new THREE.CircleGeometry(.115,20),new THREE.MeshBasicMaterial({color:'#e5be68',transparent:true,opacity:.35,depthWrite:false}),level.sunCells.length);this.boardGroup.add(sunDisks);
+    let index=0,sunIndex=0;
     for(const[x,z]of level.availableCells){
       const pos=this.worldForCell(x,z),sun=sunSet.has([x,z].join(','));
-      const tile=new THREE.Mesh(new RoundedBoxGeometry(.967,.055,.967,3,.045),new THREE.MeshStandardMaterial({color:sun?'#ead5a3':'#eee3ca',roughness:1}));
-      tile.position.set(pos.x,.19,pos.z);tile.receiveShadow=true;this.boardGroup.add(tile);
-      const points=[[-.47,-.47],[.47,-.47],[.47,.47],[-.47,.47],[-.47,-.47]].map(([u,v])=>new THREE.Vector3(pos.x+u,.225,pos.z+v));
-      const stitches=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineDashedMaterial({color:sun?'#c3a763':'#b3b496',dashSize:.055,gapSize:.045,transparent:true,opacity:.5}));stitches.computeLineDistances();this.boardGroup.add(stitches);
-      if(sun){const disk=new THREE.Mesh(new THREE.CircleGeometry(.115,20),new THREE.MeshBasicMaterial({color:'#e5be68',transparent:true,opacity:.35,depthWrite:false}));disk.rotation.x=-Math.PI/2;disk.position.set(pos.x,.23,pos.z);this.boardGroup.add(disk);}
+      tiles.setMatrixAt(index,matrix.makeTranslation(pos.x,.19,pos.z));tiles.setColorAt(index++,new THREE.Color(sun?'#ead5a3':'#eee3ca'));
+      const corners=[[-.47,-.47],[.47,-.47],[.47,.47],[-.47,.47]];
+      for(let edge=0;edge<4;edge++)for(const[u,v]of[corners[edge],corners[(edge+1)%4]])stitchPoints.push(new THREE.Vector3(pos.x+u,.225,pos.z+v));
+      if(sun){matrix.makeRotationX(-Math.PI/2);matrix.setPosition(pos.x,.23,pos.z);sunDisks.setMatrixAt(sunIndex++,matrix);}
     }
+    tiles.instanceMatrix.needsUpdate=true;tiles.instanceColor.needsUpdate=true;sunDisks.instanceMatrix.needsUpdate=true;
+    const stitches=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(stitchPoints),new THREE.LineDashedMaterial({color:'#aeb294',dashSize:.055,gapSize:.045,transparent:true,opacity:.5}));stitches.computeLineDistances();this.boardGroup.add(stitches);
     for(const id of level.catIds){const model=makeCat(this.config,id);model.visible=false;this.catModels.set(id,model);this.scene.add(model);}
     this.renderer.shadowMap.needsUpdate=true;
     this.resize();
   }
-  clearGroup(group){while(group.children.length){const o=group.children[0];group.remove(o);o.traverse?.(c=>{c.geometry?.dispose();if(c.material){if(Array.isArray(c.material))c.material.forEach(m=>m.dispose());else c.material.dispose();}});}}
+  clearGroup(group){while(group.children.length){const o=group.children[0];group.remove(o);o.traverse?.(c=>{if(c.isInstancedMesh)c.dispose();c.geometry?.dispose();if(c.material){if(Array.isArray(c.material))c.material.forEach(m=>m.dispose());else c.material.dispose();}});}}
   worldForCell(x,z){return new THREE.Vector3(x-(this.level.width-1)/2,0,z-(this.level.height-1)/2);}
   resize(){
     const rect=this.canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
@@ -111,7 +115,8 @@ export class CatScene{
   }
   sync(placements,selected,dragging=null){
     this.selected=selected;this.dragging=dragging;
-    this.renderer.shadowMap.needsUpdate=true;
+    const shadowKey=JSON.stringify([placements,dragging?.id,dragging?.pose]);
+    if(shadowKey!==this.shadowKey){this.shadowKey=shadowKey;this.renderer.shadowMap.needsUpdate=true;}
     for(const[id,model]of this.catModels){
       const p=id===dragging?.id?dragging.pose:placements[id];model.visible=Boolean(p);
       if(!p)continue;this.orient(model,p.rotation);const pos=this.worldForCell(p.x,p.y);
@@ -132,6 +137,7 @@ export class CatScene{
   }
   bounce(id){const model=this.catModels.get(id);if(model)model.userData.bounce=1;}
   preview(cells,status='valid'){
+    const key=JSON.stringify([cells,status]);if(key===this.previewKey)return;this.previewKey=key;
     this.clearGroup(this.previewGroup);if(!cells)return;
     const color=status==='invalid'?'#c26b52':status==='hint'?'#d0a34f':'#509e87';
     for(const[x,z]of cells){

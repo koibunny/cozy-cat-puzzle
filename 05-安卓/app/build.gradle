@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.koibunny.cozycatpuzzle'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'com.koibunny.cozycatpuzzle'
+        minSdk 26
+        targetSdk 36
+        versionCode 3
+        versionName '0.3.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        if (System.getenv('COZY_KEYSTORE_PATH')) {
+            releaseKey {
+                storeFile file(System.getenv('COZY_KEYSTORE_PATH'))
+                storePassword System.getenv('COZY_STORE_PASSWORD')
+                keyAlias System.getenv('COZY_KEY_ALIAS')
+                keyPassword System.getenv('COZY_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            minifyEnabled false
+            if (System.getenv('COZY_KEYSTORE_PATH')) signingConfig signingConfigs.releaseKey
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

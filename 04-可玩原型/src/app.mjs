@@ -24,6 +24,7 @@ icons();
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const STORAGE='cozy-cat-puzzle:v1.3:prototype';
 let config,game,scene,selected=null,pending=null,drag=null,hint=null,hintStage=0,activeMs=0,lastFrame=performance.now(),modalOpen=false,toastTimer,audioContext;
+let appPaused=false;
 let settings={sound:true,reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 function preferenceText(id){
   const cat=config.cats[id];
@@ -199,7 +200,9 @@ function showSettings(){
   $('sound-toggle').onclick=()=>{settings.sound=!settings.sound;save();showSettings();};
   $('motion-toggle').onclick=()=>{settings.reducedMotion=!settings.reducedMotion;save();refresh();showSettings();};
   $('export-records').onclick=()=>{
-    const blob=new Blob([JSON.stringify({version:config.version,records:game.records},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='猫咪挤一挤-试玩记录.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const json=JSON.stringify({version:config.version,records:game.records},null,2);
+    if(window.CatPuzzleAndroid?.exportRecords){window.CatPuzzleAndroid.exportRecords(json);return;}
+    const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='猫咪挤一挤-试玩记录.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
 }
 function showCollection(){
@@ -261,12 +264,14 @@ async function start(){
   $('collection-button').onclick=showCollection;$('help-button').onclick=showHelp;
   $('modal-backdrop').onclick=e=>{if(e.target===$('modal-backdrop'))closeModal();};
   document.addEventListener('visibilitychange',()=>{cancelDrag();save();lastFrame=performance.now();});
+  window.catPuzzleNativeBack=()=>{if(modalOpen){closeModal();return true;}if(pending||drag){cancelDrag();return true;}save();return false;};
+  window.catPuzzleLifecycle=active=>{appPaused=!active;cancelDrag();save();lastFrame=performance.now();if(appPaused)audioContext?.suspend();};
   window.addEventListener('blur',()=>{cancelDrag();save();});window.addEventListener('pagehide',()=>{cancelDrag();save();});
   let lastSave=performance.now(),lastRender=0;
   function animate(now){
-    if(!document.hidden&&!modalOpen&&!game.finished)activeMs+=Math.max(0,now-lastFrame);
+    if(!document.hidden&&!appPaused&&!modalOpen&&!game.finished)activeMs+=Math.max(0,now-lastFrame);
     lastFrame=now;
-    if(!document.hidden&&now-lastRender>=1000/30){scene.render(now/1000);lastRender=now;}
+    if(!document.hidden&&!appPaused&&!modalOpen&&now-lastRender>=1000/30){scene.render(now/1000);lastRender=now;}
     if(now-lastSave>5000){save();lastSave=now;}requestAnimationFrame(animate);
   }
   requestAnimationFrame(animate);$('loading').hidden=true;$('play-area').dataset.ready='true';

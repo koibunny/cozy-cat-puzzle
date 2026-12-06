@@ -1,0 +1,122 @@
+package com.koibunny.cozycatpuzzle;
+
+import android.app.Instrumentation;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.os.Build;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.webkit.WebView;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import org.json.*;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import static org.junit.Assert.*;
+
+@RunWith(AndroidJUnit4.class)
+public class GameSmokeTest {
+    private final Instrumentation instrument=InstrumentationRegistry.getInstrumentation();
+    private MainActivity activity;
+    private WebView web;
+    private File output;
+    private final JSONArray completed=new JSONArray();
+
+    private String evaluate(String js) throws Exception {
+        CountDownLatch latch=new CountDownLatch(1);AtomicReference<String> result=new AtomicReference<>();
+        instrument.runOnMainSync(()->web.evaluateJavascript(js,value->{result.set(value);latch.countDown();}));
+        assertTrue("JavaScript callback timed out",latch.await(30,TimeUnit.SECONDS));return result.get();
+    }
+    private JSONObject state() throws Exception {return new JSONObject(evaluate("window.__CAT_TEST__.snapshot()"));}
+    private void ready() throws Exception {
+        for(int n=0;n<120;n++){if("true".equals(evaluate("!!window.__CAT_TEST__")))return;SystemClock.sleep(500);}
+        fail("WebView did not start: "+evaluate("document.body.innerText"));
+    }
+    private float[] point(JSONObject css) throws Exception {
+        float width=Float.parseFloat(evaluate("innerWidth"));int[] origin=new int[2];int[] viewWidth=new int[1];
+        instrument.runOnMainSync(()->{web.getLocationOnScreen(origin);viewWidth[0]=web.getWidth();});
+        float scale=viewWidth[0]/width;return new float[]{origin[0]+(float)css.getDouble("x")*scale,origin[1]+(float)css.getDouble("y")*scale};
+    }
+    private float[] element(String selector) throws Exception {
+        String quoted=JSONObject.quote(selector);
+        return point(new JSONObject(evaluate("(()=>{const e=document.querySelector("+quoted+");e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};})()")));
+    }
+    private void touch(long down,int action,float x,float y) {
+        MotionEvent event=MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,x,y,0);
+        event.setSource(InputDevice.SOURCE_TOUCHSCREEN);instrument.sendPointerSync(event);event.recycle();
+    }
+    private void tap(String selector) throws Exception {
+        float[] p=element(selector);long down=SystemClock.uptimeMillis();touch(down,MotionEvent.ACTION_DOWN,p[0],p[1]);SystemClock.sleep(60);touch(down,MotionEvent.ACTION_UP,p[0],p[1]);SystemClock.sleep(180);
+    }
+    private void place(JSONObject cat) throws Exception {
+        String id=cat.getString("id");JSONObject pose=cat.getJSONObject("pose");
+        tap("[data-cat=\""+id+"\"]");
+        for(int n=0;n<4;n++){
+            JSONObject current=state();int rotation=current.getJSONObject("trayRotations").getInt(id);
+            if(rotation==pose.getInt("rotation"))break;tap("#rotate-button");
+        }
+        float[] start=element("[data-cat=\""+id+"\"]");
+        float[] end=point(new JSONObject(evaluate("window.__CAT_TEST__.screenForDrop("+JSONObject.quote(id)+","+pose+",'touch')")));
+        long down=SystemClock.uptimeMillis();touch(down,MotionEvent.ACTION_DOWN,start[0],start[1]);
+        for(int i=1;i<=14;i++){SystemClock.sleep(22);touch(down,MotionEvent.ACTION_MOVE,start[0]+(end[0]-start[0])*i/14,start[1]+(end[1]-start[1])*i/14);}
+        touch(down,MotionEvent.ACTION_UP,end[0],end[1]);SystemClock.sleep(200);
+        JSONObject actual=state().getJSONObject("placements").optJSONObject(id);
+        assertNotNull("Touch placement failed: "+id,actual);
+        for(String key:new String[]{"x","y","rotation"})assertEquals(id+" "+key,pose.getInt(key),actual.getInt(key));
+    }
+    private void screenshot(String name) throws Exception {
+        SystemClock.sleep(300);Bitmap image=instrument.getUiAutomation().takeScreenshot();assertNotNull(image);
+        try(OutputStream stream=new FileOutputStream(new File(output,name))){image.compress(Bitmap.CompressFormat.PNG,100,stream);}image.recycle();
+    }
+    private void writeReport(boolean passed,String error) throws Exception {
+        JSONObject report=new JSONObject().put("passed",passed).put("scope","Android emulator; native touch input; not a physical phone")
+            .put("android",Build.VERSION.RELEASE).put("sdk",Build.VERSION.SDK_INT).put("device",Build.MODEL)
+            .put("webView",WebView.getCurrentWebViewPackage().versionName).put("completed",completed)
+            .put("model",new JSONObject(evaluate("window.__CAT_TEST__.modelInfo()"))).put("error",error);
+        try(Writer writer=new OutputStreamWriter(new FileOutputStream(new File(output,"android-smoke.json")),StandardCharsets.UTF_8)){writer.write(report.toString(2));}
+    }
+    @Test public void fullGameWithNativeTouch() throws Exception {
+        Intent intent=new Intent(instrument.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("smoke_test",true);
+        activity=(MainActivity)instrument.startActivitySync(intent);web=activity.getGameWebView();
+        output=new File(activity.getExternalFilesDir(null),"smoke");assertTrue(output.mkdirs()||output.isDirectory());
+        try{
+            ready();assertEquals(PackageManager.PERMISSION_DENIED,activity.checkSelfPermission("android.permission.INTERNET"));
+            assertEquals("true",evaluate("document.documentElement.scrollHeight<=innerHeight && document.getElementById('finish-button').getBoundingClientRect().bottom<=innerHeight"));
+            String fixture;
+            try(InputStream in=instrument.getContext().getAssets().open("smoke-fixtures.json")){fixture=new String(in.readAllBytes(),StandardCharsets.UTF_8);}
+            JSONArray levels=new JSONObject(fixture).getJSONArray("levels");
+            for(int i=0;i<levels.length();i++){
+                JSONObject level=levels.getJSONObject(i);assertEquals(level.getInt("id"),state().getInt("levelId"));
+                JSONArray cats=level.getJSONArray("cats");for(int c=0;c<cats.length();c++)place(cats.getJSONObject(c));
+                assertTrue("Requirements failed for level "+(i+1),state().getBoolean("canFinish"));
+                assertEquals("0",evaluate("document.querySelectorAll('.cat-card.unmet').length"));
+                if(i==0||i==4||i==19)screenshot("level-"+(i+1)+".png");
+                tap("#finish-button");assertEquals(i+1,state().getJSONArray("completed").length());completed.put(i+1);
+                if(i==0){
+                    tap("#stay-button");tap("#settings-button");instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(250);
+                    assertEquals("true",evaluate("document.getElementById('modal-backdrop').hidden"));
+                    instrument.runOnMainSync(()->web.reload());ready();assertEquals(1,state().getJSONArray("records").length());
+                    tap("#levels-button");tap(".level-option[data-level=\"1\"]");
+                    double before=state().getDouble("activeMs");
+                    instrument.runOnMainSync(()->activity.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)));
+                    SystemClock.sleep(2200);
+                    instrument.runOnMainSync(()->activity.startActivity(new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)));
+                    SystemClock.sleep(250);assertTrue("Background time was counted",state().getDouble("activeMs")-before<1700);
+                }else if(i<19)tap("#next-button");
+            }
+            tap("#stay-button");tap("#collection-button");assertEquals("8",evaluate("document.querySelectorAll('.collection-card').length"));
+            screenshot("collection.png");writeReport(true,"");
+        }catch(Throwable error){
+            try{screenshot("failure.png");writeReport(false,error.toString());}catch(Exception ignored){}
+            throw new AssertionError(error);
+        }finally{instrument.runOnMainSync(()->activity.finish());}
+    }
+}
