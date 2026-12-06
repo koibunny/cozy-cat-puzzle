@@ -25,8 +25,8 @@ function rng(seed){let n=seed;return()=>{n=(n*1664525+1013904223)>>>0;return n/4
 function coat(id,x,y,z,face=false){
   const p=palettes[id],look=CAT_LOOKS[id];let color=p.base;
   if(look.coat==='tabby'||look.coat==='ginger'){
-    const bands=Math.sin(x*10.7+Math.sin(z*6)*1.5+Math.sin(y*9)*.7);
-    if(bands>.5&&(!face||z<-.04||Math.abs(x)>.27))color=p.dark;
+    const bands=Math.sin(x*12.6+Math.abs(z)*3.5+Math.sin(y*7)*.5);
+    if(bands>.66&&(!face||z<-.04||Math.abs(x)>.27))color=new THREE.Color(p.base).lerp(new THREE.Color(p.dark),look.coat==='tabby'?.88:.70).getStyle();
     if(face&&z>.18&&Math.abs(x)<.26)color=p.light;
   }
   if(look.coat==='cow'){
@@ -93,7 +93,7 @@ function compactEye(group){
 }
 function bodyGeometry(shape,cells,id){
   const key=id+shape;if(cache.has(key))return cache.get(key);
-  const maxX=Math.max(...cells.map(c=>c[0]));let geo;
+  const maxX=Math.max(...cells.map(c=>c[0]));let geo,spine;
   if(shape==='O4'){
     geo=new THREE.SphereGeometry(1,48,30);geo.scale(.94,.50,.93);geo.translate(.5,.47,.5);
     const pos=geo.attributes.position;
@@ -105,13 +105,27 @@ function bodyGeometry(shape,cells,id){
     geo.computeVertexNormals();
   }else if(shape.startsWith('I')){
     const curve=new THREE.LineCurve3(new THREE.Vector3(0,0,0),new THREE.Vector3(maxX,0,0));
+    spine=new THREE.LineCurve3(new THREE.Vector3(0,.41,0),new THREE.Vector3(maxX,.41,0));
     const tube=new THREE.TubeGeometry(curve,maxX*24,.445,30,false),a=new THREE.SphereGeometry(.445,30,20),b=a.clone();b.translate(maxX,0,0);
     geo=mergeGeometries([tube,a,b]);tube.dispose();a.dispose();b.dispose();geo.scale(1,.91,1);geo.translate(0,.41,0);
   }else{
-    const curve=new THREE.CatmullRomCurve3(cells.map(([x,z])=>new THREE.Vector3(x,.4,z)),false,'centripetal');
+    const curve=new THREE.CatmullRomCurve3(cells.map(([x,z])=>new THREE.Vector3(x,.4,z)),false,'centripetal');spine=curve;
     const tube=new THREE.TubeGeometry(curve,64,.437,30,false);const a=new THREE.SphereGeometry(.437,30,20),b=a.clone();
     a.translate(cells[0][0],.4,cells[0][1]);b.translate(cells.at(-1)[0],.4,cells.at(-1)[1]);
     geo=mergeGeometries([tube,a,b]);tube.dispose();a.dispose();b.dispose();
+  }
+  if(spine){
+    // Shape the same surface into shoulders, a softer waist and tucked haunches.
+    // The puzzle footprint and mesh resolution stay independent of these details.
+    const samples=spine.getPoints(64),pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);let nearest=0,distance=Infinity;
+      for(let j=0;j<samples.length;j++){const c=samples[j],d=(x-c.x)**2+(z-c.z)**2;if(d<distance){distance=d;nearest=j;}}
+      const c=samples[nearest],t=nearest/64;
+      const profile=.92+.10*Math.exp(-(((t-.20)/.18)**2))+.11*Math.exp(-(((t-.82)/.19)**2));
+      pos.setXYZ(i,c.x+(x-c.x)*profile,c.y+(y-c.y)*.88+.035*Math.sin(t*Math.PI),c.z+(z-c.z)*profile);
+    }
+    geo.computeVertexNormals();
   }
   paint(geo,id);cache.set(key,geo);return geo;
 }
@@ -136,7 +150,7 @@ function furOn(parent,geo,id,count,face=false,long=false,offset=null,part='body'
       v.copy(a).multiplyScalar(1-u-w).addScaledVector(b,u).addScaledVector(c,w);
       n.fromBufferAttribute(norm,ix[0]).multiplyScalar(1-u-w);a.fromBufferAttribute(norm,ix[1]);b.fromBufferAttribute(norm,ix[2]);n.addScaledVector(a,u).addScaledVector(b,w).normalize();
       if(n.y<-.15)continue;
-      const len=(long?.035:.012)+r()*(long?.045:.018),col=coat(id,v.x,v.y,v.z,face);
+      const len=(long?.045:.012)+r()*(long?.050:.018),col=coat(id,v.x,v.y,v.z,face);
       const flow=face?new THREE.Vector3(v.x*.5,-.12,v.z*.2):new THREE.Vector3(.35,-.10,.10);
       flow.addScaledVector(n,-flow.dot(n)).multiplyScalar(long?.07:.022);
       const mid=v.clone().addScaledVector(n,len*.65).addScaledVector(flow,.35),tip=v.clone().addScaledVector(n,len).add(flow);
@@ -150,12 +164,12 @@ function furOn(parent,geo,id,count,face=false,long=false,offset=null,part='body'
 }
 function ear(parent,id,side,x,z){
   const p=palettes[id],look=CAT_LOOKS[id],outer=['blue','solid-white','ginger'].includes(look.coat)?p.base:look.coat==='calico'?(side<0?p.orange:p.dark):p.dark;
-  const shape=new THREE.Shape();shape.moveTo(-.145,0);shape.quadraticCurveTo(-.16,.10,-.035,.30);shape.quadraticCurveTo(-.01,.34,.025,.29);shape.quadraticCurveTo(.12,.12,.15,.015);shape.closePath();
-  const group=new THREE.Group();group.position.set(x+side*.25,.90,z-.21);group.rotation.set(-1.12,side*.12,-side*.22);parent.add(group);
+  const shape=new THREE.Shape();shape.moveTo(-.145,0);shape.quadraticCurveTo(-.16,.12,-.045,.275);shape.quadraticCurveTo(-.008,.318,.035,.265);shape.quadraticCurveTo(.13,.11,.15,.015);shape.closePath();
+  const group=new THREE.Group();group.position.set(x+side*.27,.94,z-.21);group.rotation.set(-1.10,side*.12,-side*.18);parent.add(group);
   const earScale=id==='G'?1.10:id==='H'?.72:roundEarScale(look);group.scale.setScalar(earScale);
   const geo=new THREE.ExtrudeGeometry(shape,{depth:.065,bevelEnabled:true,bevelSegments:3,bevelSize:.028,bevelThickness:.028,curveSegments:7});
   const mesh=new THREE.Mesh(geo,material(outer));mesh.castShadow=true;group.add(mesh);
-  const inside=new THREE.Mesh(new THREE.ShapeGeometry(shape),pink);inside.position.set(0,.035,.096);inside.scale.set(.60,.64,1);group.add(inside);
+  const inside=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.008,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.008,curveSegments:7}),pink);inside.position.set(0,.035,.096);inside.scale.set(.58,.61,1);group.add(inside);
   group.updateMatrix();
   for(const child of [...group.children]){
     child.updateMatrix();child.geometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(group.matrix,child.matrix));
@@ -167,58 +181,62 @@ function roundEarScale(look){return look.face==='round'?.86:1;}
 function face(parent,id,hx,hz){
   const p=palettes[id],look=CAT_LOOKS[id],head=new THREE.Group();head.position.set(hx,0,hz);parent.add(head);
   const round=look.face==='round'||look.face==='flat-round',long=look.fur==='long';
-  const rx=id==='H'?.49:round?.47:id==='G'?.375:.415,ry=id==='H'?.32:round?.37:.34,rz=.405;
+  const rx=id==='H'?.50:round?.49:id==='G'?.405:long?.475:id==='F'?.465:.45,ry=id==='H'?.34:round?.39:.37,rz=.425,headY=.68;
   const geo=new THREE.SphereGeometry(1,40,26);geo.scale(rx,ry,rz);paint(geo,id,true);
-  const skull=new THREE.Mesh(geo,coatMaterial(id,true,bumpTexture));skull.position.y=.64;skull.castShadow=true;skull.receiveShadow=true;head.add(skull);
-  furOn(head,geo,id,long?1400:900,true,long,new THREE.Vector3(0,.64,0),'head');
+  const skull=new THREE.Mesh(geo,coatMaterial(id,true,bumpTexture));skull.position.y=headY;skull.castShadow=true;skull.receiveShadow=true;head.add(skull);
+  furOn(head,geo,id,long?1400:900,true,long,new THREE.Vector3(0,headY,0),'head');
   const surface=(x,angle,lift=0)=>{
     const span=Math.sqrt(1-(x/rx)**2),y=ry*Math.cos(angle)*span,z=rz*Math.sin(angle)*span;
     const normal=new THREE.Vector3(x/(rx*rx),y/(ry*ry),z/(rz*rz)).normalize();
-    return{point:new THREE.Vector3(x,.64+y,z).addScaledVector(normal,lift),normal};
+    return{point:new THREE.Vector3(x,headY+y,z).addScaledVector(normal,lift),normal};
   };
   const muzzle=look.coat==='point'?new THREE.Color(p.dark).lerp(new THREE.Color(p.light),.23).getStyle():p.light;
   for(const side of[-1,1]){
     ear(head,id,side,0,0);
-    const m=surface(side*.095,id==='H'?.88:.97,.018).point;
-    ellipse(head,material(muzzle),m.x,m.y,m.z,id==='H'?.135:.12,.075,id==='H'?.09:.11);
-    ellipse(head,material(look.coat==='point'?p.dark:round?p.base:p.light),side*.23,.14,.33,.15,.105,.18);
-    for(let i=0;i<2;i++)stroke(head,[[side*(.20+i*.047),.222,.37],[side*(.20+i*.047),.23,.42]],material(p.dark),.0025);
+    const m=surface(side*.087,id==='H'?.91:1.02,.005);
+    const cheek=ellipse(head,material(muzzle),m.point.x,m.point.y,m.point.z,.14,.043,.095);
+    cheek.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),m.normal);
+    const pawColor=look.coat==='point'?p.dark:round?p.base:p.light;
+    ellipse(head,material(pawColor),side*.185,.14,.35,.15,.11,.14);
+    for(let i=0;i<2;i++)stroke(head,[[side*.185+(i-.5)*.048,.227,.39],[side*.185+(i-.5)*.048,.211,.46]],material(p.dark),.0025);
   }
   const eyeParts=[];
   const whiskers=[];
   for(const side of[-1,1]){
-    const e=surface(side*(round?.175:.16),.52,.020),eye=new THREE.Group();eye.position.copy(e.point);eye.rotation.x=Math.atan2(e.normal.z,e.normal.y);head.add(eye);
+    const e=surface(side*(round?.185:.175),.55,.014),eye=new THREE.Group();eye.position.copy(e.point);eye.rotation.x=Math.atan2(e.normal.z,e.normal.y);head.add(eye);
     if(id==='H')stroke(eye,[[-.070,.018,-.005],[0,.020,.020],[.070,.018,-.005]],ink,.010);
     else{
-      ellipse(eye,material('#3b3631',.6),0,0,0,.091,.021,.068);
-      ellipse(eye,material(p.eye,.28),0,.015,.002,.077,.014,.058);
-      ellipse(eye,material('#24282a',.22),0,.029,.005,id==='A'?.017:.024,.010,.047);
-      ellipse(eye,white,-.025,.038,-.020,.012,.006,.013);
-      ellipse(eye,white,.022,.035,.025,.005,.004,.006);
+      ellipse(eye,material('#3b3631',.6),0,0,0,.091,.016,.068);
+      ellipse(eye,material(p.eye,.28),0,.010,.002,.077,.011,.058);
+      ellipse(eye,material('#24282a',.22),0,.020,.005,id==='A'?.018:.026,.008,.047);
+      ellipse(eye,white,-.025,.028,-.020,.012,.005,.013);
+      ellipse(eye,white,.022,.026,.025,.005,.003,.006);
       stroke(eye,[[-.085,.002,-.015],[-.035,.006,-.066],[.040,.006,-.061],[.084,.002,-.009]],material(p.dark),.007);
     }
     compactEye(eye);eyeParts.push(eye);
     for(let j=0;j<3;j++){
-      const a=[side*.16,.84,.32],b=[side*.33,.83,.25+j*.06],c=[side*.48,.80,.19+j*.10];
+      const a=[side*.16,.88,.35],b=[side*.33,.86,.28+j*.05],c=[side*.48,.82,.22+j*.09];
       whiskers.push(...a,...b,...b,...c);
     }
   }
   const whiskerGeometry=new THREE.BufferGeometry();whiskerGeometry.setAttribute('position',new THREE.Float32BufferAttribute(whiskers,3));
   const whiskerLines=new THREE.LineSegments(whiskerGeometry,whiskerMaterial);whiskerLines.raycast=()=>{};head.add(whiskerLines);
   const noseShape=new THREE.Shape();noseShape.moveTo(-.043,0);noseShape.quadraticCurveTo(0,.018,.043,0);noseShape.lineTo(0,-.037);noseShape.closePath();
-  const nosePoint=surface(0,id==='H'?.75:.83,.035);
-  const nose=new THREE.Mesh(new THREE.ShapeGeometry(noseShape),material(p.nose));nose.rotation.x=-Math.atan2(nosePoint.normal.y,nosePoint.normal.z);nose.position.copy(nosePoint.point);head.add(nose);
-  const n=nosePoint.point;
-  for(const side of[-1,1])stroke(head,[[0,n.y-.014,n.z+.014],[0,n.y-.044,n.z+.038],[side*.04,n.y-.066,n.z+.056],[side*.065,n.y-.056,n.z+.044]],ink,.005);
+  const nosePoint=surface(0,id==='H'?.80:.88,.025);
+  const nose=new THREE.Mesh(new THREE.ExtrudeGeometry(noseShape,{depth:.009,bevelEnabled:true,bevelSegments:2,bevelSize:.005,bevelThickness:.004}),material(p.nose,.56));nose.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),nosePoint.normal);nose.position.copy(nosePoint.point);head.add(nose);
+  for(const side of[-1,1])stroke(head,[[0,.92],[0,1.00],[side*.039,1.10],[side*.070,1.05]].map(([x,a])=>surface(x,a,.030).point.toArray()),ink,.0045);
   if(id==='A'||id==='F'){
     const stripe=material(p.dark);
-    stroke(head,[[-.12,.953,-.12],[-.07,.969,-.17],[0,.981,-.12],[.07,.969,-.17],[.12,.953,-.12]],stripe,.010);
+    stroke(head,[[-.12,.995,-.12],[-.07,1.013,-.17],[0,1.023,-.12],[.07,1.013,-.17],[.12,.995,-.12]],stripe,.008);
   }
   if(long){
-    const ruffGeo=new THREE.SphereGeometry(1,28,18);ruffGeo.scale(rx*.99,.17,.40);paint(ruffGeo,id,true);
+    const ruffGeo=new THREE.SphereGeometry(1,28,18);ruffGeo.scale(rx*1.03,.18,.40);paint(ruffGeo,id,true);
     const ruff=new THREE.Mesh(ruffGeo,coatMaterial(id,true,bumpTexture));ruff.position.set(0,.43,.025);ruff.castShadow=true;head.add(ruff);
     furOn(head,ruffGeo,id,1500,true,true,ruff.position,'ruff');
   }
+  // Animate the head around its center rather than around the floor.
+  for(const child of head.children)child.position.y-=headY;
+  head.position.y=headY;
   return{head,eyeParts};
 }
 export function makeCat(config,id){
@@ -229,7 +247,7 @@ export function makeCat(config,id){
   const maxX=Math.max(...cells.map(c=>c[0]));let hx=0,hz=0;
   if(cat.shape==='O4'){hx=.37;hz=.96;}
   const {head,eyeParts}=face(inner,id,hx,hz);
-  if(cat.shape==='O4')head.position.y=.24;
+  if(cat.shape==='O4')head.position.y+=.22;
   const tail=new THREE.Group();inner.add(tail);const tailMat=material(id==='E'||look.coat==='point'?p.dark:p.base);
   let points;
   if(cat.shape==='O4')points=[[1.12,.69,.07],[1.30,.68,.38],[1.26,.68,.93],[1.02,.69,1.22],[.87,.71,1.06]];
@@ -251,8 +269,10 @@ export function makeCat(config,id){
   const tip=curve.getPoint(1);ellipse(tail,tailMat,tip.x,tip.y,tip.z,radius*.33,radius*.33,radius*.33);
   furOn(tail,tailGeo,id,long?1000:500,false,long,null,'tail');
   compact(head);compact(tail);
+  for(const child of tail.children)child.position.sub(tailRoot);
+  tail.position.copy(tailRoot);
   root.traverse(o=>{o.userData.catId=id;});
-  root.userData={id,breed:look.breed,coat:look.coat,fur:look.fur,face:look.face,inner,head,tail,eyeParts,rotation:0,baseHeight:.26,bounce:0,seed:id.charCodeAt(0),targetX:0,targetZ:0};return root;
+  root.userData={id,breed:look.breed,coat:look.coat,fur:look.fur,face:look.face,inner,head,tail,eyeParts,rotation:0,baseHeight:.255,landingAge:1,rejectAge:1,seed:id.charCodeAt(0),targetX:0,targetZ:0};return root;
 }
 export function disposeCat(model){
   const shared=new Set([unitSphere,...cache.values()]);model.traverse(o=>{if(o.geometry&&!shared.has(o.geometry))o.geometry.dispose();});

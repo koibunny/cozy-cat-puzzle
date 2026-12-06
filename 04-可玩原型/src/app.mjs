@@ -132,7 +132,7 @@ function pointerWithin(element,x,y){const r=element.getBoundingClientRect();retu
 function commitPlacement(id,pose){
   const result=game.place(id,pose);
   if(result.valid){if(result.changed)scene.bounce(id);sound('place');}
-  else{toast(result.reason,true);sound('invalid');}
+  else{scene.reject(id);toast(result.reason,true);sound('invalid');}
   hint=null;hintStage=0;$('hint-label').hidden=true;save();return result;
 }
 function endPointer(event){
@@ -297,6 +297,7 @@ async function start(){
       screenForCell:(x,y)=>scene.screenForCell(x,y),
       screenForDrop:(id,pose,type='mouse')=>{const size=shapeSize(id,pose.rotation);return scene.screenForCell(pose.x+(size.w-1)/2,pose.y+(size.h-1)/2+liftFor(type));},
       modelInfo:()=>({models:scene.catModels.size,cats:[...scene.catModels].map(([id,m])=>({id,breed:m.userData.breed,coat:m.userData.coat,fur:m.userData.fur,face:m.userData.face})),triangles:scene.renderer.info.render.triangles,drawCalls:scene.renderer.info.render.calls,geometries:scene.renderer.info.memory.geometries,webgl:true}),
+      motionInfo:()=>[...scene.catModels].map(([id,m])=>({id,visible:m.visible,held:scene.dragging?.id===id,x:m.position.x,z:m.position.z,height:m.position.y,scale:m.scale.toArray(),headAngle:m.userData.head.rotation.x,tailAngle:m.userData.tail.rotation.y,landingAge:m.userData.landingAge,rejectAge:m.userData.rejectAge,targetX:m.userData.targetX,targetZ:m.userData.targetZ})),
     });
   }
 }

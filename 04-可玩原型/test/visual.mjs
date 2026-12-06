@@ -37,6 +37,6 @@ try{
     checkedLevels.push(index+1);await page.screenshot({path:fileURLToPath(new URL('../artifacts/'+prefix+'-第'+(index+1)+'关-不同品种.png',import.meta.url))});
   }
   assert.deepEqual(errors,[]);
-  const result={passed:true,version:config.appVersion,date:'2026-12-06',scope:'第1、3、20关3D外观与图鉴检查；完整20关规则解集另由npm test验证',checkedLevels:[...checkedLevels,20],model,errors};
+  const result={passed:true,version:config.appVersion,scope:'第1、3、20关3D外观与图鉴检查；完整20关规则解集另由npm test验证',checkedLevels:[...checkedLevels,20],model,errors};
   fs.writeFileSync(new URL('../artifacts/'+prefix+'-美术检查.json',import.meta.url),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }finally{await browser.close();}

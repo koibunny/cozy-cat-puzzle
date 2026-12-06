@@ -11,12 +11,14 @@ vec3 catCoat(vec3 p){
   vec3 color=catBase;
   float x=p.x,y=p.y,z=p.z;
   if(catCoatType>0.5 && catCoatType<2.5){
-    float bands=sin(x*10.7+sin(z*6.0)*1.5+sin(y*9.0)*0.7);
-    float stripes=smoothstep(0.38,0.68,bands);
+    float bands=sin(x*12.6+abs(z)*3.5+sin(y*7.0)*0.5);
+    float stripes=smoothstep(0.58,0.88,bands);
+    stripes*=0.68+0.32*smoothstep(-0.6,0.7,sin(x*4.3+z*10.0));
     if(catFace>0.5){
       stripes*=max(1.0-smoothstep(-0.07,0.01,z),smoothstep(0.24,0.30,abs(x)));
     }
-    color=mix(catBase,catDark,stripes);
+    float strength=catCoatType<1.5?0.88:0.70;
+    color=mix(catBase,catDark,stripes*strength);
     if(catFace>0.5)color=mix(color,catLight,smoothstep(0.15,0.23,z)*(1.0-smoothstep(0.20,0.28,abs(x))));
   }else if(catCoatType>2.5 && catCoatType<3.5){
     float spot=sin(x*3.8+0.8)+cos(z*4.1-x*0.7)+sin(y*6.0)*0.35;
@@ -62,6 +64,6 @@ export function coatMaterial(id,face,bumpMap){
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+coatShader)
       .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=catCoat(vCatCoatPosition);');
   };
-  mat.customProgramCacheKey=()=> 'cozy-cat-coat-v3';
+  mat.customProgramCacheKey=()=> 'cozy-cat-coat-v4';
   materials.set(key,mat);return mat;
 }

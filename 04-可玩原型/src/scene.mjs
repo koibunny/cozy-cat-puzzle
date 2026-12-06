@@ -118,11 +118,12 @@ export class CatScene{
     const shadowKey=JSON.stringify([placements,dragging?.id,dragging?.pose]);
     if(shadowKey!==this.shadowKey){this.shadowKey=shadowKey;this.renderer.shadowMap.needsUpdate=true;}
     for(const[id,model]of this.catModels){
-      const p=id===dragging?.id?dragging.pose:placements[id];model.visible=Boolean(p);
+      const p=id===dragging?.id?dragging.pose:placements[id],wasVisible=model.visible;model.visible=Boolean(p);
       if(!p)continue;this.orient(model,p.rotation);const pos=this.worldForCell(p.x,p.y);
       model.userData.targetX=pos.x;model.userData.targetZ=pos.z;
       if(id!==dragging?.id||!model.userData.wasDragged){model.position.x=pos.x;model.position.z=pos.z;}
       model.userData.wasDragged=id===dragging?.id;model.userData.baseHeight=id===dragging?.id ? .72 : .255;
+      if(!wasVisible)model.userData.displayHeight=model.userData.baseHeight;
       model.renderOrder=id===dragging?.id?2:0;
     }
     const pose=placements[selected],selectionKey=selected+JSON.stringify(pose)+Boolean(dragging);
@@ -135,7 +136,8 @@ export class CatScene{
       }
     }
   }
-  bounce(id){const model=this.catModels.get(id);if(model)model.userData.bounce=1;}
+  bounce(id){const model=this.catModels.get(id);if(model)model.userData.landingAge=0;}
+  reject(id){const model=this.catModels.get(id);if(model)model.userData.rejectAge=0;}
   preview(cells,status='valid'){
     const key=JSON.stringify([cells,status]);if(key===this.previewKey)return;this.previewKey=key;
     this.clearGroup(this.previewGroup);if(!cells)return;
@@ -148,19 +150,29 @@ export class CatScene{
     }
   }
   render(time){
+    const dt=Math.min(.1,Math.max(0,time-(this.lastTime??time-1/30))),follow=1-Math.exp(-24*dt);this.lastTime=time;
+    let landingShadow=false;
     for(const[id,model]of this.catModels){
       if(!model.visible)continue;const d=model.userData,held=id===this.dragging?.id;
-      if(held){model.position.x=THREE.MathUtils.lerp(model.position.x,d.targetX,.35);model.position.z=THREE.MathUtils.lerp(model.position.z,d.targetZ,.35);}
-      d.bounce*=.86;
-      const breathing=this.reducedMotion?0:Math.sin(time*1.8+d.seed)*.012;
-      model.position.y=d.baseHeight+(this.reducedMotion?0:Math.sin(d.bounce*6)*d.bounce*.07);
-      model.scale.y=1+breathing-d.bounce*.10;model.scale.x=1+d.bounce*.035;model.scale.z=1+d.bounce*.035;
-      model.rotation.z=held&&!this.reducedMotion?Math.sin(time*8)*.014:0;
-      const blink=this.reducedMotion?1:Math.abs(Math.sin(time*.36+d.seed))<.025?.12:1;
+      d.landingAge=Math.min(1,d.landingAge+dt);d.rejectAge=Math.min(1,d.rejectAge+dt);
+      const landing=this.reducedMotion||held?0:Math.exp(-d.landingAge*10)*Math.sin(d.landingAge*22);
+      const recoil=this.reducedMotion||held?0:Math.sin(d.rejectAge*42)*Math.exp(-d.rejectAge*15)*.045;
+      if(held){model.position.x=THREE.MathUtils.lerp(model.position.x,d.targetX,follow);model.position.z=THREE.MathUtils.lerp(model.position.z,d.targetZ,follow);}
+      else{model.position.x=d.targetX+recoil;model.position.z=d.targetZ;}
+      d.displayHeight=this.reducedMotion?d.baseHeight:THREE.MathUtils.lerp(d.displayHeight??d.baseHeight,d.baseHeight,follow);
+      const breathing=this.reducedMotion?0:Math.sin(time*1.8+d.seed)*.008;
+      model.position.y=d.displayHeight+Math.max(0,-landing)*.06;
+      model.scale.y=1+breathing-landing*.12-(held&&!this.reducedMotion?.025:0);model.scale.x=model.scale.z=1+landing*.045;
+      model.rotation.z=held&&!this.reducedMotion?Math.sin(time*7)*.010:0;
+      const cycle=(time+d.seed*.53)%(4.4+d.seed%3*.6),close=cycle<.22?Math.sin(cycle/.22*Math.PI)**2:0;
+      const blink=this.reducedMotion||id==='H'?1:1-close*.88;
       for(const eye of d.eyeParts)eye.scale.z=blink;
-      d.tail.rotation.y=this.reducedMotion?0:Math.sin(time*1.1+d.seed)*.018;
-      d.head.rotation.z=held&&!this.reducedMotion?Math.sin(time*4)*.025:0;
+      d.tail.rotation.y=this.reducedMotion?0:Math.sin(time*(held?2.5:1.1)+d.seed)*(held?.055:.018);
+      d.head.rotation.z=held&&!this.reducedMotion?Math.sin(time*4)*.025:0;d.head.rotation.x=this.reducedMotion?0:landing*.045;
+      if(d.landingAge<.65&&!this.reducedMotion)landingShadow=true;
     }
+    // Refresh the shadow while landing so it settles on the cushion as well.
+    if(landingShadow)this.renderer.shadowMap.needsUpdate=true;
     this.renderer.render(this.scene,this.camera);
   }
   thumbnail(id,rotation=0){
