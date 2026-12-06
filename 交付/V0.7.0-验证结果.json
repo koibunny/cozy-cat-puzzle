@@ -1,0 +1,238 @@
+{
+  "version": "0.7.0",
+  "date": "2026-12-07",
+  "runtimeSourceCommit": "67088b7842feed8ad101a4930bfb2404d82b0335",
+  "stage": "Playtest measurement preparation; no received human-playtest evidence",
+  "changes": [
+    "本地记录进行中、重来、换关、完成、刷新与各类操作",
+    "可选难度感受，不影响进度",
+    "网页失焦暂停计时；菜单与后台时间排除",
+    "新导出schemaVersion=2保留旧records并增加attempts",
+    "离线去重与按版本配置分组汇总，自动化、重玩和不完整时间单列处理"
+  ],
+  "rules": {
+    "passed": 15,
+    "failed": 0,
+    "levels": 20,
+    "validSolutions": 69,
+    "sameShapeBreedsUnique": true,
+    "sourceSHA256": "258be3961ef528274ac09531fd7bdefb2e1da04f13598c305d24193f824d7962",
+    "saveVersion": "1.3-game-0.2",
+    "levelDataChanged": false
+  },
+  "measurementUnitChecks": {
+    "passed": 7,
+    "scope": "日志续接、重来与换关、统计分母、累计用时、去重、自动化排除、版本与旧档覆盖区分"
+  },
+  "browserPlaytest": {
+    "passed": true,
+    "version": "0.7.0",
+    "scope": "Chrome模拟触屏，真实指针与Blob文件下载；非手机真机或真人难度证据",
+    "checks": [
+      "首次安排开始记录，失焦暂停、返回继续计时",
+      "感受选填、小屏可操作、菜单不计时、未完成记录实际下载",
+      "无效放置、取回、撤销、两阶段提示与重来完整保留",
+      "通关、换关、重玩、刷新与旧通关记录兼容；重复导出自动化数据不计作真人",
+      "升级旧存档保留布局与用时，并标记统计覆盖不完整"
+    ],
+    "attempts": 4,
+    "source": "automated-test",
+    "analysisStatus": "awaiting-playtest-data",
+    "errors": []
+  },
+  "publicPlaytest": {
+    "passed": true,
+    "version": "0.7.0",
+    "scope": "已发布网页的实际指针、下载及旧存档检查",
+    "checks": [
+      "首次安排开始记录，失焦暂停、返回继续计时",
+      "感受选填、小屏可操作、菜单不计时、未完成记录实际下载",
+      "无效放置、取回、撤销、两阶段提示与重来完整保留",
+      "通关、换关、重玩、刷新与旧通关记录兼容；重复导出自动化数据不计作真人",
+      "升级旧存档保留布局与用时，并标记统计覆盖不完整"
+    ],
+    "attempts": 4,
+    "source": "automated-test",
+    "analysisStatus": "awaiting-playtest-data",
+    "errors": []
+  },
+  "publicWebsite": {
+    "passed": true,
+    "version": "0.7.0",
+    "scope": "已发布网站：桌面Chrome模拟触屏；非手机真机",
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "verifiedFiles": 20,
+    "firstLevelPointerComplete": true,
+    "reloadPreservesProgress": true,
+    "levelMenuCount": 20,
+    "external": [],
+    "errors": []
+  },
+  "publicAudio": {
+    "passed": true,
+    "version": "0.7.0",
+    "scope": "已发布网页音乐与控制检查",
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "checks": [
+      "首次交互前不播放",
+      "真实音频解码、播放并测得非零声波",
+      "关闭操作音效不关闭背景音乐",
+      "设置开关静音，并同步主界面状态",
+      "关闭背景音乐后操作音效仍独立生效",
+      "快捷切换无重复音轨",
+      "刷新保留开关和音量",
+      "原生后台暂停与返回恢复",
+      "网页失焦与焦点事件暂停和恢复音频",
+      "320、360、390像素主界面按钮无重叠"
+    ],
+    "audio": {
+      "unlocked": true,
+      "contextState": "running",
+      "paused": false,
+      "musicEnabled": true,
+      "effectsEnabled": true,
+      "volume": 0.25,
+      "gain": 0.25,
+      "loaded": true,
+      "sourceStarts": 1,
+      "playing": true,
+      "musicRms": 0.028940928813276815,
+      "loopSeconds": 58,
+      "elapsed": 0.43733333333333335,
+      "effectCount": 0,
+      "error": null
+    },
+    "errors": []
+  },
+  "mobileAdapters": {
+    "passed": true,
+    "version": "0.7.0",
+    "scope": "浏览器中的安卓接口适配检查；原生设备触摸由Android instrumentation另行验证",
+    "checks": [
+      "系统返回优先关闭弹层",
+      "系统返回取消悬空拖动",
+      "切后台暂停有效计时并恢复",
+      "导出记录调用原生保存入口",
+      "安卓前台时钟与网页时间解耦"
+    ],
+    "errors": []
+  },
+  "standalone": {
+    "passed": true,
+    "version": "0.7.0",
+    "scope": "从交付ZIP解压的独立目录启动，无node_modules，无外部网络资源",
+    "verifiedFiles": 23,
+    "levels": 20,
+    "model": {
+      "models": 4,
+      "cats": [
+        {
+          "id": "F",
+          "breed": "橘猫",
+          "coat": "ginger",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        }
+      ],
+      "triangles": 11164,
+      "drawCalls": 7,
+      "geometries": 9,
+      "webgl": true
+    },
+    "errors": [],
+    "external": []
+  },
+  "android": {
+    "passed": true,
+    "version": "0.7.0",
+    "buildRun": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47700600598",
+    "sha256": "a1f55b3f0179764ae996c222e3af705dfbad1b599e5fda2faa12e8ab390aa469",
+    "bytes": 2251107,
+    "signatureScheme": "APK Signature Scheme v2; verified by Android apksigner in CI",
+    "signerCertificateSHA256": "2ad4d66983ac04b861dd8e0d8a1dad622718b4ab1d51e1dfefbd86dc2430b7d5",
+    "runtimeFilesVerified": 19,
+    "localSourceMatches": true,
+    "comparison": "APK bytes match the bundled SHA256 manifest; binary assets match exact hashes; local text comparison normalizes Git line endings and UTF-8 BOM only",
+    "levelSourceSHA256": "258be3961ef528274ac09531fd7bdefb2e1da04f13598c305d24193f824d7962",
+    "scope": "export: system document picker, new schema and unfinished-attempt log read-back; signed release startup",
+    "nativeExport": {
+      "passed": true,
+      "scope": "Android emulator; actual system document picker and JSON read-back",
+      "schemaVersion": 2,
+      "attemptsWrittenAndRead": 1,
+      "automatedSourceTagged": true,
+      "systemFilePicker": true,
+      "recordsWrittenAndRead": 0,
+      "jsonReadBack": true
+    },
+    "full20LevelNativeRerun": false,
+    "full20LevelBaseline": "V0.6.0-验证结果.json"
+  },
+  "calibration": {
+    "receivedHumanPlaytestFiles": 0,
+    "status": "awaiting-real-playtests",
+    "priorityLevels": [
+      1,
+      2,
+      5,
+      6,
+      13,
+      14,
+      15,
+      18
+    ],
+    "potentialDifficultyDips": [
+      13,
+      14,
+      18
+    ],
+    "automatedAnalysisSmoke": {
+      "status": "awaiting-playtest-data",
+      "clients": 0,
+      "automatedAttemptsExcluded": 4
+    },
+    "note": "数学代理与自动操作不代表真人难度；尚未重排20关"
+  },
+  "deployment": {
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "workflow": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47700740784"
+  },
+  "deliveries": {
+    "apk": {
+      "file": "猫咪挤一挤-v0.7.0-安卓测试版.apk",
+      "bytes": 2251107,
+      "sha256": "a1f55b3f0179764ae996c222e3af705dfbad1b599e5fda2faa12e8ab390aa469"
+    },
+    "desktop": {
+      "file": "V0.7.0-猫咪挤一挤-可玩版.zip",
+      "sha256": "d4edc5a706be669919353c461def04ba2dd280dfb3d97e17e1b70510fa5bd747"
+    }
+  },
+  "limits": [
+    "尚未收到用于校准的真人记录；难度递增及约两倍目标未验证",
+    "本轮安卓只做新增导出专项，完整20关原生回归基线为V0.6.0",
+    "真实手机性能、手感与扬声器听感待验证",
+    "实际模型仍与历史高精度效果图有细腻度差距"
+  ]
+}

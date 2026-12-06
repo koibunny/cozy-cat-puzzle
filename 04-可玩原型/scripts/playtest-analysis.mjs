@@ -1,5 +1,6 @@
 const validNumber=n=>Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER/500;
 const outcomes=new Set(['in_progress','completed','restarted','switched','interrupted']);
+const counters=['placements','rotations','returns','undos','invalidDrops','hintRequests','positionHints'];
 const median=values=>{if(!values.length)return null;const a=[...values].sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;};
 const percentile=(values,p)=>{const a=[...values].sort((x,y)=>x-y);return a.length?a[Math.ceil(p*a.length)-1]:null;};
 const rank=e=>e.outcome==='completed'?2:e.outcome==='in_progress'?0:1;
@@ -9,9 +10,9 @@ export function analyzePlaytests(exports,levels){
   const unique=new Map(),quality={files:exports.length,legacyFiles:0,invalidEntries:0,duplicateSnapshots:0,automatedAttemptsExcluded:0,replayAttemptsExcluded:0,discardedHistoryReported:0};
   for(const data of exports){
     if(data?.schemaVersion!==2||!Array.isArray(data.attempts)||typeof data.participantId!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(data.participantId)){quality.legacyFiles++;continue;}
-    quality.discardedHistoryReported=Math.max(quality.discardedHistoryReported,Number(data.discardedAttempts)||0);
+    quality.discardedHistoryReported=Math.max(quality.discardedHistoryReported,validNumber(data.discardedAttempts)?data.discardedAttempts:0);
     for(const entry of data.attempts){
-      if(!entry||typeof entry.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(entry.id)||!levels.some(l=>l.id===entry.level)||!validNumber(entry.activeMs)||!outcomes.has(entry.outcome)||!Array.isArray(entry.versions)||!entry.versions.length||entry.versions.some(v=>typeof v!=='string'||!/^\d+\.\d+\.\d+$/.test(v))||typeof entry.sourceSHA256!=='string'||!/^[a-f0-9]{64}$/i.test(entry.sourceSHA256)||Object.values(entry.counters??{}).some(n=>!validNumber(n))||!['local-player','automated-test'].includes(entry.source)){quality.invalidEntries++;continue;}
+      if(!entry||typeof entry.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(entry.id)||!levels.some(l=>l.id===entry.level)||!validNumber(entry.activeMs)||!outcomes.has(entry.outcome)||!Array.isArray(entry.versions)||!entry.versions.length||entry.versions.some(v=>typeof v!=='string'||!/^\d+\.\d+\.\d+$/.test(v))||typeof entry.sourceSHA256!=='string'||!/^[a-f0-9]{64}$/i.test(entry.sourceSHA256)||counters.some(k=>!Number.isInteger(entry.counters?.[k])||!validNumber(entry.counters[k]))||!['local-player','automated-test'].includes(entry.source)){quality.invalidEntries++;continue;}
       const key=data.participantId+':'+entry.id,old=unique.get(key),item={...entry,participantId:data.participantId,source:entry.source==='automated-test'||data.source==='automated-test'?'automated-test':'local-player',exportedAt:data.exportedAt,platform:data.platform,truncatedHistory:data.discardedAttempts>0};
       if(old){quality.duplicateSnapshots++;const newer=Date.parse(item.updatedAt??item.exportedAt)||0,previous=Date.parse(old.updatedAt??old.exportedAt)||0;if(rank(item)<rank(old)||rank(item)===rank(old)&&newer<previous)continue;}
       unique.set(key,item);
