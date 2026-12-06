@@ -1,13 +1,14 @@
 {
   "name": "cozy-cat-puzzle",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-data.mjs",
     "start": "node server.mjs",
     "preview": "node start-preview.mjs --open",
-    "test": "node --test test/logic.test.mjs",
+    "test": "node --test test/logic.test.mjs test/playtest.test.mjs",
+    "test:playtest": "node test/playtest-browser.mjs",
     "test:ui": "node test/browser.mjs",
     "package": "node scripts/package.mjs",
     "android:prepare": "node scripts/prepare-android.mjs",

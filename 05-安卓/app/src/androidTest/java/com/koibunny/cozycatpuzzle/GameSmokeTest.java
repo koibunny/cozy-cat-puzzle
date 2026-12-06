@@ -177,6 +177,10 @@ public class GameSmokeTest {
             JSONObject exported;
             try(InputStream in=activity.getContentResolver().openInputStream(activity.getLastExportUri())){assertNotNull(in);exported=new JSONObject(new String(in.readAllBytes(),StandardCharsets.UTF_8));}
             assertEquals("1.3-game-0.2",exported.getString("version"));assertEquals(expected,exported.getJSONArray("records").length());
+            assertEquals(2,exported.getInt("schemaVersion"));assertEquals("automated-test",exported.getString("source"));
+            JSONArray attempts=exported.getJSONArray("attempts");assertTrue("Attempt log missing",attempts.length()>0);
+            assertTrue(exported.getString("participantId").length()>0);
+            report.put("schemaVersion",2).put("attemptsWrittenAndRead",attempts.length()).put("automatedSourceTagged",true);
             report.put("passed",true).put("systemFilePicker",true).put("recordsWrittenAndRead",expected).put("jsonReadBack",true);
         }catch(Throwable error){
             report.put("error",error.toString());try{screenshot("export-failure.png");}catch(Exception ignored){}throw new AssertionError(error);

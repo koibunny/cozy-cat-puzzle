@@ -32,3 +32,8 @@ local.properties
 
 # Playable archives are distributed through GitHub Releases.
 /交付/*.zip
+
+# Local playtest imports and private working summaries
+09-试玩校准/收到的记录/*
+!09-试玩校准/收到的记录/.gitkeep
+09-试玩校准/本地汇总/

@@ -1,0 +1,229 @@
+{
+  "date": "2026-12-07",
+  "status": "awaiting-real-playtests",
+  "realPlaytestSamples": 0,
+  "levelSourceSHA256": "258be3961ef528274ac09531fd7bdefb2e1da04f13598c305d24193f824d7962",
+  "levelDataChanged": false,
+  "priorityLevels": [
+    1,
+    2,
+    5,
+    6,
+    13,
+    14,
+    15,
+    18
+  ],
+  "potentialDifficultyDips": [
+    13,
+    14,
+    18
+  ],
+  "rows": [
+    {
+      "level": 1,
+      "title": "窗边第一眠",
+      "cats": 4,
+      "cells": 14,
+      "validSolutions": 3,
+      "firstMoveDoomedRate": 0.84,
+      "firstSolutionSearchNodes": 25,
+      "playtestFocus": "四猫开局是否容易理解"
+    },
+    {
+      "level": 2,
+      "title": "安静的小角落",
+      "cats": 4,
+      "cells": 14,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.875,
+      "firstSolutionSearchNodes": 8,
+      "playtestFocus": "首次安静需求"
+    },
+    {
+      "level": 3,
+      "title": "拐角留给谁",
+      "cats": 4,
+      "cells": 16,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.9090909090909091,
+      "firstSolutionSearchNodes": 5,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 4,
+      "title": "留一块好位置",
+      "cats": 5,
+      "cells": 18,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.9431818181818182,
+      "firstSolutionSearchNodes": 27,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 5,
+      "title": "要挨着你睡",
+      "cats": 5,
+      "cells": 18,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.9431818181818182,
+      "firstSolutionSearchNodes": 11,
+      "playtestFocus": "首次伙伴需求"
+    },
+    {
+      "level": 6,
+      "title": "六只猫的午后",
+      "cats": 6,
+      "cells": 20,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.9428571428571428,
+      "firstSolutionSearchNodes": 10,
+      "playtestFocus": "六猫阶段转换"
+    },
+    {
+      "level": 7,
+      "title": "转个弯刚刚好",
+      "cats": 6,
+      "cells": 20,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.9491525423728814,
+      "firstSolutionSearchNodes": 9,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 8,
+      "title": "长长的白日梦",
+      "cats": 6,
+      "cells": 22,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.963855421686747,
+      "firstSolutionSearchNodes": 58,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 9,
+      "title": "各有各的小脾气",
+      "cats": 6,
+      "cells": 22,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.96,
+      "firstSolutionSearchNodes": 39,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 10,
+      "title": "把身边留给你",
+      "cats": 6,
+      "cells": 22,
+      "validSolutions": 2,
+      "firstMoveDoomedRate": 0.9466666666666667,
+      "firstSolutionSearchNodes": 18,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 11,
+      "title": "另一种好安排",
+      "cats": 6,
+      "cells": 22,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.96,
+      "firstSolutionSearchNodes": 32,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 12,
+      "title": "窗影慢慢移",
+      "cats": 6,
+      "cells": 22,
+      "validSolutions": 2,
+      "firstMoveDoomedRate": 0.9466666666666667,
+      "firstSolutionSearchNodes": 19,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 13,
+      "title": "热闹的小客厅",
+      "cats": 7,
+      "cells": 24,
+      "validSolutions": 14,
+      "firstMoveDoomedRate": 0.7866666666666666,
+      "firstSolutionSearchNodes": 15,
+      "playtestFocus": "七猫转换且搜索代理回落"
+    },
+    {
+      "level": 14,
+      "title": "圆滚滚的默契",
+      "cats": 7,
+      "cells": 24,
+      "validSolutions": 14,
+      "firstMoveDoomedRate": 0.7589743589743589,
+      "firstSolutionSearchNodes": 120,
+      "playtestFocus": "同阶段搜索代理偏低"
+    },
+    {
+      "level": 15,
+      "title": "阳光装满一屋",
+      "cats": 7,
+      "cells": 26,
+      "validSolutions": 6,
+      "firstMoveDoomedRate": 0.9095477386934674,
+      "firstSolutionSearchNodes": 60,
+      "playtestFocus": "首次26格"
+    },
+    {
+      "level": 16,
+      "title": "尾巴拐个弯",
+      "cats": 7,
+      "cells": 26,
+      "validSolutions": 2,
+      "firstMoveDoomedRate": 0.9560975609756097,
+      "firstSolutionSearchNodes": 84,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 17,
+      "title": "远一点，近一点",
+      "cats": 7,
+      "cells": 26,
+      "validSolutions": 5,
+      "firstMoveDoomedRate": 0.9153439153439153,
+      "firstSolutionSearchNodes": 46,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 18,
+      "title": "最后一块软垫",
+      "cats": 7,
+      "cells": 26,
+      "validSolutions": 8,
+      "firstMoveDoomedRate": 0.8535031847133758,
+      "firstSolutionSearchNodes": 8,
+      "playtestFocus": "后段搜索代理再次回落"
+    },
+    {
+      "level": 19,
+      "title": "再靠近一点点",
+      "cats": 7,
+      "cells": 26,
+      "validSolutions": 2,
+      "firstMoveDoomedRate": 0.9444444444444444,
+      "firstSolutionSearchNodes": 90,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 20,
+      "title": "午睡大团圆",
+      "cats": 7,
+      "cells": 26,
+      "validSolutions": 2,
+      "firstMoveDoomedRate": 0.9487179487179487,
+      "firstSolutionSearchNodes": 20,
+      "playtestFocus": "正常逐关观察"
+    }
+  ],
+  "limitations": [
+    "数学代理不能当作真人难度排名",
+    "没有真人样本，未重排或修改20关",
+    "优先观察首次新需求、阶段转换及搜索指标回落的关卡"
+  ]
+}

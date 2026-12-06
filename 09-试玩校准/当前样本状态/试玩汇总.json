@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "status": "awaiting-playtest-data",
+  "quality": {
+    "files": 0,
+    "legacyFiles": 0,
+    "invalidEntries": 0,
+    "duplicateSnapshots": 0,
+    "automatedAttemptsExcluded": 0,
+    "replayAttemptsExcluded": 0,
+    "discardedHistoryReported": 0
+  },
+  "localClientCount": 0,
+  "groups": [],
+  "notes": [
+    "客户端标识不等于真实人数；同一人跨设备须由组织者确认去重",
+    "重复导出按客户端及尝试ID合并，自动化与通关后重玩单列排除",
+    "未完成和进行中保留在开始样本中，不能称为永久失败或主动退出",
+    "可比完成用时累计同一关此前重来和换关的有效用时；旧版续档和跨版本尝试不纳入用时比较",
+    "仅有导入样本的描述统计；不能自动证明逐关递增或难度翻倍"
+  ],
+  "unreadableFiles": []
+}

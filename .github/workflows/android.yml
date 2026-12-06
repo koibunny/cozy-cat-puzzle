@@ -33,7 +33,7 @@ jobs:
           gradle-version: '8.13'
       - name: Prepare and verify game assets
         run: |
-          node --test 04-可玩原型/test/logic.test.mjs
+          node --test 04-可玩原型/test/logic.test.mjs 04-可玩原型/test/playtest.test.mjs
           node 04-可玩原型/scripts/prepare-android.mjs
       - name: Restore signing key
         env:

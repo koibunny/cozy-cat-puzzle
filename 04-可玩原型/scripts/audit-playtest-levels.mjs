@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+const config=JSON.parse(fs.readFileSync(path.join(root,'04-可玩原型/data/levels.json'))),search=JSON.parse(fs.readFileSync(path.join(root,'03-关卡设计/V1.3-难度对照验证.json')));
+const checkpoints={1:'四猫开局是否容易理解',2:'首次安静需求',5:'首次伙伴需求',6:'六猫阶段转换',13:'七猫转换且搜索代理回落',14:'同阶段搜索代理偏低',15:'首次26格',18:'后段搜索代理再次回落'};
+const rows=config.levels.map(level=>{const record=search.report.find(r=>r.id===level.id);if(record.new.search.solutions!==level.solutions.length)throw Error('数学基线与当前解数不符');return{level:level.id,title:level.title,cats:level.catIds.length,cells:level.availableCells.length,validSolutions:level.solutions.length,firstMoveDoomedRate:record.new.firstMoves.doomedRate,firstSolutionSearchNodes:record.new.search.firstSolutionNodes,playtestFocus:checkpoints[level.id]??'正常逐关观察'};});
+const output=path.join(root,'09-试玩校准');fs.mkdirSync(output,{recursive:true});
+const report={date:'2026-12-07',status:'awaiting-real-playtests',realPlaytestSamples:0,levelSourceSHA256:config.sourceSHA256,levelDataChanged:false,priorityLevels:Object.keys(checkpoints).map(Number),potentialDifficultyDips:[13,14,18],rows,limitations:['数学代理不能当作真人难度排名','没有真人样本，未重排或修改20关','优先观察首次新需求、阶段转换及搜索指标回落的关卡']};
+fs.writeFileSync(path.join(output,'关卡复核与观察点.json'),JSON.stringify(report,null,2)+'\n');
+const csv=[['关卡','名称','猫数','格数','有效解数','首步无法延续比例-数学代理','首次解搜索节点-数学代理','试玩重点'],...rows.map(r=>[r.level,r.title,r.cats,r.cells,r.validSolutions,r.firstMoveDoomedRate,r.firstSolutionSearchNodes,r.playtestFocus])];
+fs.writeFileSync(path.join(output,'20关观察表.csv'),'\uFEFF'+csv.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n');
+console.log(JSON.stringify({levels:rows.length,priorityLevels:report.priorityLevels,realSamples:0,levelDataChanged:false}));
