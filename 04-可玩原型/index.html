@@ -29,7 +29,7 @@
     <section class="play-area" id="play-area" aria-label="午睡拼图棋盘">
       <canvas id="game-canvas" aria-label="可拖放猫咪的3D棋盘"></canvas>
       <div class="board-label"><span class="tiny-sun" data-icon="sun"></span><span>日光正好，慢慢安排。</span></div>
-      <div id="loading" class="loading"><span data-icon="paw"></span><p>小猫正在找舒服的位置…</p></div>
+      <div id="loading" class="loading"><span data-icon="paw"></span><p>小猫正在找舒服的位置…</p><noscript>请启用浏览器的JavaScript后再打开游戏。</noscript></div>
       <div class="board-message" id="board-message" role="status" aria-live="polite"></div>
       <div class="hint-label" id="hint-label" hidden></div>
     </section>
@@ -57,6 +57,6 @@
       <div id="modal-content"></div>
     </section>
   </div>
-  <script type="module" src="/src/app.mjs"></script>
+  <script src="/src/boot.js"></script>
 </body>
 </html>

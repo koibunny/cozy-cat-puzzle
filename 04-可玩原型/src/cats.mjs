@@ -146,7 +146,7 @@ function furOn(parent,geo,id,count,face=false,long=false,offset=null,part='body'
     }
     fur=new THREE.BufferGeometry();fur.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));fur.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));cache.set(key,fur);
   }
-  const strands=new THREE.LineSegments(fur,furMaterial);if(offset)strands.position.copy(offset);parent.add(strands);
+  const strands=new THREE.LineSegments(fur,furMaterial);strands.raycast=()=>{};if(offset)strands.position.copy(offset);parent.add(strands);
 }
 function ear(parent,id,side,x,z){
   const p=palettes[id],look=CAT_LOOKS[id],outer=['blue','solid-white','ginger'].includes(look.coat)?p.base:look.coat==='calico'?(side<0?p.orange:p.dark):p.dark;
@@ -203,7 +203,8 @@ function face(parent,id,hx,hz){
       whiskers.push(...a,...b,...b,...c);
     }
   }
-  const whiskerGeometry=new THREE.BufferGeometry();whiskerGeometry.setAttribute('position',new THREE.Float32BufferAttribute(whiskers,3));head.add(new THREE.LineSegments(whiskerGeometry,whiskerMaterial));
+  const whiskerGeometry=new THREE.BufferGeometry();whiskerGeometry.setAttribute('position',new THREE.Float32BufferAttribute(whiskers,3));
+  const whiskerLines=new THREE.LineSegments(whiskerGeometry,whiskerMaterial);whiskerLines.raycast=()=>{};head.add(whiskerLines);
   const noseShape=new THREE.Shape();noseShape.moveTo(-.043,0);noseShape.quadraticCurveTo(0,.018,.043,0);noseShape.lineTo(0,-.037);noseShape.closePath();
   const nosePoint=surface(0,id==='H'?.75:.83,.035);
   const nose=new THREE.Mesh(new THREE.ShapeGeometry(noseShape),material(p.nose));nose.rotation.x=-Math.atan2(nosePoint.normal.y,nosePoint.normal.z);nose.position.copy(nosePoint.point);head.add(nose);
