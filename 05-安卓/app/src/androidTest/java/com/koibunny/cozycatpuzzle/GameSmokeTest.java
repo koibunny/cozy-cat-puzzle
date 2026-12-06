@@ -125,11 +125,13 @@ public class GameSmokeTest {
                 if(i<19)tapUntil("#next-button","window.__CAT_TEST__.snapshot().levelId==="+(i+2));
                 if(i==0){
                     assertEquals("android-foreground",state().getString("clockSource"));
-                    shell("input keyevent 3");SystemClock.sleep(700);
+                    shell("input keyevent 3");
+                    for(int n=0;n<40&&activity.isGameForeground();n++)SystemClock.sleep(250);
                     assertFalse("Activity did not leave foreground",activity.isGameForeground());
                     long before=activity.getForegroundMillis();SystemClock.sleep(1500);long after=activity.getForegroundMillis();
                     lifecycleChecks.put("backgroundClockDeltaMs",after-before);assertEquals("Android foreground clock advanced in background",before,after);
                     shell("am start -W -n com.koibunny.cozycatpuzzle.debug/com.koibunny.cozycatpuzzle.MainActivity");
+                    for(int n=0;n<40&&!activity.isGameForeground();n++)SystemClock.sleep(250);
                     assertTrue(activity.isGameForeground());SystemClock.sleep(250);assertEquals(2,state().getInt("levelId"));
                     lifecycleChecks.put("returnedToSameLevel",true);
                 }
