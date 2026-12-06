@@ -1,0 +1,54 @@
+name: Signed Android APK startup check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  release-startup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Download the APK from the passing full-game run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 47638270228 --repo koibunny/cozy-cat-puzzle --name cozy-cat-android-apk --dir release-input
+          echo '43e8ac4e7508d37ab97987027088d827bf5cbfa3fa8fcdc3669950328108f10b  release-input/cozy-cat-puzzle-v0.3.0-android.apk' | sha256sum --check
+      - name: Allow emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Wait for the signed release to finish loading
+        uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p release-check
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb install -r release-input/cozy-cat-puzzle-v0.3.0-android.apk
+            adb shell am start -n com.koibunny.cozycatpuzzle/.MainActivity
+            sleep 45
+            timeout 30s adb shell uiautomator dump /sdcard/cozy-window.xml
+            adb pull /sdcard/cozy-window.xml release-check/window.xml
+            node -e "const fs=require('fs'),xml=fs.readFileSync('release-check/window.xml','utf8');for(const name of ['团团','奶盖','豆包','蛋挞'])if(!xml.includes(name))throw Error('Missing cat: '+name);if(xml.includes('小猫正在找舒服的位置')||xml.includes('小猫暂时没能到齐'))throw Error('Game has not loaded');fs.writeFileSync('release-check/startup.json',JSON.stringify({passed:true,scope:'Signed release APK; Android 15 emulator; offline startup',apkSHA256:'43e8ac4e7508d37ab97987027088d827bf5cbfa3fa8fcdc3669950328108f10b',firstLevelCatsVisible:4,loadingMessageAbsent:true},null,2));"
+            sleep 5
+            adb exec-out screencap -p > release-check/release-ready.png
+            adb logcat -d > release-check/logcat.txt
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: cozy-cat-release-startup
+          path: release-check/
+          retention-days: 14
