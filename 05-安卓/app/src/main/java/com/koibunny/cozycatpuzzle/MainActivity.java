@@ -23,6 +23,20 @@ public class MainActivity extends Activity {
     private WebView webView;
     private String pendingExport;
     private boolean foreground;
+    private final Object clockLock=new Object();
+    private long foregroundTotal,foregroundSince;
+
+    private void setForeground(boolean active) {
+        synchronized(clockLock) {
+            long now=android.os.SystemClock.elapsedRealtime();
+            if(foreground)foregroundTotal+=now-foregroundSince;
+            foreground=active;foregroundSince=now;
+        }
+    }
+    public long getForegroundMillis() {
+        synchronized(clockLock) {return foregroundTotal+(foreground?android.os.SystemClock.elapsedRealtime()-foregroundSince:0);}
+    }
+    public boolean isGameForeground() {synchronized(clockLock){return foreground;}}
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -89,13 +103,13 @@ public class MainActivity extends Activity {
     }
     @Override public void onBackPressed() { handleBack(); }
     @Override protected void onPause() {
-        foreground=false;
+        setForeground(false);
         if (webView!=null) webView.evaluateJavascript("window.catPuzzleLifecycle && window.catPuzzleLifecycle(false)",value->{if(!foreground)webView.onPause();});
         super.onPause();
     }
     @Override protected void onResume() {
         super.onResume();
-        foreground=true;
+        setForeground(true);
         if (webView!=null) {webView.onResume();webView.evaluateJavascript("window.catPuzzleLifecycle && window.catPuzzleLifecycle(true)",null);}
     }
     @Override protected void onDestroy() {
@@ -104,6 +118,7 @@ public class MainActivity extends Activity {
     }
     public WebView getGameWebView() { return webView; }
     public class ExportBridge {
+        @JavascriptInterface public long foregroundMillis() {return getForegroundMillis();}
         @JavascriptInterface public void exportRecords(String json) {
             if (json==null || json.length()>1_000_000) return;
             try {new org.json.JSONObject(json);} catch (org.json.JSONException error) {return;}

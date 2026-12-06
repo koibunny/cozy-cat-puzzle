@@ -75,7 +75,7 @@ jobs:
         timeout-minutes: 1
         run: |
           mkdir -p android-delivery
-          timeout 10s adb logcat -d > android-delivery/logcat.txt || true
+          if [ ! -s android-delivery/logcat.txt ]; then timeout 10s adb logcat -d > android-delivery/logcat.txt || true; fi
           timeout 10s adb pull /sdcard/Android/data/com.koibunny.cozycatpuzzle.debug/files/smoke android-delivery/device-checks || true
       - uses: actions/upload-artifact@v7.0.2
         if: always()

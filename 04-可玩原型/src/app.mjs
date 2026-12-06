@@ -23,7 +23,8 @@ const icons=root=>(root??document).querySelectorAll('[data-icon]').forEach(el=>e
 icons();
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const STORAGE='cozy-cat-puzzle:v1.3:prototype';
-let config,game,scene,selected=null,pending=null,drag=null,hint=null,hintStage=0,activeMs=0,lastFrame=performance.now(),modalOpen=false,toastTimer,audioContext;
+function playClock(){return window.CatPuzzleAndroid?.foregroundMillis?.()??performance.now();}
+let config,game,scene,selected=null,pending=null,drag=null,hint=null,hintStage=0,activeMs=0,lastFrame=playClock(),modalOpen=false,toastTimer,audioContext;
 let appPaused=false;
 let settings={sound:true,reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 function preferenceText(id){
@@ -163,7 +164,7 @@ function rotate(){
   }
 }
 function closeModal(){
-  $('modal-backdrop').hidden=true;modalOpen=false;$('modal-content').innerHTML='';lastFrame=performance.now();
+  $('modal-backdrop').hidden=true;modalOpen=false;$('modal-content').innerHTML='';lastFrame=playClock();
   if(modalReturnFocus?.isConnected)modalReturnFocus.focus();
 }
 let modalReturnFocus=null;
@@ -182,7 +183,7 @@ function showLevels(){
   $('modal-content').querySelectorAll('[data-level]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.level);if(index!==game.levelIndex)loadLevel(index);closeModal();});
 }
 function loadLevel(index){
-  cancelDrag();game.setLevel(index);selected=null;hint=null;hintStage=0;activeMs=0;lastFrame=performance.now();
+  cancelDrag();game.setLevel(index);selected=null;hint=null;hintStage=0;activeMs=0;lastFrame=playClock();
   scene.setLevel(game.level);$('cat-tray').dataset.level='';$('hint-label').hidden=true;refresh();save();
   toast(index===0?'蛋挞想晒到至少2格阳光':index===1?'面条想安静，别让它挨着喇叭':index===4?'糯米想挨着芝麻，上下左右碰到就好':game.level.lesson,false,3800);
 }
@@ -263,14 +264,15 @@ async function start(){
   $('settings-button').onclick=showSettings;$('levels-button').onclick=showLevels;$('level-chip').onclick=showLevels;$('needs-button').onclick=showNeeds;$('modal-close').onclick=closeModal;
   $('collection-button').onclick=showCollection;$('help-button').onclick=showHelp;
   $('modal-backdrop').onclick=e=>{if(e.target===$('modal-backdrop'))closeModal();};
-  document.addEventListener('visibilitychange',()=>{cancelDrag();save();lastFrame=performance.now();});
+  document.addEventListener('visibilitychange',()=>{cancelDrag();save();lastFrame=playClock();});
   window.catPuzzleNativeBack=()=>{if(modalOpen){closeModal();return true;}if(pending||drag){cancelDrag();return true;}save();return false;};
-  window.catPuzzleLifecycle=active=>{appPaused=!active;cancelDrag();save();lastFrame=performance.now();if(appPaused)audioContext?.suspend();};
+  window.catPuzzleLifecycle=active=>{appPaused=!active;cancelDrag();save();lastFrame=playClock();if(appPaused)audioContext?.suspend();};
   window.addEventListener('blur',()=>{cancelDrag();save();});window.addEventListener('pagehide',()=>{cancelDrag();save();});
-  let lastSave=performance.now(),lastRender=0;
+  let lastSave=performance.now(),lastRender=0;lastFrame=playClock();
   function animate(now){
-    if(!document.hidden&&!appPaused&&!modalOpen&&!game.finished)activeMs+=Math.max(0,now-lastFrame);
-    lastFrame=now;
+    const clock=playClock();
+    if(!document.hidden&&!appPaused&&!modalOpen&&!game.finished)activeMs+=Math.max(0,clock-lastFrame);
+    lastFrame=clock;
     if(!document.hidden&&!appPaused&&!modalOpen&&now-lastRender>=1000/30){scene.render(now/1000);lastRender=now;}
     if(now-lastSave>5000){save();lastSave=now;}requestAnimationFrame(animate);
   }
@@ -278,7 +280,7 @@ async function start(){
   toast(game.finished?'这一屋已经收工，可从关卡菜单继续':game.levelIndex===0?'把小猫放进软垫，让蛋挞晒到2格阳光':'欢迎回来，继续安排小猫吧',false,3600);
   if(new URLSearchParams(location.search).has('test')){
     window.__CAT_TEST__=Object.freeze({
-      snapshot:()=>structuredClone({levelIndex:game.levelIndex,levelId:game.level.id,placements:game.placements,trayRotations:game.trayRotations,requirements:game.requirements(),canFinish:game.canFinish,completed:game.completed,records:game.records,selected,drag:drag?{id:drag.id,pose:drag.pose}:null,activeMs}),
+      snapshot:()=>structuredClone({levelIndex:game.levelIndex,levelId:game.level.id,placements:game.placements,trayRotations:game.trayRotations,requirements:game.requirements(),canFinish:game.canFinish,completed:game.completed,records:game.records,selected,drag:drag?{id:drag.id,pose:drag.pose}:null,activeMs,clockSource:window.CatPuzzleAndroid?.foregroundMillis?'android-foreground':'browser'}),
       screenForCell:(x,y)=>scene.screenForCell(x,y),
       screenForDrop:(id,pose,type='mouse')=>{const size=shapeSize(id,pose.rotation);return scene.screenForCell(pose.x+(size.w-1)/2,pose.y+(size.h-1)/2+liftFor(type));},
       modelInfo:()=>({models:scene.catModels.size,cats:[...scene.catModels].map(([id,m])=>({id,breed:m.userData.breed,coat:m.userData.coat,fur:m.userData.fur,face:m.userData.face})),triangles:scene.renderer.info.render.triangles,drawCalls:scene.renderer.info.render.calls,geometries:scene.renderer.info.memory.geometries,webgl:true}),

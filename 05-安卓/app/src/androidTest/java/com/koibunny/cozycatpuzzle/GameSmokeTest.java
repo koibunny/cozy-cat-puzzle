@@ -29,6 +29,10 @@ public class GameSmokeTest {
     private WebView web;
     private File output;
     private final JSONArray completed=new JSONArray();
+    private final JSONObject lifecycleChecks=new JSONObject();
+    private void shell(String command) throws Exception {
+        try(InputStream in=new android.os.ParcelFileDescriptor.AutoCloseInputStream(instrument.getUiAutomation().executeShellCommand(command))){in.readAllBytes();}
+    }
 
     private String evaluate(String js) throws Exception {
         CountDownLatch latch=new CountDownLatch(1);AtomicReference<String> result=new AtomicReference<>();
@@ -87,7 +91,7 @@ public class GameSmokeTest {
             .put("android",Build.VERSION.RELEASE).put("sdk",Build.VERSION.SDK_INT).put("device",Build.MODEL)
             .put("webView",WebView.getCurrentWebViewPackage().versionName).put("completed",completed)
             .put("model","null".equals(model)?JSONObject.NULL:new JSONObject(model))
-            .put("state","null".equals(snapshot)?JSONObject.NULL:new JSONObject(snapshot)).put("error",error);
+            .put("state","null".equals(snapshot)?JSONObject.NULL:new JSONObject(snapshot)).put("lifecycle",lifecycleChecks).put("error",error);
         try(Writer writer=new OutputStreamWriter(new FileOutputStream(new File(output,"android-smoke.json")),StandardCharsets.UTF_8)){writer.write(report.toString(2));}
     }
     @Test public void fullGameWithNativeTouch() throws Exception {
@@ -112,11 +116,14 @@ public class GameSmokeTest {
                     assertEquals("true",evaluate("document.getElementById('modal-backdrop').hidden"));
                     evaluate("window.__CAT_TEST__=undefined;location.reload();true");ready();assertEquals(1,state().getJSONArray("records").length());
                     tap("#levels-button");tap(".level-option[data-level=\"1\"]");
-                    double before=state().getDouble("activeMs");
-                    instrument.runOnMainSync(()->activity.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)));
-                    SystemClock.sleep(2200);
-                    instrument.runOnMainSync(()->activity.startActivity(new Intent(activity,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)));
-                    SystemClock.sleep(250);assertTrue("Background time was counted",state().getDouble("activeMs")-before<1700);
+                    assertEquals("android-foreground",state().getString("clockSource"));
+                    shell("input keyevent 3");SystemClock.sleep(700);
+                    assertFalse("Activity did not leave foreground",activity.isGameForeground());
+                    long before=activity.getForegroundMillis();SystemClock.sleep(1500);long after=activity.getForegroundMillis();
+                    lifecycleChecks.put("backgroundClockDeltaMs",after-before);assertEquals("Android foreground clock advanced in background",before,after);
+                    shell("am start -W -n com.koibunny.cozycatpuzzle.debug/com.koibunny.cozycatpuzzle.MainActivity");
+                    assertTrue(activity.isGameForeground());SystemClock.sleep(250);assertEquals(2,state().getInt("levelId"));
+                    lifecycleChecks.put("returnedToSameLevel",true);
                 }else if(i<19)tap("#next-button");
             }
             tap("#stay-button");tap("#collection-button");assertEquals("8",evaluate("document.querySelectorAll('.collection-card').length"));
