@@ -2,11 +2,6 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {orientedShape} from './logic.mjs';
 import {makeCat,disposeCat} from './cats.mjs';
-const sphereGeometry=new THREE.SphereGeometry(1,24,16);
-function random(seed){let s=seed;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
-function ellipse(parent,material,x,y,z,sx,sy,sz){
-  const mesh=new THREE.Mesh(sphereGeometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
-}
 export function boundary(cells){
   const available=new Set(cells.map(c=>c.join(','))),edges=[];
   for(const[x,y]of cells){
@@ -33,13 +28,6 @@ function extruded(shape,color,depth,bevel){
   const geo=new THREE.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:bevel,bevelThickness:bevel,curveSegments:10});
   const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:1}));mesh.rotation.x=-Math.PI/2;mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
 }
-function woodTexture(){
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=1024;const ctx=canvas.getContext('2d'),r=random(941);
-  ctx.fillStyle='#d8bb94';ctx.fillRect(0,0,512,1024);
-  for(let i=0;i<5;i++){ctx.fillStyle=['#d7b88e','#dec39d','#e1c6a4','#dabe96','#d6b78e'][i];ctx.fillRect(i*103,0,101,1024);ctx.fillStyle='#ac8a6029';ctx.fillRect(i*103,0,1,1024);}
-  for(let i=0;i<1500;i++){const x=r()*512,y=r()*1024;ctx.strokeStyle=i%2?'#ffffff15':'#8263400a';ctx.lineWidth=r()+.2;ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+5,y+30,x-4,y+70,x+2,y+120);ctx.stroke();}
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(3,2);return texture;
-}
 function lighting(scene,shadows=true){
   scene.add(new THREE.HemisphereLight('#fff4dc','#bdc7a5',.95));
   const sun=new THREE.DirectionalLight('#fff0ce',2.5);sun.position.set(-3,8,-5);sun.castShadow=shadows;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-7;sun.shadow.camera.right=7;sun.shadow.camera.top=7;sun.shadow.camera.bottom=-7;sun.shadow.normalBias=.035;sun.shadow.bias=-.0003;sun.shadow.radius=5;scene.add(sun);
@@ -47,24 +35,15 @@ function lighting(scene,shadows=true){
 }
 export class CatScene{
   constructor(canvas,config){
-    this.canvas=canvas;this.config=config;this.scene=new THREE.Scene();this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,window.matchMedia('(pointer:coarse)').matches?1.5:2));this.renderer.setClearColor('#dec6a4');this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.0;
+    this.canvas=canvas;this.config=config;this.scene=new THREE.Scene();this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,window.matchMedia('(pointer:coarse)').matches?1.5:2));this.renderer.setClearColor(0x000000,0);this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.0;
     this.camera=new THREE.OrthographicCamera(-4,4,4,-4,.1,50);this.camera.position.set(0,15,4.2);this.camera.up.set(0,0,-1);this.camera.lookAt(0,0,0);
     lighting(this.scene);
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({map:woodTexture(),roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.07;floor.receiveShadow=true;this.scene.add(floor);
+    // Show the approved scene art beneath the canvas while keeping real 3D contact shadows.
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.ShadowMaterial({color:'#50351d',opacity:.24,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-.07;floor.receiveShadow=true;this.scene.add(floor);
     this.boardGroup=new THREE.Group();this.scene.add(this.boardGroup);this.catModels=new Map();this.previewGroup=new THREE.Group();this.scene.add(this.previewGroup);this.selectionGroup=new THREE.Group();this.scene.add(this.selectionGroup);
     this.raycaster=new THREE.Raycaster();this.plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);this.thumbnails=new Map();this.selected=null;this.dragging=null;this.reducedMotion=false;
-    this.makeDecorations();
     this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(canvas);
-  }
-  makeDecorations(){
-    const plant=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.43,32),new THREE.MeshStandardMaterial({color:'#f2e8cd',roughness:1}));pot.position.y=.16;pot.castShadow=true;plant.add(pot);
-    const leafMat=new THREE.MeshStandardMaterial({color:'#778f59',roughness:.95});
-    for(let i=0;i<6;i++){const a=i*Math.PI/3,leaf=ellipse(plant,leafMat,Math.cos(a)*.28,.54+Math.sin(a)*.03,Math.sin(a)*.28,.17,.06,.35);leaf.rotation.y=-a+.4;leaf.rotation.z=.3;}
-    plant.position.set(-3.05,0,-2.55);this.scene.add(plant);
-    const cushion=new THREE.Mesh(new RoundedBoxGeometry(1.2,.26,1.0,5,.15),new THREE.MeshStandardMaterial({color:'#aebc9d',roughness:1}));cushion.position.set(3.05,.1,-2.5);cushion.rotation.y=.3;cushion.castShadow=true;this.scene.add(cushion);
-    const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=256;const ctx=shadowCanvas.getContext('2d');ctx.clearRect(0,0,256,256);ctx.fillStyle='#8c704e';ctx.fillRect(0,0,256,11);ctx.fillRect(0,70,256,7);ctx.fillRect(0,145,256,7);ctx.fillRect(0,220,256,8);ctx.fillRect(0,0,10,256);ctx.fillRect(110,0,8,256);ctx.fillRect(245,0,10,256);
-    const windowShadow=new THREE.Mesh(new THREE.PlaneGeometry(8,7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,opacity:.13,depthWrite:false}));windowShadow.rotation.x=-Math.PI/2;windowShadow.rotation.z=.3;windowShadow.position.set(-1,-.052,-1);this.scene.add(windowShadow);
   }
   setLevel(level){
     this.level=level;this.clearGroup(this.boardGroup);this.clearGroup(this.selectionGroup);this.selectionKey='';

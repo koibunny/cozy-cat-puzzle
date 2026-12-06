@@ -2,6 +2,7 @@ import {GameSession,orientedShape,poseCells} from './logic.mjs';
 import {CatScene} from './scene.mjs';
 import {GameAudio} from './audio.mjs';
 import {PlaytestLog,PLAYTEST_KEY,RATINGS} from './playtest.mjs';
+import {backgroundForLevel,preloadBackgrounds} from './backgrounds.mjs';
 const paths={
   paw:'M8 14c-1-3 1-5 4-5s5 2 4 5c4 1 4 5 0 5-2 0-2-1-4-1s-2 1-4 1c-4 0-4-4 0-5ZM5 9c-2 0-3-4-1-5 2-1 4 4 1 5Zm5-3c-3 0-3-5-1-5 3 0 4 5 1 5Zm5 0c-3 0-2-5 0-5 3 0 3 5 0 5Zm4 3c-3 0-1-6 1-5 3 1 1 5-1 5Z',
   grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -31,6 +32,7 @@ function playClock(){return window.CatPuzzleAndroid?.foregroundMillis?.()??perfo
 let config,game,scene,audio,playtest,selected=null,pending=null,drag=null,hint=null,hintStage=0,activeMs=0,lastFrame=playClock(),modalOpen=false,toastTimer;
 let appPaused=false;
 let windowFocused=document.hasFocus();
+let backgroundAssets=[];
 let settings={sound:true,music:true,musicVolume:.35,reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 function preferenceText(id){
   const cat=config.cats[id];
@@ -61,6 +63,13 @@ function displayPlacements(){if(!drag)return game.placements;return Object.fromE
 function refresh(){
   renderMusicButton();
   const level=game.level,placements=displayPlacements(),requirements=game.requirements(placements),met=requirements.filter(r=>r.met).length;
+  const background=backgroundForLevel(level.id),area=$('play-area');
+  if(area.dataset.scene!==background.id){
+    area.dataset.scene=background.id;area.style.backgroundImage='url("'+background.image+'")';area.style.backgroundColor=background.color;
+    area.setAttribute('aria-label',background.name+' · 午睡拼图棋盘');
+    $('scene-name').textContent=background.name+' · '+background.first+'–'+background.last+'关';
+    $('scene-message').textContent=background.message;
+  }
   $('level-name').textContent=level.title;$('level-chip').innerHTML='第 '+String(level.id).padStart(2,'0')+' 关<span> / '+config.levels.length+'</span>';
   $('app').classList.toggle('many-cats',level.catIds.length>4);
   $('collection-count').textContent=game.discovered.length+'/8';
@@ -291,6 +300,7 @@ async function start(){
   const restored=game.restoredActiveMs!==undefined;
   playtest.resume({level:game.level.id,finished:game.finished,replay:game.completed.includes(game.level.id),legacy:restored,activeMs,attemptId:restored?saved?.playtestAttemptId:null});
   audio=new GameAudio(settings,()=>toast('背景音乐未能加载，请重新开启试试',true));syncAudioLifecycle();
+  backgroundAssets=await preloadBackgrounds();
   scene=new CatScene($('game-canvas'),config);scene.setLevel(game.level);refresh();
   const unlockAudio=event=>{if(!event.isTrusted)return;const quiet=!audio.unlocked&&settings.music&&event.target.closest?.('#music-button,#music-toggle');windowFocused=true;syncAudioLifecycle();audio.unlock(Boolean(quiet));};
   document.addEventListener('pointerdown',unlockAudio,{capture:true});document.addEventListener('keydown',unlockAudio,{capture:true});
@@ -326,6 +336,7 @@ async function start(){
   if(new URLSearchParams(location.search).has('test')){
     window.__CAT_TEST__=Object.freeze({
       audioStatus:()=>audio.status(),
+      backgroundInfo:()=>({theme:backgroundForLevel(game.level.id),assets:structuredClone(backgroundAssets),transparent:scene.renderer.getClearAlpha()===0}),
       playtestExport:()=>exportPlaytest(),
       snapshot:()=>structuredClone({levelIndex:game.levelIndex,levelId:game.level.id,placements:game.placements,trayRotations:game.trayRotations,requirements:game.requirements(),canFinish:game.canFinish,completed:game.completed,records:game.records,selected,drag:drag?{id:drag.id,pose:drag.pose}:null,activeMs,clockSource:window.CatPuzzleAndroid?.foregroundMillis?'android-foreground':'browser'}),
       screenForCell:(x,y)=>scene.screenForCell(x,y),

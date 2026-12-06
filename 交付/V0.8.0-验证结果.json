@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-07",
+  "version": "0.8.0",
+  "passed": true,
+  "scope": "本地四套背景接入；Chrome软件WebGL、模拟手机视口与独立包检查，未真机验收",
+  "backgroundGroups": [
+    {
+      "levels": "1–5",
+      "name": "窗边客厅"
+    },
+    {
+      "levels": "6–10",
+      "name": "花园温室"
+    },
+    {
+      "levels": "11–15",
+      "name": "海边露台"
+    },
+    {
+      "levels": "16–20",
+      "name": "壁炉木屋"
+    }
+  ],
+  "unitTests": {
+    "command": "npm test",
+    "passed": 22,
+    "failed": 0
+  },
+  "backgrounds": {
+    "passed": true,
+    "version": "0.8.0",
+    "scope": "本机Chrome软件WebGL、模拟手机视口；非手机真机",
+    "checks": [
+      "真实指针完成第5关，点下一关后从窗边客厅切换花园温室",
+      "第1/5/6/10/11/15/16/20关的五关分组边界、场景名及实际图片路径一致",
+      "刷新恢复第20关与壁炉木屋背景，旧存档格式继续可用",
+      "反复跨组切关使用已加载图片，无异步错图",
+      "四套背景均能实际放猫，320×640、390×844及桌面布局无溢出；保存4张手机实景",
+      "模拟4幅背景均加载失败，仍能进入并操作棋盘，使用主题底色"
+    ],
+    "screenshots": [
+      "V0.8.0-背景-第01关-窗边客厅.png",
+      "V0.8.0-背景-第06关-花园温室.png",
+      "V0.8.0-背景-第11关-海边露台.png",
+      "V0.8.0-背景-第16关-壁炉木屋.png"
+    ],
+    "errors": []
+  },
+  "browser": {
+    "date": "2026-12-07",
+    "version": "0.8.0",
+    "scope": "本机Chrome软件WebGL与模拟触屏；非手机真机",
+    "checks": [
+      "20关菜单、逐关锁定、操作说明可访问",
+      "手机390×844首屏、4猫14格与3D渲染",
+      "越界松手返回待摆区",
+      "真实触摸拖放与90度旋转",
+      "拖动取消不改稳定布局",
+      "系统触摸取消恢复原布局",
+      "刷新恢复稳定存档",
+      "棋盘铺满但需求未满足时禁止收工",
+      "连续撤销恢复前两步",
+      "两阶段提示只展示，不代替玩家放置",
+      "通关就绪后重复提示不会报错",
+      "几何合法但挨着吵闹猫时安静需求失败",
+      "3关均通过实际指针操作完成、结算与下一关",
+      "完成后刷新不重复结算",
+      "全部20关实际指针拖放、伙伴需求、连续结算、终章读档和8猫图鉴解锁",
+      "七猫双行待摆区、20关滚动菜单在320×640、360×740、390×844可见",
+      "360×740与1440×960布局不溢出且操作栏可见"
+    ],
+    "errors": [],
+    "completed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "model": {
+      "models": 7,
+      "cats": [
+        {
+          "id": "A",
+          "breed": "狸花猫",
+          "coat": "tabby",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "B",
+          "breed": "奶牛猫",
+          "coat": "cow",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        },
+        {
+          "id": "D",
+          "breed": "三花猫",
+          "coat": "calico",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "E",
+          "breed": "布偶猫",
+          "coat": "bicolor",
+          "fur": "long",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        }
+      ],
+      "triangles": 135406,
+      "drawCalls": 109,
+      "geometries": 109,
+      "webgl": true
+    }
+  },
+  "standalone": {
+    "passed": true,
+    "version": "0.8.0",
+    "scope": "从交付ZIP解压的独立目录启动，无node_modules，无外部网络资源",
+    "verifiedFiles": 29,
+    "levels": 20,
+    "model": {
+      "models": 4,
+      "cats": [
+        {
+          "id": "F",
+          "breed": "橘猫",
+          "coat": "ginger",
+          "fur": "short",
+          "face": "normal"
+        },
+        {
+          "id": "G",
+          "breed": "暹罗猫",
+          "coat": "point",
+          "fur": "short",
+          "face": "slender"
+        },
+        {
+          "id": "H",
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "fur": "long",
+          "face": "flat-round"
+        },
+        {
+          "id": "C",
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "fur": "short",
+          "face": "round"
+        }
+      ],
+      "triangles": 9710,
+      "drawCalls": 5,
+      "geometries": 5,
+      "webgl": true
+    },
+    "errors": [],
+    "external": []
+  },
+  "pages": {
+    "passed": true,
+    "version": "0.8.0",
+    "scope": "仓库子路径下的静态发布构建检查",
+    "url": "http://127.0.0.1:59676/cozy-cat-puzzle/",
+    "verifiedFiles": 92,
+    "firstLevelPointerComplete": true,
+    "reloadPreservesProgress": true,
+    "levelMenuCount": 20,
+    "external": [],
+    "errors": []
+  },
+  "androidPrepared": {
+    "version": "0.8.0",
+    "verifiedFiles": 24,
+    "backgrounds": 4,
+    "sourceHashesMatch": true,
+    "apkBuilt": false
+  },
+  "archive": {
+    "file": "交付/V0.8.0-猫咪挤一挤-可玩版.zip",
+    "bytes": 1725872,
+    "sha256": "01a6b09245e2d0926c32890f457aa5e8fa9ce3d4f9dec35a8460f9ce9410fe34"
+  },
+  "preview": "http://127.0.0.1:4173",
+  "gallery": "docs/images/backgrounds-v0.8.0.png",
+  "published": false,
+  "realDeviceTested": false
+}

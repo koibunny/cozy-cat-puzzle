@@ -52,6 +52,8 @@ jobs:
           mkdir -p android-delivery
           game_version=$(node -p "require('./04-可玩原型/package.json').version")
           cp 05-安卓/app/build/outputs/apk/release/app-release.apk "android-delivery/cozy-cat-puzzle-v$game_version-android.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging android-delivery/*.apk > android-delivery/apk-metadata.txt
+          git rev-parse HEAD > android-delivery/source-commit.txt
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs android-delivery/*.apk > android-delivery/signature.txt
           sha256sum android-delivery/*.apk > android-delivery/SHA256SUMS
       - uses: actions/upload-artifact@v7.0.2
@@ -61,6 +63,8 @@ jobs:
             android-delivery/*.apk
             android-delivery/signature.txt
             android-delivery/SHA256SUMS
+            android-delivery/apk-metadata.txt
+            android-delivery/source-commit.txt
           retention-days: 14
       - name: Allow emulator acceleration
         run: |
@@ -69,6 +73,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Android native touch and lifecycle checks
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COZY_UPDATE_FROM: '0.7.0'
         with:
           api-level: 35
           arch: x86_64

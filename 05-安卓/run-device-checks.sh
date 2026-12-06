@@ -30,9 +30,15 @@ if [ "$scope" != export ]; then
   node -e "const r=require('./android-delivery/device-checks/android-audio.json');if(!r.passed)process.exit(1);console.log('Native music controls and lifecycle passed');"
 fi
 if [ "$scope" = full ]; then
-  node -e "const r=require('./android-delivery/device-checks/android-smoke.json');if(!r.passed||r.completed.length!==20)process.exit(1);console.log('Native Android touch checks passed: '+r.completed.length+' levels');"
+  node -e "const r=require('./android-delivery/device-checks/android-smoke.json');if(!r.passed||r.completed.length!==20||r.backgrounds.length<20||new Set(r.backgrounds.map(b=>b.theme)).size!==4||r.backgrounds.some(b=>!b.allLoaded||!b.transparent))process.exit(1);console.log('Native Android touch checks passed: '+r.completed.length+' levels and all four backgrounds');"
+fi
+if [ -n "${COZY_UPDATE_FROM:-}" ]; then
+  mkdir -p release-update-input
+  gh release download "v$COZY_UPDATE_FROM" --repo "$GITHUB_REPOSITORY" --pattern "cozy-cat-puzzle-v$COZY_UPDATE_FROM-android.apk" --dir release-update-input
+  adb install -r "release-update-input/cozy-cat-puzzle-v$COZY_UPDATE_FROM-android.apk" | tee android-delivery/release-update-install.txt
 fi
 adb install -r "android-delivery/cozy-cat-puzzle-v$game_version-android.apk"
+COZY_CURRENT_VERSION="$game_version" node -e "const fs=require('fs');fs.writeFileSync('android-delivery/release-update.json',JSON.stringify({previousVersion:process.env.COZY_UPDATE_FROM||null,version:process.env.COZY_CURRENT_VERSION,installed:true,updatedWithoutUninstall:!!process.env.COZY_UPDATE_FROM,scope:'Android 15 emulator; signed APK installation/update; not a physical phone'},null,2));"
 adb shell am start -n com.koibunny.cozycatpuzzle/.MainActivity
 sleep 60
 adb exec-out screencap -p > android-delivery/release-start.png

@@ -4,14 +4,15 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const port=Number(process.env.CAT_PUZZLE_PORT||4173);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.svg':'image/svg+xml'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+const version=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version;
 const server=http.createServer((req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);res.end();return;}
   let requestPath;
   try{requestPath=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch{res.writeHead(400);res.end();return;}
   if(requestPath==='/__cat_health'){
     res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
-    res.end(JSON.stringify({app:'cozy-cat-puzzle',version:'0.7.0',pid:process.pid}));return;
+    res.end(JSON.stringify({app:'cozy-cat-puzzle',version,pid:process.pid}));return;
   }
   if(requestPath==='/')requestPath='/index.html';
   if(requestPath==='/favicon.ico'){res.writeHead(204);res.end();return;}

@@ -18,7 +18,7 @@
       <div class="header-actions"><button class="icon-button" id="music-button" aria-label="关闭背景音乐" aria-pressed="true" data-icon="music"></button><button class="icon-button" id="settings-button" aria-label="设置" data-icon="settings"></button></div>
     </header>
     <section class="level-header" aria-label="当前关卡">
-      <div class="level-title"><span class="eyebrow">午 后 小 憩</span><h2 id="level-name">窗边第一眠</h2></div>
+      <div class="level-title"><span class="eyebrow" id="scene-name">窗边客厅 · 1–5关</span><h2 id="level-name">窗边第一眠</h2></div>
       <button id="level-chip" class="level-chip" aria-label="选择关卡">第 01 关<span> / 20</span></button>
     </section>
     <div class="progress-strip">
@@ -28,7 +28,7 @@
     </div>
     <section class="play-area" id="play-area" aria-label="午睡拼图棋盘">
       <canvas id="game-canvas" aria-label="可拖放猫咪的3D棋盘"></canvas>
-      <div class="board-label"><span class="tiny-sun" data-icon="sun"></span><span>日光正好，慢慢安排。</span></div>
+      <div class="board-label"><span class="tiny-sun" data-icon="sun"></span><span id="scene-message">日光正好，慢慢安排。</span></div>
       <div id="loading" class="loading"><span data-icon="paw"></span><p>小猫正在找舒服的位置…</p><noscript>请启用浏览器的JavaScript后再打开游戏。</noscript></div>
       <div class="board-message" id="board-message" role="status" aria-live="polite"></div>
       <div class="hint-label" id="hint-label" hidden></div>

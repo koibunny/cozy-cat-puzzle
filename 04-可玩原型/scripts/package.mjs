@@ -11,7 +11,7 @@ function copy(source,target){
   if(fs.statSync(source).isDirectory()){fs.mkdirSync(target,{recursive:true});for(const name of fs.readdirSync(source))copy(path.join(source,name),path.join(target,name));}
   else fs.writeFileSync(target,fs.readFileSync(source));
 }
-for(const entry of['index.html','src','data','vendor','server.mjs','start-preview.mjs','启动试玩.cmd','README.md'])copy(path.join(root,entry),path.join(stage,entry));
+for(const entry of['index.html','src','data','vendor','package.json','server.mjs','start-preview.mjs','启动试玩.cmd','README.md'])copy(path.join(root,entry),path.join(stage,entry));
 const files={};
 function visit(dir){
   for(const item of fs.readdirSync(dir,{withFileTypes:true})){

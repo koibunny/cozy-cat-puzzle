@@ -37,6 +37,7 @@ public class GameSmokeTest {
     private WebView web;
     private File output;
     private final JSONArray completed=new JSONArray();
+    private final JSONArray backgrounds=new JSONArray();
     private final JSONObject lifecycleChecks=new JSONObject();
     private void shell(String command) throws Exception {
         try(InputStream in=new android.os.ParcelFileDescriptor.AutoCloseInputStream(instrument.getUiAutomation().executeShellCommand(command))){in.readAllBytes();}
@@ -49,6 +50,16 @@ public class GameSmokeTest {
     }
     private JSONObject state() throws Exception {return new JSONObject(evaluate("window.__CAT_TEST__.snapshot()"));}
     private JSONObject audioState() throws Exception {return new JSONObject(evaluate("window.__CAT_TEST__.audioStatus()"));}
+    private void checkBackground(int level) throws Exception {
+        String[] themes={"window-living-room","garden-greenhouse","seaside-terrace","fireplace-cabin"};
+        JSONObject info=new JSONObject(evaluate("(()=>{const b=window.__CAT_TEST__.backgroundInfo(),e=document.getElementById('play-area');return{theme:b.theme.id,allLoaded:b.assets.length===4&&b.assets.every(a=>a.loaded&&a.width===1024&&a.height===1024),transparent:b.transparent,data:e.dataset.scene,image:getComputedStyle(e).backgroundImage};})()"));
+        String expected=themes[(level-1)/5];
+        assertEquals(expected,info.getString("theme"));assertEquals(expected,info.getString("data"));
+        assertTrue("Background images did not load offline",info.getBoolean("allLoaded"));
+        assertTrue("3D canvas hides the background",info.getBoolean("transparent"));
+        assertTrue(info.getString("image").contains(expected+".webp"));
+        backgrounds.put(new JSONObject().put("level",level).put("theme",expected).put("allLoaded",true).put("transparent",true));
+    }
     private void waitForMusic() throws Exception {
         for(int n=0;n<80;n++){JSONObject a=audioState();if(a.getBoolean("playing")&&a.getDouble("musicRms")>.00001)return;SystemClock.sleep(250);}
         fail("Music did not play: "+audioState());
@@ -194,7 +205,7 @@ public class GameSmokeTest {
         String snapshot=evaluate("window.__CAT_TEST__ ? window.__CAT_TEST__.snapshot() : null");
         JSONObject report=new JSONObject().put("passed",passed).put("scope","Android emulator; native touch input; not a physical phone")
             .put("android",Build.VERSION.RELEASE).put("sdk",Build.VERSION.SDK_INT).put("device",Build.MODEL)
-            .put("webView",WebView.getCurrentWebViewPackage().versionName).put("completed",completed)
+            .put("webView",WebView.getCurrentWebViewPackage().versionName).put("completed",completed).put("backgrounds",backgrounds)
             .put("model","null".equals(model)?JSONObject.NULL:new JSONObject(model))
             .put("state","null".equals(snapshot)?JSONObject.NULL:new JSONObject(snapshot)).put("lifecycle",lifecycleChecks).put("error",error);
         try(Writer writer=new OutputStreamWriter(new FileOutputStream(new File(output,"android-smoke.json")),StandardCharsets.UTF_8)){writer.write(report.toString(2));}
@@ -211,10 +222,11 @@ public class GameSmokeTest {
             JSONArray levels=new JSONObject(fixture).getJSONArray("levels");
             for(int i=0;i<levels.length();i++){
                 JSONObject level=levels.getJSONObject(i);assertEquals(level.getInt("id"),state().getInt("levelId"));
+                checkBackground(level.getInt("id"));
                 JSONArray cats=level.getJSONArray("cats");for(int c=0;c<cats.length();c++)place(cats.getJSONObject(c));
                 assertTrue("Requirements failed for level "+(i+1),state().getBoolean("canFinish"));
                 assertEquals("0",evaluate("document.querySelectorAll('.cat-card.unmet').length"));
-                if(i==0||i==4||i==19)screenshot("level-"+(i+1)+".png");
+                if(i==0||i==4||i==5||i==10||i==15||i==19)screenshot("level-"+(i+1)+".png");
                 tapUntil("#finish-button","window.__CAT_TEST__.snapshot().completed.includes("+(i+1)+")");
                 assertEquals(i+1,state().getJSONArray("completed").length());completed.put(i+1);
                 if(i<19)tapUntil("#next-button","window.__CAT_TEST__.snapshot().levelId==="+(i+2));
@@ -236,7 +248,7 @@ public class GameSmokeTest {
             screenshot("collection.png");instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(300);
             tapUntil("#settings-button","!!document.getElementById('sound-toggle')");
             instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(300);assertEquals("true",evaluate("document.getElementById('modal-backdrop').hidden"));
-            evaluate("window.__CAT_TEST__=undefined;location.reload();true");ready();assertEquals(20,state().getJSONArray("records").length());
+            evaluate("window.__CAT_TEST__=undefined;location.reload();true");ready();assertEquals(20,state().getJSONArray("records").length());checkBackground(20);
             tapUntil("#help-button","!!document.getElementById('help-close')");
             lifecycleChecks.put("reloadPreservesTwentyLevels",true);writeReport(true,"");
         }catch(Throwable error){
