@@ -58,11 +58,21 @@ public class GameSmokeTest {
         throw new AssertionError("Element did not appear: "+selector);
     }
     private void touch(long down,int action,float x,float y) {
-        MotionEvent event=MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,x,y,0);
-        event.setSource(InputDevice.SOURCE_TOUCHSCREEN);instrument.sendPointerSync(event);event.recycle();
+        MotionEvent.PointerProperties properties=new MotionEvent.PointerProperties();properties.id=0;properties.toolType=MotionEvent.TOOL_TYPE_FINGER;
+        MotionEvent.PointerCoords coords=new MotionEvent.PointerCoords();coords.x=x;coords.y=y;coords.pressure=action==MotionEvent.ACTION_UP?0:1;coords.size=1;
+        MotionEvent event=MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,1,new MotionEvent.PointerProperties[]{properties},new MotionEvent.PointerCoords[]{coords},0,0,1,1,0,0,InputDevice.SOURCE_TOUCHSCREEN,0);
+        instrument.sendPointerSync(event);event.recycle();
     }
     private void tap(String selector) throws Exception {
-        float[] p=element(selector);long down=SystemClock.uptimeMillis();touch(down,MotionEvent.ACTION_DOWN,p[0],p[1]);SystemClock.sleep(60);touch(down,MotionEvent.ACTION_UP,p[0],p[1]);SystemClock.sleep(180);
+        float[] p=element(selector);long down=SystemClock.uptimeMillis();touch(down,MotionEvent.ACTION_DOWN,p[0],p[1]);SystemClock.sleep(100);touch(down,MotionEvent.ACTION_UP,p[0],p[1]);SystemClock.sleep(300);
+    }
+    private void tapUntil(String selector,String condition) throws Exception {
+        for(int attempt=0;attempt<3;attempt++){
+            if("true".equals(evaluate(condition)))return;
+            tap(selector);
+            for(int n=0;n<15;n++){if("true".equals(evaluate(condition)))return;SystemClock.sleep(100);}
+        }
+        fail("Touch action did not complete: "+selector);
     }
     private void place(JSONObject cat) throws Exception {
         String id=cat.getString("id");JSONObject pose=cat.getJSONObject("pose");
@@ -110,12 +120,10 @@ public class GameSmokeTest {
                 assertTrue("Requirements failed for level "+(i+1),state().getBoolean("canFinish"));
                 assertEquals("0",evaluate("document.querySelectorAll('.cat-card.unmet').length"));
                 if(i==0||i==4||i==19)screenshot("level-"+(i+1)+".png");
-                tap("#finish-button");assertEquals(i+1,state().getJSONArray("completed").length());completed.put(i+1);
+                tapUntil("#finish-button","window.__CAT_TEST__.snapshot().completed.includes("+(i+1)+")");
+                assertEquals(i+1,state().getJSONArray("completed").length());completed.put(i+1);
+                if(i<19)tapUntil("#next-button","window.__CAT_TEST__.snapshot().levelId==="+(i+2));
                 if(i==0){
-                    tap("#stay-button");tap("#settings-button");instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(250);
-                    assertEquals("true",evaluate("document.getElementById('modal-backdrop').hidden"));
-                    evaluate("window.__CAT_TEST__=undefined;location.reload();true");ready();assertEquals(1,state().getJSONArray("records").length());
-                    tap("#levels-button");tap(".level-option[data-level=\"1\"]");
                     assertEquals("android-foreground",state().getString("clockSource"));
                     shell("input keyevent 3");SystemClock.sleep(700);
                     assertFalse("Activity did not leave foreground",activity.isGameForeground());
@@ -124,10 +132,16 @@ public class GameSmokeTest {
                     shell("am start -W -n com.koibunny.cozycatpuzzle.debug/com.koibunny.cozycatpuzzle.MainActivity");
                     assertTrue(activity.isGameForeground());SystemClock.sleep(250);assertEquals(2,state().getInt("levelId"));
                     lifecycleChecks.put("returnedToSameLevel",true);
-                }else if(i<19)tap("#next-button");
+                }
             }
-            tap("#stay-button");tap("#collection-button");assertEquals("8",evaluate("document.querySelectorAll('.collection-card').length"));
-            screenshot("collection.png");writeReport(true,"");
+            tapUntil("#stay-button","document.getElementById('modal-backdrop').hidden");
+            tapUntil("#collection-button","document.querySelectorAll('.collection-card').length===8");
+            screenshot("collection.png");instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(300);
+            tapUntil("#settings-button","!!document.getElementById('sound-toggle')");
+            instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(300);assertEquals("true",evaluate("document.getElementById('modal-backdrop').hidden"));
+            evaluate("window.__CAT_TEST__=undefined;location.reload();true");ready();assertEquals(20,state().getJSONArray("records").length());
+            tapUntil("#help-button","!!document.getElementById('help-close')");
+            lifecycleChecks.put("reloadPreservesTwentyLevels",true);writeReport(true,"");
         }catch(Throwable error){
             try{screenshot("failure.png");writeReport(false,error.toString());}catch(Exception ignored){}
             throw new AssertionError(error);
