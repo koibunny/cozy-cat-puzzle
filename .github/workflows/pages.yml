@@ -12,11 +12,8 @@ concurrency:
   group: browser-pages
   cancel-in-progress: false
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v4
@@ -24,8 +21,20 @@ jobs:
           node-version: '24'
       - run: node 07-网页发布/build.mjs
       - uses: actions/configure-pages@v6.0.0
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - name: Archive the complete static site
+        run: tar --dereference --hard-dereference --directory '04-可玩原型/artifacts/pages-site' -cf "$RUNNER_TEMP/artifact.tar" .
+      - uses: actions/upload-artifact@v4.6.2
         with:
-          path: 04-可玩原型/artifacts/pages-site
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5.0.1
