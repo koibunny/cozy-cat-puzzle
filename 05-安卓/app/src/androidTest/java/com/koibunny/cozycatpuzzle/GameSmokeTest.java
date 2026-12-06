@@ -4,25 +4,33 @@ import android.app.Instrumentation;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.Rect;
+import android.os.Bundle;
 import android.os.Build;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebView;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import org.json.*;
 import org.junit.Test;
+import org.junit.FixMethodOrder;
+import org.junit.runners.MethodSorters;
 import org.junit.runner.RunWith;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.ArrayDeque;
+import java.util.function.Predicate;
 import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class GameSmokeTest {
     private final Instrumentation instrument=InstrumentationRegistry.getInstrumentation();
     private MainActivity activity;
@@ -58,10 +66,13 @@ public class GameSmokeTest {
         throw new AssertionError("Element did not appear: "+selector);
     }
     private void touch(long down,int action,float x,float y) {
+        touch(down,action,x,y,false);
+    }
+    private void touch(long down,int action,float x,float y,boolean systemWindow) {
         MotionEvent.PointerProperties properties=new MotionEvent.PointerProperties();properties.id=0;properties.toolType=MotionEvent.TOOL_TYPE_FINGER;
         MotionEvent.PointerCoords coords=new MotionEvent.PointerCoords();coords.x=x;coords.y=y;coords.pressure=action==MotionEvent.ACTION_UP?0:1;coords.size=1;
         MotionEvent event=MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,1,new MotionEvent.PointerProperties[]{properties},new MotionEvent.PointerCoords[]{coords},0,0,1,1,0,0,InputDevice.SOURCE_TOUCHSCREEN,0);
-        instrument.sendPointerSync(event);event.recycle();
+        if(systemWindow)assertTrue(instrument.getUiAutomation().injectInputEvent(event,true));else instrument.sendPointerSync(event);event.recycle();
     }
     private void tap(String selector) throws Exception {
         float[] p=element(selector);long down=SystemClock.uptimeMillis();touch(down,MotionEvent.ACTION_DOWN,p[0],p[1]);SystemClock.sleep(100);touch(down,MotionEvent.ACTION_UP,p[0],p[1]);SystemClock.sleep(300);
@@ -91,8 +102,54 @@ public class GameSmokeTest {
         for(String key:new String[]{"x","y","rotation"})assertEquals(id+" "+key,pose.getInt(key),actual.getInt(key));
     }
     private void screenshot(String name) throws Exception {
+        if(activity.isGameForeground()){
+            CountDownLatch drawn=new CountDownLatch(1);
+            instrument.runOnMainSync(()->web.postVisualStateCallback(SystemClock.uptimeMillis(),new WebView.VisualStateCallback(){
+                @Override public void onComplete(long id){web.invalidate();web.postOnAnimation(()->web.postOnAnimation(drawn::countDown));}
+            }));
+            assertTrue("WebView visual state did not complete",drawn.await(40,TimeUnit.SECONDS));
+        }
         SystemClock.sleep(300);Bitmap image=instrument.getUiAutomation().takeScreenshot();assertNotNull(image);
         try(OutputStream stream=new FileOutputStream(new File(output,name))){image.compress(Bitmap.CompressFormat.PNG,100,stream);}image.recycle();
+    }
+    private AccessibilityNodeInfo nativeNode(Predicate<AccessibilityNodeInfo> match) throws Exception {
+        for(int attempt=0;attempt<60;attempt++){
+            AccessibilityNodeInfo root=instrument.getUiAutomation().getRootInActiveWindow();
+            ArrayDeque<AccessibilityNodeInfo> queue=new ArrayDeque<>();if(root!=null)queue.add(root);
+            while(!queue.isEmpty()){
+                AccessibilityNodeInfo node=queue.removeFirst();if(node.isVisibleToUser()&&match.test(node))return node;
+                for(int i=0;i<node.getChildCount();i++){AccessibilityNodeInfo child=node.getChild(i);if(child!=null)queue.add(child);}
+            }
+            SystemClock.sleep(250);
+        }
+        throw new AssertionError("System document control did not appear");
+    }
+    @Test public void zExportRecordsThroughSystemPicker() throws Exception {
+        Intent intent=new Intent(instrument.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("smoke_test",true);
+        activity=(MainActivity)instrument.startActivitySync(intent);web=activity.getGameWebView();
+        output=new File(activity.getExternalFilesDir(null),"smoke");assertTrue(output.mkdirs()||output.isDirectory());
+        JSONObject report=new JSONObject().put("passed",false).put("scope","Android emulator; actual system document picker and JSON read-back");
+        try{
+            ready();int expected=state().getJSONArray("records").length();
+            tapUntil("#settings-button","!!document.getElementById('export-records')");tap("#export-records");
+            AccessibilityNodeInfo name=nativeNode(node->String.valueOf(node.getClassName()).endsWith("EditText"));
+            Bundle args=new Bundle();args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"cozy-cat-smoke.json");
+            assertTrue("Cannot set the document filename",name.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,args));
+            AccessibilityNodeInfo save=nativeNode(node->{String text=String.valueOf(node.getText());return node.isEnabled()&&(text.equalsIgnoreCase("Save")||text.equals("保存"));});
+            screenshot("export-picker.png");Rect bounds=new Rect();save.getBoundsInScreen(bounds);
+            long down=SystemClock.uptimeMillis();touch(down,MotionEvent.ACTION_DOWN,bounds.centerX(),bounds.centerY(),true);SystemClock.sleep(100);touch(down,MotionEvent.ACTION_UP,bounds.centerX(),bounds.centerY(),true);
+            for(int n=0;n<80&&activity.getLastExportUri()==null;n++)SystemClock.sleep(250);
+            assertNotNull("System document was not written",activity.getLastExportUri());
+            JSONObject exported;
+            try(InputStream in=activity.getContentResolver().openInputStream(activity.getLastExportUri())){assertNotNull(in);exported=new JSONObject(new String(in.readAllBytes(),StandardCharsets.UTF_8));}
+            assertEquals("1.3-game-0.2",exported.getString("version"));assertEquals(expected,exported.getJSONArray("records").length());
+            report.put("passed",true).put("systemFilePicker",true).put("recordsWrittenAndRead",expected).put("jsonReadBack",true);
+        }catch(Throwable error){
+            report.put("error",error.toString());try{screenshot("export-failure.png");}catch(Exception ignored){}throw new AssertionError(error);
+        }finally{
+            try(Writer writer=new OutputStreamWriter(new FileOutputStream(new File(output,"android-export.json")),StandardCharsets.UTF_8)){writer.write(report.toString(2));}
+            instrument.runOnMainSync(()->activity.finish());instrument.waitForIdleSync();
+        }
     }
     private void writeReport(boolean passed,String error) throws Exception {
         String model=evaluate("window.__CAT_TEST__ ? window.__CAT_TEST__.modelInfo() : null");
@@ -147,6 +204,6 @@ public class GameSmokeTest {
         }catch(Throwable error){
             try{screenshot("failure.png");writeReport(false,error.toString());}catch(Exception ignored){}
             throw new AssertionError(error);
-        }finally{instrument.runOnMainSync(()->activity.finish());}
+        }finally{instrument.runOnMainSync(()->activity.finish());instrument.waitForIdleSync();}
     }
 }

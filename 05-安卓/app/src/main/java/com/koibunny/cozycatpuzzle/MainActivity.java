@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
     private static final int EXPORT_REQUEST = 42;
     private WebView webView;
     private String pendingExport;
+    private volatile Uri lastExportUri;
     private boolean foreground;
     private final Object clockLock=new Object();
     private long foregroundTotal,foregroundSince;
@@ -117,13 +118,14 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
     public WebView getGameWebView() { return webView; }
+    public Uri getLastExportUri() { return lastExportUri; }
     public class ExportBridge {
         @JavascriptInterface public long foregroundMillis() {return getForegroundMillis();}
         @JavascriptInterface public void exportRecords(String json) {
             if (json==null || json.length()>1_000_000) return;
             try {new org.json.JSONObject(json);} catch (org.json.JSONException error) {return;}
             runOnUiThread(()->{
-                pendingExport=json;
+                pendingExport=json;lastExportUri=null;
                 Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
                     .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"猫咪挤一挤-试玩记录.json");
                 startActivityForResult(intent,EXPORT_REQUEST);
@@ -135,10 +137,12 @@ public class MainActivity extends Activity {
         if (request==EXPORT_REQUEST) {
             String text=pendingExport;pendingExport=null;
             if (result==RESULT_OK && data!=null && data.getData()!=null && text!=null) {
-                try (OutputStream out=getContentResolver().openOutputStream(data.getData())) {
-                    if (out==null) throw new java.io.IOException("Cannot open document");
-                    out.write(text.getBytes(StandardCharsets.UTF_8));
-                    Toast.makeText(this,"试玩记录已导出",Toast.LENGTH_SHORT).show();
+                try {
+                    try (OutputStream out=getContentResolver().openOutputStream(data.getData())) {
+                        if (out==null) throw new java.io.IOException("Cannot open document");
+                        out.write(text.getBytes(StandardCharsets.UTF_8));out.flush();
+                    }
+                    lastExportUri=data.getData();Toast.makeText(this,"试玩记录已导出",Toast.LENGTH_SHORT).show();
                 } catch (Exception error) {Toast.makeText(this,"导出未完成，请重试",Toast.LENGTH_SHORT).show();}
             }
         }

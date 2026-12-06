@@ -48,7 +48,7 @@ function lighting(scene,shadows=true){
 export class CatScene{
   constructor(canvas,config){
     this.canvas=canvas;this.config=config;this.scene=new THREE.Scene();this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,window.matchMedia('(pointer:coarse)').matches?1.5:2));this.renderer.setClearColor('#dec6a4');this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.0;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,window.matchMedia('(pointer:coarse)').matches?1.5:2));this.renderer.setClearColor('#dec6a4');this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.0;
     this.camera=new THREE.OrthographicCamera(-4,4,4,-4,.1,50);this.camera.position.set(0,15,4.2);this.camera.up.set(0,0,-1);this.camera.lookAt(0,0,0);
     lighting(this.scene);
     const floor=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({map:woodTexture(),roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.07;floor.receiveShadow=true;this.scene.add(floor);
@@ -165,7 +165,7 @@ export class CatScene{
   }
   thumbnail(id,rotation=0){
     const cacheKey=id+':'+rotation;if(this.thumbnails.has(cacheKey))return this.thumbnails.get(cacheKey);
-    if(!this.thumbRenderer){this.thumbRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});this.thumbRenderer.setSize(240,160);this.thumbRenderer.setPixelRatio(1);this.thumbRenderer.outputColorSpace=THREE.SRGBColorSpace;this.thumbRenderer.toneMapping=THREE.ACESFilmicToneMapping;this.thumbRenderer.toneMappingExposure=1.05;}
+    if(!this.thumbRenderer){this.thumbRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});this.thumbRenderer.setSize(360,240);this.thumbRenderer.setPixelRatio(1);this.thumbRenderer.outputColorSpace=THREE.SRGBColorSpace;this.thumbRenderer.toneMapping=THREE.ACESFilmicToneMapping;this.thumbRenderer.toneMappingExposure=1.05;}
     const scene=new THREE.Scene();lighting(scene,false);const cat=makeCat(this.config,id);this.orient(cat,rotation);scene.add(cat);
     const shape=orientedShape(this.config.shapes[this.config.cats[id].shape],rotation),w=Math.max(...shape.map(c=>c[0]))+1,h=Math.max(...shape.map(c=>c[1]))+1;
     const viewW=Math.max(w+.55,(h+.65)*1.5),viewH=viewW/1.5,camera=new THREE.OrthographicCamera(-viewW/2,viewW/2,viewH/2,-viewH/2,.1,20);

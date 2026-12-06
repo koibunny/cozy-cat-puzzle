@@ -1,6 +1,12 @@
 name: Android build and device checks
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        type: choice
+        description: Native checks to run
+        default: full
+        options: [full, export]
   push:
     branches: [main]
     paths: ['04-可玩原型/**', '05-安卓/**', '.github/workflows/android.yml']
@@ -44,7 +50,8 @@ jobs:
         run: |
           gradle -p 05-安卓 :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
           mkdir -p android-delivery
-          cp 05-安卓/app/build/outputs/apk/release/app-release.apk android-delivery/cozy-cat-puzzle-v0.3.0-android.apk
+          game_version=$(node -p "require('./04-可玩原型/package.json').version")
+          cp 05-安卓/app/build/outputs/apk/release/app-release.apk "android-delivery/cozy-cat-puzzle-v$game_version-android.apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs android-delivery/*.apk > android-delivery/signature.txt
           sha256sum android-delivery/*.apk > android-delivery/SHA256SUMS
       - uses: actions/upload-artifact@v7.0.2
@@ -69,7 +76,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash 05-安卓/run-device-checks.sh
+          script: bash 05-安卓/run-device-checks.sh '${{ inputs.scope || 'full' }}'
       - name: Collect diagnostics
         if: always()
         timeout-minutes: 1
