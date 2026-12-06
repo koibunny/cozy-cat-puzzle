@@ -77,10 +77,13 @@ public class GameSmokeTest {
         try(OutputStream stream=new FileOutputStream(new File(output,name))){image.compress(Bitmap.CompressFormat.PNG,100,stream);}image.recycle();
     }
     private void writeReport(boolean passed,String error) throws Exception {
+        String model=evaluate("window.__CAT_TEST__ ? window.__CAT_TEST__.modelInfo() : null");
+        String snapshot=evaluate("window.__CAT_TEST__ ? window.__CAT_TEST__.snapshot() : null");
         JSONObject report=new JSONObject().put("passed",passed).put("scope","Android emulator; native touch input; not a physical phone")
             .put("android",Build.VERSION.RELEASE).put("sdk",Build.VERSION.SDK_INT).put("device",Build.MODEL)
             .put("webView",WebView.getCurrentWebViewPackage().versionName).put("completed",completed)
-            .put("model",new JSONObject(evaluate("window.__CAT_TEST__.modelInfo()"))).put("error",error);
+            .put("model","null".equals(model)?JSONObject.NULL:new JSONObject(model))
+            .put("state","null".equals(snapshot)?JSONObject.NULL:new JSONObject(snapshot)).put("error",error);
         try(Writer writer=new OutputStreamWriter(new FileOutputStream(new File(output,"android-smoke.json")),StandardCharsets.UTF_8)){writer.write(report.toString(2));}
     }
     @Test public void fullGameWithNativeTouch() throws Exception {

@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
     private static final int EXPORT_REQUEST = 42;
     private WebView webView;
     private String pendingExport;
+    private boolean foreground;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -88,11 +89,13 @@ public class MainActivity extends Activity {
     }
     @Override public void onBackPressed() { handleBack(); }
     @Override protected void onPause() {
-        if (webView!=null) webView.evaluateJavascript("window.catPuzzleLifecycle && window.catPuzzleLifecycle(false)",value->webView.onPause());
+        foreground=false;
+        if (webView!=null) webView.evaluateJavascript("window.catPuzzleLifecycle && window.catPuzzleLifecycle(false)",value->{if(!foreground)webView.onPause();});
         super.onPause();
     }
     @Override protected void onResume() {
         super.onResume();
+        foreground=true;
         if (webView!=null) {webView.onResume();webView.evaluateJavascript("window.catPuzzleLifecycle && window.catPuzzleLifecycle(true)",null);}
     }
     @Override protected void onDestroy() {
