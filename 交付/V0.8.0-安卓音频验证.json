@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "scope": "Android emulator; native taps; decoded audio signal and lifecycle, not physical speakers",
+  "decodedSignalRms": 0.03494171454159692,
+  "loopSeconds": 58.0165,
+  "backgroundContextSuspended": true,
+  "foregroundResumesSameTrack": true,
+  "savedVolume": 0.5,
+  "reloadPreservesMusicSettings": true
+}

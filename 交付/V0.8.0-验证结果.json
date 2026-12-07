@@ -2,7 +2,7 @@
   "date": "2026-12-07",
   "version": "0.8.0",
   "passed": true,
-  "scope": "本地四套背景接入；Chrome软件WebGL、模拟手机视口与独立包检查，未真机验收",
+  "scope": "V0.8.0 本地浏览器、已发布网页、Android 15模拟器、签名APK文件及覆盖安装检查；未进行实体手机验收。",
   "backgroundGroups": [
     {
       "levels": "1–5",
@@ -214,7 +214,7 @@
     "verifiedFiles": 24,
     "backgrounds": 4,
     "sourceHashesMatch": true,
-    "apkBuilt": false
+    "apkBuilt": true
   },
   "archive": {
     "file": "交付/V0.8.0-猫咪挤一挤-可玩版.zip",
@@ -223,6 +223,569 @@
   },
   "preview": "http://127.0.0.1:4173",
   "gallery": "docs/images/backgrounds-v0.8.0.png",
-  "published": false,
-  "realDeviceTested": false
+  "published": true,
+  "realDeviceTested": false,
+  "pagesPublished": {
+    "passed": true,
+    "version": "0.8.0",
+    "scope": "已发布网站：桌面Chrome模拟触屏；非手机真机",
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "verifiedFiles": 25,
+    "firstLevelPointerComplete": true,
+    "reloadPreservesProgress": true,
+    "levelMenuCount": 20,
+    "external": [],
+    "errors": []
+  },
+  "backgroundsPublished": {
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "passed": true,
+    "version": "0.8.0",
+    "scope": "本机Chrome软件WebGL、模拟手机视口；非手机真机",
+    "checks": [
+      "真实指针完成第5关，点下一关后从窗边客厅切换花园温室",
+      "第1/5/6/10/11/15/16/20关的五关分组边界、场景名及实际图片路径一致",
+      "刷新恢复第20关与壁炉木屋背景，旧存档格式继续可用",
+      "反复跨组切关使用已加载图片，无异步错图",
+      "四套背景均能实际放猫，320×640、390×844及桌面布局无溢出；保存4张手机实景",
+      "模拟4幅背景均加载失败，仍能进入并操作棋盘，使用主题底色"
+    ],
+    "screenshots": [
+      "V0.8.0-线上背景-第01关-窗边客厅.png",
+      "V0.8.0-线上背景-第06关-花园温室.png",
+      "V0.8.0-线上背景-第11关-海边露台.png",
+      "V0.8.0-线上背景-第16关-壁炉木屋.png"
+    ],
+    "errors": []
+  },
+  "android": {
+    "passed": true,
+    "scope": "Android emulator; native touch input; not a physical phone",
+    "android": "15",
+    "sdk": 35,
+    "device": "sdk_gphone64_x86_64",
+    "webView": "124.0.6367.219",
+    "completed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "backgrounds": [
+      {
+        "level": 1,
+        "theme": "window-living-room",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 2,
+        "theme": "window-living-room",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 3,
+        "theme": "window-living-room",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 4,
+        "theme": "window-living-room",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 5,
+        "theme": "window-living-room",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 6,
+        "theme": "garden-greenhouse",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 7,
+        "theme": "garden-greenhouse",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 8,
+        "theme": "garden-greenhouse",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 9,
+        "theme": "garden-greenhouse",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 10,
+        "theme": "garden-greenhouse",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 11,
+        "theme": "seaside-terrace",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 12,
+        "theme": "seaside-terrace",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 13,
+        "theme": "seaside-terrace",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 14,
+        "theme": "seaside-terrace",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 15,
+        "theme": "seaside-terrace",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 16,
+        "theme": "fireplace-cabin",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 17,
+        "theme": "fireplace-cabin",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 18,
+        "theme": "fireplace-cabin",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 19,
+        "theme": "fireplace-cabin",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 20,
+        "theme": "fireplace-cabin",
+        "allLoaded": true,
+        "transparent": true
+      },
+      {
+        "level": 20,
+        "theme": "fireplace-cabin",
+        "allLoaded": true,
+        "transparent": true
+      }
+    ],
+    "model": {
+      "cats": [
+        {
+          "breed": "狸花猫",
+          "coat": "tabby",
+          "face": "normal",
+          "fur": "short",
+          "id": "A"
+        },
+        {
+          "breed": "奶牛猫",
+          "coat": "cow",
+          "face": "normal",
+          "fur": "short",
+          "id": "B"
+        },
+        {
+          "breed": "英短蓝猫",
+          "coat": "blue",
+          "face": "round",
+          "fur": "short",
+          "id": "C"
+        },
+        {
+          "breed": "三花猫",
+          "coat": "calico",
+          "face": "normal",
+          "fur": "short",
+          "id": "D"
+        },
+        {
+          "breed": "布偶猫",
+          "coat": "bicolor",
+          "face": "normal",
+          "fur": "long",
+          "id": "E"
+        },
+        {
+          "breed": "暹罗猫",
+          "coat": "point",
+          "face": "slender",
+          "fur": "short",
+          "id": "G"
+        },
+        {
+          "breed": "波斯猫",
+          "coat": "solid-white",
+          "face": "flat-round",
+          "fur": "long",
+          "id": "H"
+        }
+      ],
+      "drawCalls": 109,
+      "geometries": 109,
+      "models": 7,
+      "triangles": 135406,
+      "webgl": true
+    },
+    "state": {
+      "activeMs": 50631,
+      "canFinish": true,
+      "clockSource": "android-foreground",
+      "completed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "drag": null,
+      "levelId": 20,
+      "levelIndex": 19,
+      "placements": {
+        "A": {
+          "rotation": 90,
+          "x": 4,
+          "y": 1
+        },
+        "B": {
+          "rotation": 0,
+          "x": 1,
+          "y": 0
+        },
+        "C": {
+          "rotation": 0,
+          "x": 2,
+          "y": 0
+        },
+        "D": {
+          "rotation": 180,
+          "x": 0,
+          "y": 4
+        },
+        "E": {
+          "rotation": 90,
+          "x": 0,
+          "y": 1
+        },
+        "G": {
+          "rotation": 270,
+          "x": 1,
+          "y": 2
+        },
+        "H": {
+          "rotation": 0,
+          "x": 2,
+          "y": 4
+        }
+      },
+      "records": [
+        {
+          "activeMs": 43530,
+          "at": "2026-12-06T23:50:14.914Z",
+          "hintPresses": 0,
+          "level": 1,
+          "moves": 5
+        },
+        {
+          "activeMs": 26317,
+          "at": "2026-12-06T23:50:44.105Z",
+          "hintPresses": 0,
+          "level": 2,
+          "moves": 9
+        },
+        {
+          "activeMs": 17905,
+          "at": "2026-12-06T23:51:02.602Z",
+          "hintPresses": 0,
+          "level": 3,
+          "moves": 7
+        },
+        {
+          "activeMs": 32444,
+          "at": "2026-12-06T23:51:35.752Z",
+          "hintPresses": 0,
+          "level": 4,
+          "moves": 11
+        },
+        {
+          "activeMs": 28319,
+          "at": "2026-12-06T23:52:04.968Z",
+          "hintPresses": 0,
+          "level": 5,
+          "moves": 8
+        },
+        {
+          "activeMs": 29152,
+          "at": "2026-12-06T23:52:34.991Z",
+          "hintPresses": 0,
+          "level": 6,
+          "moves": 10
+        },
+        {
+          "activeMs": 35418,
+          "at": "2026-12-06T23:53:11.071Z",
+          "hintPresses": 0,
+          "level": 7,
+          "moves": 13
+        },
+        {
+          "activeMs": 39282,
+          "at": "2026-12-06T23:53:51.101Z",
+          "hintPresses": 0,
+          "level": 8,
+          "moves": 13
+        },
+        {
+          "activeMs": 31169,
+          "at": "2026-12-06T23:54:23.286Z",
+          "hintPresses": 0,
+          "level": 9,
+          "moves": 10
+        },
+        {
+          "activeMs": 28317,
+          "at": "2026-12-06T23:54:52.525Z",
+          "hintPresses": 0,
+          "level": 10,
+          "moves": 10
+        },
+        {
+          "activeMs": 41973,
+          "at": "2026-12-06T23:55:35.075Z",
+          "hintPresses": 0,
+          "level": 11,
+          "moves": 13
+        },
+        {
+          "activeMs": 41361,
+          "at": "2026-12-06T23:56:16.978Z",
+          "hintPresses": 0,
+          "level": 12,
+          "moves": 13
+        },
+        {
+          "activeMs": 37687,
+          "at": "2026-12-06T23:56:55.426Z",
+          "hintPresses": 0,
+          "level": 13,
+          "moves": 10
+        },
+        {
+          "activeMs": 30640,
+          "at": "2026-12-06T23:57:26.775Z",
+          "hintPresses": 0,
+          "level": 14,
+          "moves": 8
+        },
+        {
+          "activeMs": 45027,
+          "at": "2026-12-06T23:58:12.554Z",
+          "hintPresses": 0,
+          "level": 15,
+          "moves": 14
+        },
+        {
+          "activeMs": 41643,
+          "at": "2026-12-06T23:58:54.904Z",
+          "hintPresses": 0,
+          "level": 16,
+          "moves": 11
+        },
+        {
+          "activeMs": 40250,
+          "at": "2026-12-06T23:59:35.923Z",
+          "hintPresses": 0,
+          "level": 17,
+          "moves": 12
+        },
+        {
+          "activeMs": 37569,
+          "at": "2026-12-07T00:00:14.288Z",
+          "hintPresses": 0,
+          "level": 18,
+          "moves": 10
+        },
+        {
+          "activeMs": 40849,
+          "at": "2026-12-07T00:00:55.691Z",
+          "hintPresses": 0,
+          "level": 19,
+          "moves": 13
+        },
+        {
+          "activeMs": 50631,
+          "at": "2026-12-07T00:01:47.029Z",
+          "hintPresses": 0,
+          "level": 20,
+          "moves": 14
+        }
+      ],
+      "requirements": [
+        {
+          "conflicts": [],
+          "id": "A",
+          "message": "面条可以安静午睡",
+          "met": true,
+          "type": "quiet"
+        },
+        {
+          "count": 2,
+          "id": "C",
+          "message": "蛋挞的阳光 2/2格",
+          "met": true,
+          "need": 2,
+          "type": "sun"
+        },
+        {
+          "id": "D",
+          "message": "伙伴已经挨在一起",
+          "met": true,
+          "type": "buddy"
+        }
+      ],
+      "selected": null,
+      "trayRotations": {
+        "A": 90,
+        "B": 0,
+        "C": 0,
+        "D": 180,
+        "E": 90,
+        "G": 270,
+        "H": 0
+      }
+    },
+    "lifecycle": {
+      "backgroundClockDeltaMs": 0,
+      "returnedToSameLevel": true,
+      "reloadPreservesTwentyLevels": true
+    },
+    "error": ""
+  },
+  "androidAudio": {
+    "passed": true,
+    "scope": "Android emulator; native taps; decoded audio signal and lifecycle, not physical speakers",
+    "decodedSignalRms": 0.03494171454159692,
+    "loopSeconds": 58.0165,
+    "backgroundContextSuspended": true,
+    "foregroundResumesSameTrack": true,
+    "savedVolume": 0.5,
+    "reloadPreservesMusicSettings": true
+  },
+  "androidExport": {
+    "passed": true,
+    "scope": "Android emulator; actual system document picker and JSON read-back",
+    "schemaVersion": 2,
+    "attemptsWrittenAndRead": 20,
+    "automatedSourceTagged": true,
+    "systemFilePicker": true,
+    "recordsWrittenAndRead": 20,
+    "jsonReadBack": true
+  },
+  "androidReleaseUpdate": {
+    "previousVersion": "0.7.0",
+    "version": "0.8.0",
+    "installed": true,
+    "updatedWithoutUninstall": true,
+    "scope": "Android 15 emulator; signed APK installation/update; not a physical phone"
+  },
+  "apk": {
+    "passed": true,
+    "version": "0.8.0",
+    "versionCode": 8,
+    "packageId": "com.koibunny.cozycatpuzzle",
+    "minimumAndroidSDK": 26,
+    "targetAndroidSDK": 36,
+    "sourceCommit": "5641b2aaa2d82a722adc9459959da3fdf46c9403",
+    "sourceFiles": 24,
+    "allSourceHashesMatch": true,
+    "backgrounds": [
+      "src/backgrounds/fireplace-cabin.webp",
+      "src/backgrounds/garden-greenhouse.webp",
+      "src/backgrounds/seaside-terrace.webp",
+      "src/backgrounds/window-living-room.webp"
+    ],
+    "certificateSHA256": "2ad4d66983ac04b861dd8e0d8a1dad622718b4ab1d51e1dfefbd86dc2430b7d5",
+    "sameCertificateAsV070": true,
+    "apk": "cozy-cat-puzzle-v0.8.0-android.apk",
+    "bytes": 2638896,
+    "sha256": "54b6297615c1d6f2d0bd9ea6ed4df4cd3ebe796f98a6590fdd0e0e966cf9a5dd",
+    "localFile": "猫咪挤一挤-v0.8.0-安卓测试版.apk"
+  },
+  "androidReleaseStartup": {
+    "processRunning": true,
+    "processId": "5065",
+    "offline": true,
+    "visualReviewed": true,
+    "screenshot": "docs/images/android-v0.8.0.png",
+    "scope": "Same signed release APK; Android 15 emulator; not a physical phone"
+  },
+  "publication": {
+    "url": "https://github.com/koibunny/cozy-cat-puzzle/releases/tag/v0.8.0",
+    "tag": "v0.8.0",
+    "prerelease": true,
+    "sourceCommit": "5641b2aaa2d82a722adc9459959da3fdf46c9403",
+    "androidRun": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47718214668",
+    "pagesRun": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/47718214687"
+  }
 }

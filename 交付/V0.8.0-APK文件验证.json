@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "version": "0.8.0",
+  "versionCode": 8,
+  "packageId": "com.koibunny.cozycatpuzzle",
+  "minimumAndroidSDK": 26,
+  "targetAndroidSDK": 36,
+  "sourceCommit": "5641b2aaa2d82a722adc9459959da3fdf46c9403",
+  "sourceFiles": 24,
+  "allSourceHashesMatch": true,
+  "backgrounds": [
+    "src/backgrounds/fireplace-cabin.webp",
+    "src/backgrounds/garden-greenhouse.webp",
+    "src/backgrounds/seaside-terrace.webp",
+    "src/backgrounds/window-living-room.webp"
+  ],
+  "certificateSHA256": "2ad4d66983ac04b861dd8e0d8a1dad622718b4ab1d51e1dfefbd86dc2430b7d5",
+  "sameCertificateAsV070": true,
+  "apk": "cozy-cat-puzzle-v0.8.0-android.apk",
+  "bytes": 2638896,
+  "sha256": "54b6297615c1d6f2d0bd9ea6ed4df4cd3ebe796f98a6590fdd0e0e966cf9a5dd"
+}
