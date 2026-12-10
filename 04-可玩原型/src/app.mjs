@@ -29,7 +29,7 @@ icons();
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const query=new URLSearchParams(location.search);
 const previewLevel=query.get('preview')==='21'?21:null;
-const storageSuffix=previewLevel?':preview-21':'';
+const storageSuffix=previewLevel?':preview-21-v091':'';
 const STORAGE='cozy-cat-puzzle:v1.3:prototype'+storageSuffix;
 const PLAYTEST_STORAGE=PLAYTEST_KEY+storageSuffix;
 function playClock(){return window.CatPuzzleAndroid?.foregroundMillis?.()??performance.now();}
@@ -40,7 +40,7 @@ let backgroundAssets=[];
 let settings={sound:true,music:true,musicVolume:.35,reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 function preferenceText(id){
   const cat=config.cats[id];
-  return cat.preference==='sun'?'想晒太阳 · 至少'+Math.ceil(config.shapes[cat.shape].length/2)+'格':cat.preference==='quiet'?'想安静 · 别挨着喇叭':cat.preference==='buddy'?'想挨着'+config.cats[cat.partner].name:cat.tags.includes('noisy')?'有点吵闹 · 会打扰面条':'不挑位置，刚好放下就舒服';
+  return cat.preference==='sun'?'想晒太阳 · 至少'+Math.ceil(config.shapes[cat.shape].length/2)+'格':cat.preference==='quiet'?'想安静 · 别挨着吵闹的猫':cat.preference==='buddy'?'想挨着'+config.cats[cat.partner].name:cat.tags.includes('noisy')?'有点吵闹 · 会打扰面条':'不挑位置，刚好放下就舒服';
 }
 function toast(message,error=false,duration=2300){
   const el=$('board-message');el.textContent=message;el.classList.toggle('toast-error',error);el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),duration);
@@ -77,7 +77,7 @@ function refresh(){
   }
   $('level-name').textContent=level.title;$('level-chip').innerHTML='第 '+String(level.id).padStart(2,'0')+' 关<span> / '+config.levels.length+'</span>';
   $('app').classList.toggle('many-cats',level.catIds.length>4);
-  $('collection-count').textContent=game.discovered.length+'/8';
+  $('collection-count').textContent=game.discovered.length+'/'+Object.keys(config.cats).length;
   $('cell-count').textContent=level.availableCells.length;$('placed-count').textContent=Object.keys(placements).length+'/'+level.catIds.length;
   $('play-area').classList.toggle('has-cats',Object.keys(placements).length>0);
   $('need-count').textContent=met+'/'+requirements.length;$('needs-button').classList.toggle('all-met',met===requirements.length);
@@ -228,7 +228,7 @@ function loadLevel(index,outcome='switched'){
 }
 function requirementLabel(r){
   const cat=config.cats[r.id];
-  return cat.name+' · '+(r.type==='sun'?'晒到至少'+Math.ceil(config.shapes[cat.shape].length/2)+'格阳光':r.type==='quiet'?'不与喇叭上下左右相邻':'和'+config.cats[cat.partner].name+'共一条边');
+  return cat.name+' · '+(r.type==='sun'?'晒到至少'+Math.ceil(config.shapes[cat.shape].length/2)+'格阳光':r.type==='quiet'?'不与吵闹的猫上下左右相邻':'和'+config.cats[cat.partner].name+'共一条边');
 }
 function showNeeds(){
   const rows=game.requirements().map(r=>'<div class="need-row '+(r.met?'met':'')+'"><i>'+icon(r.met?'check':r.type==='sun'?'sun':r.type==='quiet'?'quiet':'heart')+'</i><span>'+escape(requirementLabel(r))+'<br><small style="color:#aa957a">'+escape(r.message)+'</small></span></div>').join('');
@@ -236,7 +236,7 @@ function showNeeds(){
   $('needs-close').onclick=closeModal;
 }
 function showSettings(){
-  openModal('<h2 id="modal-title">午后设置</h2><p class="modal-subtitle">按你舒服的方式，慢慢安排。</p><div class="setting-row"><span>背景音乐</span><button id="music-toggle" class="'+(settings.music?'on':'')+'" aria-pressed="'+settings.music+'">'+(settings.music?'开启':'关闭')+'</button></div><label class="music-volume-row" for="music-volume"><span>音乐音量</span><input id="music-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settings.musicVolume*100)+'"><output id="music-volume-value">'+Math.round(settings.musicVolume*100)+'%</output></label><div class="setting-row"><span>轻声音效</span><button id="sound-toggle" class="'+(settings.sound?'on':'')+'" aria-pressed="'+settings.sound+'">'+(settings.sound?'开启':'关闭')+'</button></div><div class="setting-row"><span>减少晃动</span><button id="motion-toggle" class="'+(settings.reducedMotion?'on':'')+'" aria-pressed="'+settings.reducedMotion+'">'+(settings.reducedMotion?'开启':'关闭')+'</button></div><button class="modal-secondary" id="export-records">导出试玩记录</button><p class="modal-subtitle" style="font-size:10px;margin-top:17px;margin-bottom:0">'+config.levels.length+'关 · 8只猫 · 进度自动保存在本机<br>V'+escape(config.appVersion)+' · 午后小憩</p>');
+  openModal('<h2 id="modal-title">午后设置</h2><p class="modal-subtitle">按你舒服的方式，慢慢安排。</p><div class="setting-row"><span>背景音乐</span><button id="music-toggle" class="'+(settings.music?'on':'')+'" aria-pressed="'+settings.music+'">'+(settings.music?'开启':'关闭')+'</button></div><label class="music-volume-row" for="music-volume"><span>音乐音量</span><input id="music-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settings.musicVolume*100)+'"><output id="music-volume-value">'+Math.round(settings.musicVolume*100)+'%</output></label><div class="setting-row"><span>轻声音效</span><button id="sound-toggle" class="'+(settings.sound?'on':'')+'" aria-pressed="'+settings.sound+'">'+(settings.sound?'开启':'关闭')+'</button></div><div class="setting-row"><span>减少晃动</span><button id="motion-toggle" class="'+(settings.reducedMotion?'on':'')+'" aria-pressed="'+settings.reducedMotion+'">'+(settings.reducedMotion?'开启':'关闭')+'</button></div><button class="modal-secondary" id="export-records">导出试玩记录</button><p class="modal-subtitle" style="font-size:10px;margin-top:17px;margin-bottom:0">'+config.levels.length+'关 · '+Object.keys(config.cats).length+'只猫 · 进度自动保存在本机<br>V'+escape(config.appVersion)+' · 午后小憩</p>');
   $('music-toggle').onclick=()=>{toggleMusic();showSettings();};
   const review=document.createElement('button');review.id='playtest-button';review.className='modal-secondary';review.textContent='试玩记录与感受';$('export-records').after(review);review.onclick=showPlaytest;
   $('music-volume').oninput=event=>{settings.musicVolume=Number(event.target.value)/100;$('music-volume-value').value=event.target.value+'%';audio.sync();save();};
@@ -268,10 +268,10 @@ function showCollection(){
     const known=discovered.includes(id),first=config.levels.find(l=>l.catIds.includes(id));
     return '<article class="collection-card '+(known?'':'undiscovered')+'"><img src="'+scene.thumbnail(id)+'" alt="'+(known?escape(cat.breed):'未解锁猫咪')+'"><div><strong>'+escape(known?cat.name:'等你来认识')+'</strong><span>'+escape(known?cat.breed+' · '+config.shapes[cat.shape].length+'格':'完成第'+first.id+'关解锁')+'</span></div><p>'+escape(known?cat.description:'给小猫安排好午睡，就能收集它的卡片。')+'</p></article>';
   }).join('');
-  openModal('<div class="modal-hero">'+icon('cat')+'</div><h2 id="modal-title">午睡猫咪图鉴</h2><p class="modal-subtitle">已认识 '+discovered.length+' / 8 只猫。每次收工，留下一张小小的相遇。</p><div class="collection-grid">'+cards+'</div>');
+  openModal('<div class="modal-hero">'+icon('cat')+'</div><h2 id="modal-title">午睡猫咪图鉴</h2><p class="modal-subtitle">已认识 '+discovered.length+' / '+Object.keys(config.cats).length+' 只猫。每次收工，留下一张小小的相遇。</p><div class="collection-grid">'+cards+'</div>');
 }
 function showHelp(){
-  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">安排一个好午觉</h2><p class="modal-subtitle">共 '+config.levels.length+' 关，收工后解锁下一关。已完成的关卡可以从关卡菜单重玩。</p><ol class="help-steps"><li><strong>把猫拖到软垫上</strong><span>也可先选猫，再点格子。绿框能放，红框要换个位置。</span></li><li><strong>转个方向，留好空位</strong><span>点旋转，或在电脑按 R。可拖回待摆区，也能随时撤销。</span></li><li><strong>照顾三种小要求</strong><span>蛋挞至少晒2格阳光；面条别挨喇叭；糯米要挨芝麻。相邻只算上下左右。</span></li><li><strong>摆满、满意，再收工</strong><span>右上角可查看本关需求。卡住就点两次提示，金框会给出一种位置。</span></li></ol><button class="modal-primary" id="help-close">去安排小猫</button>');
+  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">安排一个好午觉</h2><p class="modal-subtitle">共 '+config.levels.length+' 关，收工后解锁下一关。已完成的关卡可以从关卡菜单重玩。</p><ol class="help-steps"><li><strong>把猫拖到软垫上</strong><span>也可先选猫，再点格子。绿框能放，红框要换个位置。</span></li><li><strong>转个方向，留好空位</strong><span>点旋转，或在电脑按 R。可拖回待摆区，也能随时撤销。</span></li><li><strong>照顾三种小要求</strong><span>爱晒太阳的猫至少要有一半身子在阳光里，五格的跨步要晒三格。面条别挨吵闹的猫，糯米要挨芝麻。相邻只算上下左右。</span></li><li><strong>摆满、满意，再收工</strong><span>右上角可查看本关需求。卡住就点两次提示，金框会给出一种位置。</span></li></ol><button class="modal-primary" id="help-close">去安排小猫</button>');
   $('help-close').onclick=closeModal;
 }
 function showReset(){
@@ -352,7 +352,7 @@ async function start(){
   }
   requestAnimationFrame(animate);$('loading').hidden=true;$('play-area').dataset.ready='true';
   save();
-  toast(game.finished?'这一屋已经收工，可从关卡菜单继续':game.levelIndex===0?'把小猫放进软垫，让蛋挞晒到2格阳光':'欢迎回来，继续安排小猫吧',false,3600);
+  toast(game.layoutReset?'这关换了新拼图，已保留原有通关记录。':game.finished?'这一屋已经收工，可从关卡菜单继续':game.levelIndex===0?'把小猫放进软垫，让蛋挞晒到2格阳光':'欢迎回来，继续安排小猫吧',false,3600);
   if(query.has('test')){
     window.__CAT_TEST__=Object.freeze({
       audioStatus:()=>audio.status(),

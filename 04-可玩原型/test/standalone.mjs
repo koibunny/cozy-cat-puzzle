@@ -35,7 +35,7 @@ try{
   await page.goto(url+'/?test=1');await page.waitForSelector('[data-ready="true"]',{timeout:90000});
   const model=await page.evaluate(()=>window.__CAT_TEST__.modelInfo());
   assert.equal(model.models,4);assert.equal(model.webgl,true);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  const data=await page.evaluate(()=>fetch('/data/levels.json').then(r=>r.json()));assert.equal(data.levels.length,30);assert.equal(Object.keys(data.cats).length,8);
+  const data=await page.evaluate(()=>fetch('/data/levels.json').then(r=>r.json()));assert.equal(data.levels.length,30);assert.equal(Object.keys(data.cats).length,11);
   await page.locator('#levels-button').click();assert.equal(await page.locator('.level-option').count(),data.levels.length);await page.locator('#modal-close').click();
   await page.screenshot({path:path.join(root,'..','V'+version+'-独立包启动.png')});
   const result={passed:true,version:manifest.version,scope:'从交付ZIP解压的独立目录启动，无node_modules，无外部网络资源',verifiedFiles:Object.keys(manifest.files).length,levels:data.levels.length,model,errors,external};

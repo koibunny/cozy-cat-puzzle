@@ -45,7 +45,7 @@ try{
   const page=await context.newPage();
   page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
   await page.addInitScript(data=>{if(!localStorage.getItem('cozy-cat-puzzle:v1.3:prototype'))localStorage.setItem('cozy-cat-puzzle:v1.3:prototype',JSON.stringify(data));},saved.serialize(0,{music:false,sound:false,reducedMotion:true}));
-  await page.goto('http://127.0.0.1:4173/?test=1');await page.waitForSelector('[data-ready="true"]',{timeout:90000});
+  await page.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/?test=1'));await page.waitForSelector('[data-ready="true"]',{timeout:90000});
   await background(page,5);
   for(const[id,cells]of Object.entries(config.levels[4].solutions[0]))await place(page,id,cells);
   await page.locator('#finish-button').click();await page.locator('#next-button').click();await background(page,6);
@@ -72,7 +72,7 @@ try{
   assert.deepEqual(errors,[]);
   const fallback=await browser.newPage({viewport:{width:390,height:844}});
   await fallback.route('**/src/backgrounds/*.webp',route=>route.abort());
-  await fallback.goto('http://127.0.0.1:4173/?test=1');await fallback.waitForSelector('[data-ready="true"]',{timeout:90000});
+  await fallback.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/?test=1'));await fallback.waitForSelector('[data-ready="true"]',{timeout:90000});
   assert.ok((await fallback.evaluate(()=>window.__CAT_TEST__.backgroundInfo())).assets.every(asset=>!asset.loaded));
   const [cat,cells]=Object.entries(config.levels[0].solutions[0])[0];await place(fallback,cat,cells);await fallback.close();
   checks.push('模拟4幅背景均加载失败，仍能进入并操作棋盘，使用主题底色');

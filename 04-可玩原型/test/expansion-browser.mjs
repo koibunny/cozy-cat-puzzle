@@ -18,7 +18,7 @@ log.begin(20);
 log.end('completed');
 
 const saveKey='cozy-cat-puzzle:v1.3:prototype';
-const url='http://127.0.0.1:4173/';
+const url='http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/';
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
 try{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -65,9 +65,22 @@ try{
   await ready();
   assert.equal((await state()).levelId,21);
   assert.deepEqual(await normalStorage(),saved);
-  const preview=await page.evaluate(key=>JSON.parse(localStorage.getItem(key+':preview-21')),PLAYTEST_KEY);
+  const preview=await page.evaluate(key=>JSON.parse(localStorage.getItem(key+':preview-21-v091')),PLAYTEST_KEY);
   assert.ok(preview.entries.some(attempt=>attempt.level===21&&attempt.counters.hintRequests===1));
-  const report={passed:true,version:config.appVersion,checks:['V0.8 第20关终章存档可直接进入第21关并保留布局和记录','浏览器实际下载包含旧记录与第21关新尝试','第21关试玩刷新可续玩，正常游戏的两个存储键逐字节保持一致']};
+  const revisedHash=Object.keys(config.revisedLevelSources)[0];
+  await page.evaluate(({key,data})=>localStorage.setItem(key,JSON.stringify(data)),{key:saveKey,data:{...old.serialize(),sourceSHA256:revisedHash,levelIndex:21,placements:{A:{x:0,y:0,rotation:90}},moves:6,activeMs:3000,finished:false,completed:[...old.completed,21],records:[...old.records,{level:21,activeMs:1500}]}});
+  // Open a fresh page so navigation cannot flush the previous preview session into the normal key.
+  const migrated=await context.newPage();
+  await migrated.goto(url+'?test=1');
+  await migrated.waitForSelector('[data-ready="true"]',{timeout:90000});
+  const upgraded=await migrated.evaluate(()=>window.__CAT_TEST__.snapshot());
+  assert.equal(upgraded.levelId,22);assert.deepEqual(upgraded.placements,{});
+  assert.equal(upgraded.completed.length,21);assert.equal(upgraded.records.length,21);
+  await migrated.locator('#settings-button').click();
+  const migratedDownload=migrated.waitForEvent('download');
+  await migrated.locator('#export-records').click();
+  assert.equal(JSON.parse(fs.readFileSync(await (await migratedDownload).path())).records.length,21);
+  const report={passed:true,version:config.appVersion,checks:['V0.8 第20关终章存档可直接进入第21关并保留布局和记录','浏览器实际下载包含旧记录与第21关新尝试','第21关试玩刷新可续玩，正常游戏的两个存储键逐字节保持一致','V0.9.0 第22关旧局重置，21条通关记录仍可导出']};
   fs.writeFileSync(new URL('../artifacts/V'+config.appVersion+'-扩关存档与隔离试玩.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report));
 }finally{await browser.close();}

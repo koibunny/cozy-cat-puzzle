@@ -7,7 +7,7 @@ try{
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.CatPuzzleAndroid={exportRecords:json=>{window.__exportedRecords=json;}};});
-  await page.goto('http://127.0.0.1:4173/?test=1');await page.waitForSelector('[data-ready="true"]',{timeout:90000});
+  await page.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/?test=1'));await page.waitForSelector('[data-ready="true"]',{timeout:90000});
   assert.equal(await page.evaluate(()=>window.catPuzzleNativeBack()),false);
   await page.locator('#help-button').click();assert.equal(await page.evaluate(()=>window.catPuzzleNativeBack()),true);assert.equal(await page.locator('#modal-backdrop').isHidden(),true);
   const card=await page.locator('[data-cat="F"]').boundingBox();

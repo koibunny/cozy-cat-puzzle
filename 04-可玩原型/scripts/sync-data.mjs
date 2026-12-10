@@ -9,7 +9,11 @@ const sourcePath=path.join(root,'..','03-关卡设计','V1.3-20关候选配置.j
 const raw=fs.readFileSync(sourcePath);
 const source=JSON.parse(raw);
 const extensionRaw=fs.readFileSync(path.join(path.dirname(sourcePath),'21-30关配置.json'));
-const extraLevels=JSON.parse(extensionRaw);
+const expansion=JSON.parse(extensionRaw);
+Object.assign(source.cats,expansion.cats);
+Object.assign(source.shapes,expansion.shapes);
+const extraLevels=expansion.levels;
+const previousSource='740262cf10e06adb588fa52534d0061ece868f846fc1bc2d3e00b188b97f3a4e';
 const originalLevelCount=source.levels.length;
 const sourceLevels=[...source.levels,...extraLevels];
 const names=['窗边第一眠','安静的小角落','拐角留给谁','留一块好位置','要挨着你睡','六只猫的午后','转个弯刚刚好','长长的白日梦','各有各的小脾气','把身边留给你','另一种好安排','窗影慢慢移','热闹的小客厅','圆滚滚的默契','阳光装满一屋','尾巴拐个弯','远一点，近一点','最后一块软垫','再靠近一点点','午睡大团圆'];
@@ -26,7 +30,7 @@ const levels=sourceLevels.map((level,i)=>{
   return {...publicLevel,title:level.title??names[i],solutions:result.witnesses};
 });
 const appVersion=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version;
-const data={version:'1.3-game-0.2',appVersion,compatibleSaveVersions:['1.3-prototype-0.1'],sourceVersion:'1.3',sourceSHA256:createHash('sha256').update(raw).update(extensionRaw).digest('hex'),compatibleLevelSources:{[createHash('sha256').update(raw).digest('hex')]:originalLevelCount},cats,shapes:source.shapes,levels};
+const data={version:'1.3-game-0.2',appVersion,compatibleSaveVersions:['1.3-prototype-0.1'],sourceVersion:'1.3',sourceSHA256:createHash('sha256').update(raw).update(extensionRaw).digest('hex'),compatibleLevelSources:{[createHash('sha256').update(raw).digest('hex')]:originalLevelCount,[previousSource]:originalLevelCount},revisedLevelSources:{[previousSource]:extraLevels.map(level=>level.id)},cats,shapes:source.shapes,levels};
 fs.mkdirSync(path.join(root,'data'),{recursive:true});
 fs.mkdirSync(path.join(root,'src'),{recursive:true});
 fs.writeFileSync(path.join(root,'data','levels.json'),JSON.stringify(data,null,2)+'\n');

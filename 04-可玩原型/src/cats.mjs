@@ -91,10 +91,36 @@ function compactEye(group){
   const merged=mergeGeometries(pieces);pieces.forEach(geo=>geo.dispose());
   const mesh=new THREE.Mesh(merged,eyeMaterial);mesh.receiveShadow=true;group.add(mesh);
 }
-function bodyGeometry(shape,cells,id){
+// Follow exposed cell edges so recesses stay open on the model and its thumbnail.
+function footprintBody(cells){
+  const occupied=new Set(cells.map(([x,z])=>x+','+z)),edges=new Map();
+  for(const [x,z] of cells){
+    const corners=[[x-.5,z-.5],[x+.5,z-.5],[x+.5,z+.5],[x-.5,z+.5]];
+    for(const [i,[dx,dz]] of [[0,[0,-1]],[1,[1,0]],[2,[0,1]],[3,[-1,0]]]){
+      if(!occupied.has((x+dx)+','+(z+dz)))edges.set(corners[i].join(','),corners[(i+1)%4]);
+    }
+  }
+  const start=[...edges.keys()][0],outline=[start.split(',').map(Number)];
+  for(let next=edges.get(start);next.join(',')!==start;next=edges.get(next.join(',')))outline.push(next);
+  const profile=new THREE.Shape();
+  for(const [i,corner] of outline.entries()){
+    const before=outline[(i+outline.length-1)%outline.length],after=outline[(i+1)%outline.length];
+    const [x,z]=corner;
+    const a=[x+(before[0]-x)*.22,z+(before[1]-z)*.22],b=[x+(after[0]-x)*.22,z+(after[1]-z)*.22];
+    if(i===0)profile.moveTo(a[0],-a[1]);else profile.lineTo(a[0],-a[1]);
+    profile.quadraticCurveTo(x,-z,b[0],-b[1]);
+  }
+  profile.closePath();
+  const geometry=new THREE.ExtrudeGeometry(profile,{depth:.32,bevelEnabled:true,bevelSegments:5,bevelThickness:.20,bevelSize:-.09,curveSegments:5});
+  geometry.rotateX(-Math.PI/2);geometry.translate(0,.22,0);
+  return geometry;
+}
+function bodyGeometry(shape,cells,id,shaped){
   const key=id+shape;if(cache.has(key))return cache.get(key);
   const maxX=Math.max(...cells.map(c=>c[0]));let geo,spine;
-  if(shape==='O4'){
+  if(shaped){
+    geo=footprintBody(cells);
+  }else if(shape==='O4'){
     geo=new THREE.SphereGeometry(1,48,30);geo.scale(.94,.50,.93);geo.translate(.5,.47,.5);
     const pos=geo.attributes.position;
     for(let i=0;i<pos.count;i++){
@@ -242,15 +268,20 @@ function face(parent,id,hx,hz){
 export function makeCat(config,id){
   const cat=config.cats[id],cells=config.shapes[cat.shape],p=palettes[id],look=CAT_LOOKS[id],long=look.fur==='long';
   const root=new THREE.Group(),inner=new THREE.Group();root.add(inner);
-  const geo=bodyGeometry(cat.shape,cells,id),body=new THREE.Mesh(geo,coatMaterial(id,false,bumpTexture));body.castShadow=true;body.receiveShadow=true;inner.add(body);
+  const geo=bodyGeometry(cat.shape,cells,id,look.pose),body=new THREE.Mesh(geo,coatMaterial(id,false,bumpTexture));body.castShadow=true;body.receiveShadow=true;inner.add(body);
   furOn(inner,geo,id,long?4200:2600,false,long);
   const maxX=Math.max(...cells.map(c=>c[0]));let hx=0,hz=0;
-  if(cat.shape==='O4'){hx=.37;hz=.96;}
+  if(look.pose)[hx,hz]=look.pose.head;
+  else if(cat.shape==='O4'){hx=.37;hz=.96;}
   const {head,eyeParts}=face(inner,id,hx,hz);
   if(cat.shape==='O4')head.position.y+=.22;
+  if(look.pose){head.scale.setScalar(.80);head.position.y-=.09;}
   const tail=new THREE.Group();inner.add(tail);const tailMat=material(id==='E'||look.coat==='point'?p.dark:p.base);
   let points;
-  if(cat.shape==='O4')points=[[1.12,.69,.07],[1.30,.68,.38],[1.26,.68,.93],[1.02,.69,1.22],[.87,.71,1.06]];
+  if(look.pose){
+    const [x,z]=look.pose.tail;
+    points=[[x-.20,.60,z],[x-.04,.72,z-.25],[x+.23,.71,z-.21],[x+.25,.58,z+.09],[x+.12,.61,z+.19]];
+  }else if(cat.shape==='O4')points=[[1.12,.69,.07],[1.30,.68,.38],[1.26,.68,.93],[1.02,.69,1.22],[.87,.71,1.06]];
   else if(cat.shape.startsWith('L')){const[x,z]=cells.at(-1);points=[[x-.20,.56,z+.12],[x+.07,.62,z+.27],[x+.28,.62,z+.10],[x+.18,.63,z-.09]];}
   else points=[[maxX-.25,.68,-.13],[maxX+.15,.62,-.08],[maxX+.20,.62,.23],[maxX-.10,.65,.28],[maxX-.40,.67,.17]];
   const curve=new THREE.CatmullRomCurve3(points.map(a=>new THREE.Vector3(...a)));

@@ -1,0 +1,266 @@
+{
+  "baseline": "2a4d7d2 V0.9.0",
+  "method": "同一精确覆盖搜索，首步统计枚举每种落点并判断是否可延续；结果不代表真人用时。",
+  "report": [
+    {
+      "id": 21,
+      "title": "月牙留了个窝",
+      "before": {
+        "solutions": 6,
+        "nodes": 47,
+        "deadEnds": 15,
+        "locallyPlausibleFirstMoves": 97,
+        "viable": 17,
+        "doomed": 80,
+        "doomedRate": 0.8247422680412371,
+        "geometryOnlySolutions": 16,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 2,
+        "nodes": 29,
+        "deadEnds": 12,
+        "locallyPlausibleFirstMoves": 125,
+        "viable": 9,
+        "doomed": 116,
+        "doomedRate": 0.928,
+        "geometryOnlySolutions": 4,
+        "geometryOnlyExhaustive": true
+      }
+    },
+    {
+      "id": 22,
+      "title": "软垫里的小口袋",
+      "before": {
+        "solutions": 4,
+        "nodes": 130,
+        "deadEnds": 64,
+        "locallyPlausibleFirstMoves": 128,
+        "viable": 15,
+        "doomed": 113,
+        "doomedRate": 0.8828125,
+        "geometryOnlySolutions": 52,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 3,
+        "nodes": 169,
+        "deadEnds": 98,
+        "locallyPlausibleFirstMoves": 160,
+        "viable": 11,
+        "doomed": 149,
+        "doomedRate": 0.93125,
+        "geometryOnlySolutions": 18,
+        "geometryOnlyExhaustive": true
+      }
+    },
+    {
+      "id": 23,
+      "title": "踩着阳光跨一步",
+      "before": {
+        "solutions": 2,
+        "nodes": 52,
+        "deadEnds": 25,
+        "locallyPlausibleFirstMoves": 138,
+        "viable": 8,
+        "doomed": 130,
+        "doomedRate": 0.9420289855072463,
+        "geometryOnlySolutions": 18,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 1,
+        "nodes": 61,
+        "deadEnds": 35,
+        "locallyPlausibleFirstMoves": 176,
+        "viable": 6,
+        "doomed": 170,
+        "doomedRate": 0.9659090909090909,
+        "geometryOnlySolutions": 4,
+        "geometryOnlyExhaustive": true
+      }
+    },
+    {
+      "id": 24,
+      "title": "横爪借过一下",
+      "before": {
+        "solutions": 4,
+        "nodes": 109,
+        "deadEnds": 47,
+        "locallyPlausibleFirstMoves": 159,
+        "viable": 12,
+        "doomed": 147,
+        "doomedRate": 0.9245283018867925,
+        "geometryOnlySolutions": 14,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 1,
+        "nodes": 171,
+        "deadEnds": 99,
+        "locallyPlausibleFirstMoves": 184,
+        "viable": 6,
+        "doomed": 178,
+        "doomedRate": 0.967391304347826,
+        "geometryOnlySolutions": 14,
+        "geometryOnlyExhaustive": true
+      }
+    },
+    {
+      "id": 25,
+      "title": "三种睡姿初聚",
+      "before": {
+        "solutions": 1,
+        "nodes": 341,
+        "deadEnds": 172,
+        "locallyPlausibleFirstMoves": 218,
+        "viable": 7,
+        "doomed": 211,
+        "doomedRate": 0.9678899082568807,
+        "geometryOnlySolutions": 116,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 1,
+        "nodes": 199,
+        "deadEnds": 124,
+        "locallyPlausibleFirstMoves": 207,
+        "viable": 6,
+        "doomed": 201,
+        "doomedRate": 0.9710144927536232,
+        "geometryOnlySolutions": 2,
+        "geometryOnlyExhaustive": true
+      }
+    },
+    {
+      "id": 26,
+      "title": "横爪挡着窗影",
+      "before": {
+        "solutions": 5,
+        "nodes": 217,
+        "deadEnds": 109,
+        "locallyPlausibleFirstMoves": 149,
+        "viable": 20,
+        "doomed": 129,
+        "doomedRate": 0.8657718120805369,
+        "geometryOnlySolutions": 44,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 2,
+        "nodes": 93,
+        "deadEnds": 53,
+        "locallyPlausibleFirstMoves": 174,
+        "viable": 11,
+        "doomed": 163,
+        "doomedRate": 0.9367816091954023,
+        "geometryOnlySolutions": 3,
+        "geometryOnlyExhaustive": true
+      }
+    },
+    {
+      "id": 27,
+      "title": "三格月光",
+      "before": {
+        "solutions": 2,
+        "nodes": 48,
+        "deadEnds": 20,
+        "locallyPlausibleFirstMoves": 111,
+        "viable": 9,
+        "doomed": 102,
+        "doomedRate": 0.918918918918919,
+        "geometryOnlySolutions": 4,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 1,
+        "nodes": 127,
+        "deadEnds": 66,
+        "locallyPlausibleFirstMoves": 148,
+        "viable": 6,
+        "doomed": 142,
+        "doomedRate": 0.9594594594594594,
+        "geometryOnlySolutions": 26,
+        "geometryOnlyExhaustive": true
+      }
+    },
+    {
+      "id": 28,
+      "title": "斜阶旁的好邻居",
+      "before": {
+        "solutions": 3,
+        "nodes": 1195,
+        "deadEnds": 591,
+        "locallyPlausibleFirstMoves": 206,
+        "viable": 18,
+        "doomed": 188,
+        "doomedRate": 0.912621359223301,
+        "geometryOnlySolutions": 846,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 1,
+        "nodes": 115,
+        "deadEnds": 68,
+        "locallyPlausibleFirstMoves": 179,
+        "viable": 6,
+        "doomed": 173,
+        "doomedRate": 0.9664804469273743,
+        "geometryOnlySolutions": 13,
+        "geometryOnlyExhaustive": true
+      }
+    },
+    {
+      "id": 29,
+      "title": "凹口与窄边",
+      "before": {
+        "solutions": 1,
+        "nodes": 313,
+        "deadEnds": 158,
+        "locallyPlausibleFirstMoves": 209,
+        "viable": 7,
+        "doomed": 202,
+        "doomedRate": 0.9665071770334929,
+        "geometryOnlySolutions": 104,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 1,
+        "nodes": 65,
+        "deadEnds": 37,
+        "locallyPlausibleFirstMoves": 189,
+        "viable": 6,
+        "doomed": 183,
+        "doomedRate": 0.9682539682539683,
+        "geometryOnlySolutions": 8,
+        "geometryOnlyExhaustive": true
+      }
+    },
+    {
+      "id": 30,
+      "title": "月光里的大团圆",
+      "before": {
+        "solutions": 1,
+        "nodes": 310,
+        "deadEnds": 168,
+        "locallyPlausibleFirstMoves": 195,
+        "viable": 7,
+        "doomed": 188,
+        "doomedRate": 0.9641025641025641,
+        "geometryOnlySolutions": 176,
+        "geometryOnlyExhaustive": true
+      },
+      "after": {
+        "solutions": 1,
+        "nodes": 55,
+        "deadEnds": 33,
+        "locallyPlausibleFirstMoves": 183,
+        "viable": 6,
+        "doomed": 177,
+        "doomedRate": 0.9672131147540983,
+        "geometryOnlySolutions": 3,
+        "geometryOnlyExhaustive": true
+      }
+    }
+  ]
+}

@@ -7,5 +7,8 @@ export const CAT_LOOKS=Object.freeze({
   E:{breed:'布偶猫',description:'蓝眼睛的长毛布偶，是糯米最好的伙伴。',coat:'bicolor',fur:'long',face:'normal',palette:{base:'#e4d3b8',light:'#f7efdf',dark:'#776051',eye:'#5caccb',nose:'#d69e9c'}},
   F:{breed:'橘猫',description:'短短胖胖的小橘子，哪里都能睡得香。',coat:'ginger',fur:'short',face:'normal',palette:{base:'#d9a05e',light:'#f5d8a7',dark:'#ae703b',eye:'#c29a44',nose:'#d49687'}},
   G:{breed:'暹罗猫',description:'蓝眼睛的小奶盖，深色面罩和尾巴拐出一个弯。',coat:'point',fur:'short',face:'slender',palette:{base:'#d8c7a6',light:'#c9b493',dark:'#544237',eye:'#6eb7da',nose:'#7d5b5f'}},
-  H:{breed:'波斯猫',description:'白色长毛的豆包，蓬蓬脸颊里藏着一个好梦。',coat:'solid-white',fur:'long',face:'flat-round',palette:{base:'#e7ddce',light:'#fff4df',dark:'#c2b29e',eye:'#cda15c',nose:'#d1a39e'}}
+  H:{breed:'波斯猫',description:'白色长毛的豆包，蓬蓬脸颊里藏着一个好梦。',coat:'solid-white',fur:'long',face:'flat-round',palette:{base:'#e7ddce',light:'#fff4df',dark:'#c2b29e',eye:'#cda15c',nose:'#d1a39e'}},
+  I:{breed:'俄罗斯蓝猫',description:'月牙沿着软垫弯成一圈，身前还留着一个开口。',coat:'blue',fur:'short',face:'slender',palette:{base:'#82999b',light:'#abbab5',dark:'#536a70',eye:'#90b74c',nose:'#a87584'},pose:{head:[0,0],tail:[2,1]}},
+  J:{breed:'阿比西尼亚猫',description:'跨步错开身子趴下，喜欢晒够三格阳光。',coat:'solid',fur:'short',face:'slender',palette:{base:'#a87549',light:'#deb887',dark:'#694733',eye:'#bcbe59',nose:'#bf7f72'},pose:{head:[0,0],tail:[3,1]}},
+  K:{breed:'德文卷毛猫',description:'伸爪把前爪往两边一摊，兴奋时会喵喵两声。',coat:'solid',fur:'short',face:'normal',palette:{base:'#ba8c92',light:'#e7c2bb',dark:'#80545f',eye:'#b0ce79',nose:'#b96e80'},pose:{head:[1,1.94],tail:[1,0]}}
 });

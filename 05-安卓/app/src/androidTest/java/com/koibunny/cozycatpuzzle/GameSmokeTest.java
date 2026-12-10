@@ -245,7 +245,7 @@ public class GameSmokeTest {
                 }
             }
             tapUntil("#stay-button","document.getElementById('modal-backdrop').hidden");
-            tapUntil("#collection-button","document.querySelectorAll('.collection-card').length===8");
+            tapUntil("#collection-button","document.querySelectorAll('.collection-card').length===11");
             screenshot("collection.png");instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(300);
             tapUntil("#settings-button","!!document.getElementById('sound-toggle')");
             instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(300);assertEquals("true",evaluate("document.getElementById('modal-backdrop').hidden"));

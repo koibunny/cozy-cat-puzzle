@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameSession,poseFromCells,poseCells,orientedShape} from '../src/logic.mjs';
-import {makeSearch} from '../src/shared-puzzle.mjs';
+import {makeSearch,rotations,connected,noHoles} from '../src/shared-puzzle.mjs';
 import {CAT_LOOKS} from '../src/cat-looks.mjs';
 const config=JSON.parse(fs.readFileSync(new URL('../data/levels.json',import.meta.url),'utf8'));
 test('全部30关同形状角色使用不同品种，运行数据与3D外观配置一致',()=>{
@@ -47,14 +47,14 @@ test('伙伴对角接触不算相邻',()=>{
   const s=new GameSession(c);s.place('D',{x:0,y:0,rotation:0});s.place('E',{x:1,y:1,rotation:0});
   assert.equal(s.requirements()[0].met,false);s.place('E',{x:1,y:0,rotation:0});assert.equal(s.requirements()[0].met,true);
 });
-test('30关顺序解锁、8只猫图鉴与终章存档可以完整恢复',()=>{
+test('30关顺序解锁、完整图鉴与终章存档可以完整恢复',()=>{
   const s=new GameSession(config);
   assert.equal(s.isUnlocked(1),false);assert.deepEqual(s.discovered,[]);
   for(let i=0;i<config.levels.length;i++){
     assert.equal(s.isUnlocked(i),true);s.setLevel(i);fill(s);assert.ok(s.finish());
   }
-  assert.equal(s.discovered.length,8);assert.equal(s.completed.length,30);
-  const restored=new GameSession(config,s.serialize(8765));assert.equal(restored.levelIndex,29);assert.equal(restored.completed.length,30);assert.equal(restored.discovered.length,8);assert.equal(restored.restoredActiveMs,8765);assert.equal(restored.finish(),false);
+  assert.equal(s.discovered.length,Object.keys(config.cats).length);assert.equal(s.completed.length,30);
+  const restored=new GameSession(config,s.serialize(8765));assert.equal(restored.levelIndex,29);assert.equal(restored.completed.length,30);assert.equal(restored.discovered.length,Object.keys(config.cats).length);assert.equal(restored.restoredActiveMs,8765);assert.equal(restored.finish(),false);
 });
 test('旧前三关进度、布局、设置与记录迁移到30关',()=>{
   const s=new GameSession(config);fill(s);s.finish();s.setLevel(1);s.place('A',poseFromCells(config,'A',s.level.solutions[0].A));
@@ -136,4 +136,36 @@ test('V0.8终章存档保留收工结果并解锁第21关',()=>{
   assert.equal(upgraded.isUnlocked(21),false);
   assert.equal(new GameSession(config,{...old,levelIndex:20}).level.id,1);
   assert.equal(new GameSession(config,{...old,sourceSHA256:'unrelated'}).level.id,1);
+});
+
+test('三种新拼块四朝向均能放置，且与原六形的旋转与镜像不重合',()=>{
+  const ids=['I','J','K'],shapes=ids.map(id=>config.cats[id].shape);
+  const canonical=cells=>[...rotations(cells),...rotations(cells.map(([x,y])=>[-x,y]))].map(item=>JSON.stringify(item.cells)).sort()[0];
+  assert.equal(new Set(Object.values(config.shapes).map(canonical)).size,9);
+  for(const id of ids){
+    const base=config.shapes[config.cats[id].shape],turns=rotations(base);
+    assert.equal(turns.length,4);
+    assert.ok(config.levels.slice(20).some(level=>level.catIds.includes(id)));
+    for(const {rotation,cells} of turns){
+      const width=1+Math.max(...cells.map(c=>c[0])),height=1+Math.max(...cells.map(c=>c[1]));
+      assert.ok(connected(cells));assert.ok(noHoles(cells,width,height));
+      const level={id:1,catIds:[id],availableCells:cells,sunCells:cells,solutions:[{[id]:cells}]};
+      const s=new GameSession({...config,levels:[level]});
+      assert.deepEqual(s.hint().pose,{x:0,y:0,rotation});
+      assert.ok(s.place(id,{x:0,y:0,rotation}).valid);
+      assert.ok(s.finish());
+      assert.deepEqual(new GameSession(s.config,s.serialize()).placements,s.placements);
+    }
+  }
+});
+test('V0.9.0 的改版关卡只清空旧局，保留历史和解锁',()=>{
+  const sourceSHA256=Object.keys(config.revisedLevelSources)[0];
+  for(const [levelIndex,finished] of [[24,false],[28,false],[29,false],[29,true]]){
+    const state={version:config.version,sourceSHA256,levelIndex,finished,placements:{A:{x:1,y:1,rotation:90}},trayRotations:{A:90},moves:4,hintPresses:2,activeMs:9000,completed:Array.from({length:levelIndex+Number(finished)},(_,i)=>i+1),records:[{level:levelIndex,activeMs:3000}]};
+    const s=new GameSession(config,state);
+    assert.equal(s.level.id,levelIndex+1);assert.equal(s.layoutReset,true);assert.deepEqual(s.placements,{});
+    assert.ok(s.isUnlocked(levelIndex));assert.equal(s.finished,false);
+    assert.deepEqual(s.completed,state.completed);assert.deepEqual(s.records,state.records);
+    assert.equal(s.moves,0);assert.equal(s.hintPresses,0);assert.equal(s.restoredActiveMs,undefined);
+  }
 });

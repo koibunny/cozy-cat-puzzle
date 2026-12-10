@@ -104,23 +104,36 @@ export class GameSession{
     const pose=poseFromCells(this.config,id,solution[id]);
     const blockers=Object.entries(this.placements).filter(([other,p])=>other!==id&&poseCells(this.config,other,p).some(c=>solution[id].some(t=>t[0]===c[0]&&t[1]===c[1]))).map(([other])=>other);
     const cat=this.config.cats[id];
-    return{id,pose,blockers,reason:misplaced?'先调整'+cat.name+'，给其他猫留个位置':cat.preference==='sun'?'先为'+cat.name+'留出至少2格阳光':'先找找'+cat.name+'适合的转角与方向'};
+    return{id,pose,blockers,reason:misplaced?'先调整'+cat.name+'，给其他猫留个位置':cat.preference==='sun'?'先为'+cat.name+'留出至少'+Math.ceil(this.config.shapes[cat.shape].length/2)+'格阳光':'先找找'+cat.name+'适合的转角与方向'};
   }
   serialize(activeMs=0,settings={}){
     return{version:this.config.version,sourceSHA256:this.config.sourceSHA256,levelIndex:this.levelIndex,placements:this.placements,trayRotations:this.trayRotations,completed:this.completed,records:this.records,moves:this.moves,hintPresses:this.hintPresses,finished:this.finished,activeMs,settings};
   }
+  restoreProgress(saved){
+    const levels=new Set(this.config.levels.map(level=>level.id));
+    this.completed=[...new Set((Array.isArray(saved.completed)?saved.completed:[]).filter(id=>levels.has(id)))];
+    this.records=Array.isArray(saved.records)?saved.records.filter(record=>levels.has(record?.level)).slice(-200):[];
+  }
   restore(saved){
     try{
-      if(![this.config.version,...(this.config.compatibleSaveVersions??[])].includes(saved.version)||!matchesLevelSource(this.config,saved.sourceSHA256,this.config.levels[saved.levelIndex]?.id))return false;
+      if(![this.config.version,...(this.config.compatibleSaveVersions??[])].includes(saved.version))return false;
+      const levelId=this.config.levels[saved.levelIndex]?.id;
+      const sameLayout=matchesLevelSource(this.config,saved.sourceSHA256,levelId);
+      const revisedLevels=this.config.revisedLevelSources?.[saved.sourceSHA256];
+      if(!sameLayout&&!revisedLevels?.includes(levelId))return false;
       this.setLevel(saved.levelIndex);
+      if(!sameLayout){
+        this.restoreProgress(saved);
+        this.layoutReset=true;
+        return true;
+      }
       const restored={};
       for(const[id,p]of Object.entries(saved.placements??{})){
         if(!this.evaluate(id,p,restored).valid)throw Error('存档位置无效');restored[id]={...p};
       }
       this.placements=restored;
       for(const id of this.level.catIds)if([0,90,180,270].includes(saved.trayRotations?.[id]))this.trayRotations[id]=saved.trayRotations[id];
-      this.completed=[...new Set((Array.isArray(saved.completed)?saved.completed:[]).filter(id=>this.config.levels.some(l=>l.id===id)))];
-      this.records=Array.isArray(saved.records)?saved.records.filter(r=>this.config.levels.some(l=>l.id===r?.level)).slice(-200):[];
+      this.restoreProgress(saved);
       this.moves=Number.isInteger(saved.moves)&&saved.moves>=0?saved.moves:0;
       this.hintPresses=Number.isInteger(saved.hintPresses)&&saved.hintPresses>=0?saved.hintPresses:0;
       this.finished=saved.finished===true&&this.canFinish;

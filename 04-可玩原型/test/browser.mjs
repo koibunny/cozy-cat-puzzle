@@ -24,16 +24,16 @@ async function place(p,id,cells,type='mouse'){
   if(type==='touch'){
     const cdp=await context.newCDPSession(p);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:start.x,y:start.y,id:1}]});
-    for(let i=1;i<=14;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start.x+(end.x-start.x)*i/14,y:start.y+(end.y-start.y)*i/14,id:1}]});
+    for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start.x+(end.x-start.x)*i/5,y:start.y+(end.y-start.y)*i/5,id:1}]});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
   }else{
-    await p.mouse.move(start.x,start.y);await p.mouse.down();await p.mouse.move(end.x,end.y,{steps:14});await p.mouse.up();
+    await p.mouse.move(start.x,start.y);await p.mouse.down();await p.mouse.move(end.x,end.y,{steps:5});await p.mouse.up();
   }
   const s=await state(p);assert.deepEqual(s.placements[id],pose,'实际指针放置失败 '+id+': '+JSON.stringify(s.placements));return pose;
 }
 async function saveImage(p,name){await p.waitForTimeout(200);await p.screenshot({path:output+'/'+name});}
 try{
-  await page.goto('http://127.0.0.1:4173/?test=1');await wait(page);
+  await page.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/?test=1'));await wait(page);
   assert.equal((await state(page)).levelId,1);assert.equal(await page.locator('.cat-card').count(),4);
   await page.locator('#levels-button').click();assert.equal(await page.locator('.level-option[data-level]').count(),config.levels.length);assert.equal(await page.locator('.level-option[data-level="1"]').isDisabled(),true);await page.locator('#modal-close').click();
   await page.locator('#help-button').click();assert.equal(await page.locator('.help-steps li').count(),4);await page.locator('#help-close').click();
@@ -82,7 +82,7 @@ try{
   await page.locator('#levels-button').click();await page.locator('.level-option[data-level="3"]').click();
   for(let i=3;i<config.levels.length;i++){
     assert.equal((await state(page)).levelId,i+1);
-    for(const[id,cells]of Object.entries(config.levels[i].solutions[0]))await place(page,id,cells,[4,20,25,29].includes(i)&&id==='E'?'touch':'mouse');
+    for(const[id,cells]of Object.entries(config.levels[i].solutions[0]))await place(page,id,cells,(i===4&&id==='E'||i>=20&&['I','J','K'].includes(id))?'touch':'mouse');
     assert.equal((await state(page)).canFinish,true,'第'+(i+1)+'关未就绪');
     assert.equal(await page.locator('.cat-card.unmet').count(),0);
     if(i>=4)assert.equal((await state(page)).requirements.find(r=>r.type==='buddy').met,true);
@@ -94,9 +94,9 @@ try{
   assert.equal((await state(page)).completed.length,config.levels.length);assert.ok((await page.locator('#modal-title').textContent()).includes('每一屋'));
   await saveImage(page,prefix+'-30关通关结算.png');await page.locator('#stay-button').click();
   await page.reload();await wait(page);assert.equal((await state(page)).completed.length,config.levels.length);assert.equal((await state(page)).records.length,config.levels.length);
-  await page.locator('#collection-button').click();assert.equal(await page.locator('.collection-card').count(),8);assert.equal(await page.locator('.undiscovered').count(),0);
-  await saveImage(page,prefix+'-八只猫图鉴.png');await page.locator('#modal-close').click();
-  checks.push('全部30关实际指针拖放、伙伴需求、连续结算、终章读档和8猫图鉴解锁');
+  await page.locator('#collection-button').click();assert.equal(await page.locator('.collection-card').count(),Object.keys(config.cats).length);assert.equal(await page.locator('.undiscovered').count(),0);
+  await saveImage(page,prefix+'-十一只猫图鉴.png');await page.locator('#modal-close').click();
+  checks.push('全部30关实际指针拖放、伙伴需求、连续结算、终章读档和11猫图鉴解锁');
   const completeState=await state(page);
   await page.locator('#levels-button').click();
   assert.equal(await page.locator('.level-chapter').count(),6);
@@ -108,19 +108,19 @@ try{
   await page.locator('#export-records').click();
   await page.locator('#modal-close').click();
   for(const viewport of[{width:360,height:740},{width:1440,height:960}]){
-    const extraContext=await browser.newContext({viewport});const p=await extraContext.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:4173/?test=1');await wait(p);
+    const extraContext=await browser.newContext({viewport});const p=await extraContext.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/?test=1'));await wait(p);
     const layout=await p.evaluate(()=>({height:innerHeight,scroll:document.documentElement.scrollHeight,buttonBottom:document.getElementById('finish-button').getBoundingClientRect().bottom}));
     assert.ok(layout.scroll<=layout.height);assert.ok(layout.buttonBottom<=layout.height);
     await saveImage(p,viewport.width===360?'07-手机360x740.png':'08-桌面预览.png');await extraContext.close();
   }
-  for(const viewport of[{width:360,height:740},{width:390,height:844},{width:320,height:640}]){
+  for(const viewport of[{width:360,height:740},{width:390,height:844},{width:320,height:568}]){
     await page.setViewportSize(viewport);
     const layout=await page.evaluate(()=>({height:innerHeight,scroll:document.documentElement.scrollHeight,buttonBottom:document.getElementById('finish-button').getBoundingClientRect().bottom,cards:[...document.querySelectorAll('.cat-card')].map(e=>e.getBoundingClientRect().toJSON())}));
-    assert.ok(layout.scroll<=layout.height);assert.ok(layout.buttonBottom<=layout.height);assert.equal(layout.cards.length,7);assert.ok(layout.cards.every(r=>r.y+r.height<=layout.height));
+    assert.ok(layout.scroll<=layout.height);assert.ok(layout.buttonBottom<=layout.height);assert.equal(layout.cards.length,config.levels.at(-1).catIds.length);assert.ok(layout.cards.every(r=>r.y+r.height<=layout.height));
     await saveImage(page,prefix+'-七猫-'+viewport.width+'x'+viewport.height+'.png');
     await page.locator('#levels-button').click();await page.locator('.level-option[data-level="29"]').scrollIntoViewIfNeeded();assert.equal(await page.locator('.level-option[data-level="29"]').isEnabled(),true);await page.locator('#modal-close').click();
   }
-  checks.push('七猫双行待摆区、30关滚动菜单在320×640、360×740、390×844可见');
+  checks.push('多猫双行待摆区、30关滚动菜单在320×568、360×740、390×844可见');
   checks.push('360×740与1440×960布局不溢出且操作栏可见');assert.deepEqual(errors,[]);
   const result={date:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()),version:config.appVersion,scope:'本机Chrome软件WebGL与模拟触屏；非手机真机',checks,errors,completed:completeState.completed,model:await page.evaluate(()=>window.__CAT_TEST__.modelInfo())};
   fs.writeFileSync(output+'/浏览器验证.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
