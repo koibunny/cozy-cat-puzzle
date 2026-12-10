@@ -30,7 +30,7 @@ if [ "$scope" != export ]; then
   node -e "const r=require('./android-delivery/device-checks/android-audio.json');if(!r.passed)process.exit(1);console.log('Native music controls and lifecycle passed');"
 fi
 if [ "$scope" = full ]; then
-  node -e "const r=require('./android-delivery/device-checks/android-smoke.json');if(!r.passed||r.completed.length!==20||r.backgrounds.length<20||new Set(r.backgrounds.map(b=>b.theme)).size!==4||r.backgrounds.some(b=>!b.allLoaded||!b.transparent))process.exit(1);console.log('Native Android touch checks passed: '+r.completed.length+' levels and all four backgrounds');"
+  node -e "const n=require('./04-可玩原型/data/levels.json').levels.length;const r=require('./android-delivery/device-checks/android-smoke.json');if(!r.passed||r.completed.length!==n||r.backgrounds.length<n||new Set(r.backgrounds.map(b=>b.theme)).size!==Math.ceil(n/5)||r.backgrounds.some(b=>!b.allLoaded||!b.transparent))process.exit(1);console.log('Native Android touch checks passed: '+r.completed.length+' levels and all chapter backgrounds');"
 fi
 if [ -n "${COZY_UPDATE_FROM:-}" ]; then
   mkdir -p release-update-input

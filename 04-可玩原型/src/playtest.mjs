@@ -1,3 +1,4 @@
+import {matchesLevelSource} from './logic.mjs';
 export const PLAYTEST_KEY='cozy-cat-puzzle:playtest:v1';
 const LIMIT=500,OUTCOMES=['in_progress','completed','restarted','switched','interrupted'];
 export const RATINGS={easy:'轻松',right:'刚好',hard:'有点难'};
@@ -31,7 +32,7 @@ export class PlaytestLog{
   }
   resume({level,attemptId,finished,replay,legacy,activeMs=0}){
     const entry=this.active;
-    if(!finished&&entry&&entry.id===attemptId&&entry.level===level&&entry.sourceSHA256===this.config.sourceSHA256&&entry.source===this.source){
+    if(!finished&&entry&&entry.id===attemptId&&entry.level===level&&matchesLevelSource(this.config,entry.sourceSHA256,level)&&entry.source===this.source){
       entry.resumes++;entry.activeMs=Math.max(entry.activeMs,finite(activeMs)?activeMs:0);entry.updatedAt=this.now();if(!entry.versions.includes(this.config.appVersion))entry.versions.push(this.config.appVersion);return entry;
     }
     if(entry)this.end('interrupted');

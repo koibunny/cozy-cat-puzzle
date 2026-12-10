@@ -13,6 +13,11 @@ export function poseFromCells(config,id,cells){
   for(const rotation of[0,90,180,270])if(serial(poseCells(config,id,{x,y,rotation}))===serial(cells))return{x,y,rotation};
   throw Error('无合法朝向：'+id);
 }
+export function matchesLevelSource(config,sourceSHA256,levelId){
+  if(sourceSHA256===config.sourceSHA256)return true;
+  const compatible=config.compatibleLevelSources;
+  return Boolean(compatible&&Object.hasOwn(compatible,sourceSHA256)&&levelId>=1&&levelId<=compatible[sourceSHA256]);
+}
 export class GameSession{
   constructor(config,saved=null){
     this.config=config;this.completed=[];this.records=[];this.levelIndex=0;this.placements={};this.trayRotations={};this.history=[];this.moves=0;this.hintPresses=0;
@@ -106,7 +111,7 @@ export class GameSession{
   }
   restore(saved){
     try{
-      if(![this.config.version,...(this.config.compatibleSaveVersions??[])].includes(saved.version)||saved.sourceSHA256!==this.config.sourceSHA256)return false;
+      if(![this.config.version,...(this.config.compatibleSaveVersions??[])].includes(saved.version)||!matchesLevelSource(this.config,saved.sourceSHA256,this.config.levels[saved.levelIndex]?.id))return false;
       this.setLevel(saved.levelIndex);
       const restored={};
       for(const[id,p]of Object.entries(saved.placements??{})){

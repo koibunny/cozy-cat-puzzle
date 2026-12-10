@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-10",
   "status": "awaiting-real-playtests",
   "realPlaytestSamples": 0,
-  "levelSourceSHA256": "258be3961ef528274ac09531fd7bdefb2e1da04f13598c305d24193f824d7962",
-  "levelDataChanged": false,
+  "levelSourceSHA256": "740262cf10e06adb588fa52534d0061ece868f846fc1bc2d3e00b188b97f3a4e",
+  "levelDataChanged": true,
   "priorityLevels": [
     1,
     2,
@@ -219,11 +219,111 @@
       "firstMoveDoomedRate": 0.9487179487179487,
       "firstSolutionSearchNodes": 20,
       "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 21,
+      "title": "天光铺进软垫",
+      "cats": 5,
+      "cells": 18,
+      "validSolutions": 6,
+      "firstMoveDoomedRate": 0.8247422680412371,
+      "firstSolutionSearchNodes": 6,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 22,
+      "title": "石阶边的小憩",
+      "cats": 6,
+      "cells": 20,
+      "validSolutions": 4,
+      "firstMoveDoomedRate": 0.8828125,
+      "firstSolutionSearchNodes": 7,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 23,
+      "title": "两格暖阳",
+      "cats": 6,
+      "cells": 22,
+      "validSolutions": 2,
+      "firstMoveDoomedRate": 0.9420289855072463,
+      "firstSolutionSearchNodes": 7,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 24,
+      "title": "风从台阶过",
+      "cats": 7,
+      "cells": 24,
+      "validSolutions": 4,
+      "firstMoveDoomedRate": 0.9245283018867925,
+      "firstSolutionSearchNodes": 11,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 25,
+      "title": "日光小聚",
+      "cats": 7,
+      "cells": 26,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.9678899082568807,
+      "firstSolutionSearchNodes": 219,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 26,
+      "title": "灯下歇一歇",
+      "cats": 7,
+      "cells": 24,
+      "validSolutions": 5,
+      "firstMoveDoomedRate": 0.8657718120805369,
+      "firstSolutionSearchNodes": 10,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 27,
+      "title": "月影拐弯",
+      "cats": 6,
+      "cells": 22,
+      "validSolutions": 2,
+      "firstMoveDoomedRate": 0.918918918918919,
+      "firstSolutionSearchNodes": 7,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 28,
+      "title": "晚风留个角",
+      "cats": 7,
+      "cells": 24,
+      "validSolutions": 3,
+      "firstMoveDoomedRate": 0.912621359223301,
+      "firstSolutionSearchNodes": 317,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 29,
+      "title": "窗影交错",
+      "cats": 7,
+      "cells": 26,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.9665071770334929,
+      "firstSolutionSearchNodes": 246,
+      "playtestFocus": "正常逐关观察"
+    },
+    {
+      "level": 30,
+      "title": "长夜好眠",
+      "cats": 7,
+      "cells": 26,
+      "validSolutions": 1,
+      "firstMoveDoomedRate": 0.9641025641025641,
+      "firstSolutionSearchNodes": 271,
+      "playtestFocus": "正常逐关观察"
     }
   ],
   "limitations": [
     "数学代理不能当作真人难度排名",
-    "没有真人样本，未重排或修改20关",
+    "没有真人样本，保留第1–20关，新增第21–30关",
     "优先观察首次新需求、阶段转换及搜索指标回落的关卡"
   ]
 }

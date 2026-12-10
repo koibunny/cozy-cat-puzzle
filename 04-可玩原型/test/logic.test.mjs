@@ -5,7 +5,7 @@ import {GameSession,poseFromCells,poseCells,orientedShape} from '../src/logic.mj
 import {makeSearch} from '../src/shared-puzzle.mjs';
 import {CAT_LOOKS} from '../src/cat-looks.mjs';
 const config=JSON.parse(fs.readFileSync(new URL('../data/levels.json',import.meta.url),'utf8'));
-test('全部20关同形状角色使用不同品种，运行数据与3D外观配置一致',()=>{
+test('全部30关同形状角色使用不同品种，运行数据与3D外观配置一致',()=>{
   for(const level of config.levels){
     const seen=new Set();
     for(const id of level.catIds){
@@ -19,8 +19,8 @@ test('全部20关同形状角色使用不同品种，运行数据与3D外观配�
 function fill(session,solution=session.level.solutions[0]){
   for(const[id,cells]of Object.entries(solution))assert.equal(session.place(id,poseFromCells(config,id,cells)).valid,true);
 }
-test('V1.3全部20关通过真实裁决器，接受全部已穷举有效解',()=>{
-  assert.equal(config.levels.length,20);
+test('V1.3全部30关通过真实裁决器，接受全部已穷举有效解',()=>{
+  assert.equal(config.levels.length,30);
   for(let i=0;i<config.levels.length;i++)for(const solution of config.levels[i].solutions){
     const s=new GameSession(config);s.setLevel(i);fill(s,solution);assert.equal(s.canFinish,true);
   }
@@ -47,22 +47,22 @@ test('伙伴对角接触不算相邻',()=>{
   const s=new GameSession(c);s.place('D',{x:0,y:0,rotation:0});s.place('E',{x:1,y:1,rotation:0});
   assert.equal(s.requirements()[0].met,false);s.place('E',{x:1,y:0,rotation:0});assert.equal(s.requirements()[0].met,true);
 });
-test('20关顺序解锁、8只猫图鉴与终章存档可以完整恢复',()=>{
+test('30关顺序解锁、8只猫图鉴与终章存档可以完整恢复',()=>{
   const s=new GameSession(config);
   assert.equal(s.isUnlocked(1),false);assert.deepEqual(s.discovered,[]);
-  for(let i=0;i<20;i++){
+  for(let i=0;i<config.levels.length;i++){
     assert.equal(s.isUnlocked(i),true);s.setLevel(i);fill(s);assert.ok(s.finish());
   }
-  assert.equal(s.discovered.length,8);assert.equal(s.completed.length,20);
-  const restored=new GameSession(config,s.serialize(8765));assert.equal(restored.levelIndex,19);assert.equal(restored.completed.length,20);assert.equal(restored.discovered.length,8);assert.equal(restored.restoredActiveMs,8765);assert.equal(restored.finish(),false);
+  assert.equal(s.discovered.length,8);assert.equal(s.completed.length,30);
+  const restored=new GameSession(config,s.serialize(8765));assert.equal(restored.levelIndex,29);assert.equal(restored.completed.length,30);assert.equal(restored.discovered.length,8);assert.equal(restored.restoredActiveMs,8765);assert.equal(restored.finish(),false);
 });
-test('旧前三关进度、布局、设置与记录迁移到20关',()=>{
+test('旧前三关进度、布局、设置与记录迁移到30关',()=>{
   const s=new GameSession(config);fill(s);s.finish();s.setLevel(1);s.place('A',poseFromCells(config,'A',s.level.solutions[0].A));
-  const old=s.serialize(3210,{sound:false});old.version='1.3-prototype-0.1';
+  const old=s.serialize(3210,{sound:false});old.version='1.3-prototype-0.1';old.sourceSHA256=Object.keys(config.compatibleLevelSources)[0];
   const migrated=new GameSession(config,old);assert.deepEqual(migrated.placements,s.placements);assert.deepEqual(migrated.completed,[1]);assert.equal(migrated.records.length,1);assert.equal(migrated.restoredActiveMs,3210);assert.equal(migrated.isUnlocked(1),true);
 });
-test('所有20关的两阶段提示都有可行目标且不改动当前布局',()=>{
-  for(let i=0;i<20;i++){
+test('所有30关的两阶段提示都有可行目标且不改动当前布局',()=>{
+  for(let i=0;i<config.levels.length;i++){
     const s=new GameSession(config);s.setLevel(i);
     for(let n=0;n<s.level.catIds.length;n++){
       const before=s.snapshot(),h=s.hint();assert.deepEqual(s.snapshot(),before);assert.ok(h.id);
@@ -116,4 +116,24 @@ test('提示不偷偷改布局，阻挡对象需要玩家自行调整',()=>{
 test('一次收工只记一条结果；读档后不能重复结算',()=>{
   const s=new GameSession(config);fill(s);assert.ok(s.finish(5000));assert.equal(s.finish(5000),false);assert.equal(s.records.length,1);assert.deepEqual(s.completed,[1]);
   const restored=new GameSession(config,s.serialize());assert.equal(restored.finish(),false);assert.equal(restored.records.length,1);
+});
+
+test('V0.8终章存档保留收工结果并解锁第21关',()=>{
+  const session=new GameSession(config);
+  for(let i=0;i<20;i++){
+    session.setLevel(i);
+    fill(session);
+    assert.ok(session.finish());
+  }
+  const old=session.serialize(3210,{music:false});
+  old.sourceSHA256=Object.keys(config.compatibleLevelSources)[0];
+  const upgraded=new GameSession(config,old);
+  assert.equal(upgraded.level.id,20);
+  assert.equal(upgraded.finished,true);
+  assert.deepEqual(upgraded.placements,session.placements);
+  assert.deepEqual(upgraded.records,session.records);
+  assert.equal(upgraded.isUnlocked(20),true);
+  assert.equal(upgraded.isUnlocked(21),false);
+  assert.equal(new GameSession(config,{...old,levelIndex:20}).level.id,1);
+  assert.equal(new GameSession(config,{...old,sourceSHA256:'unrelated'}).level.id,1);
 });

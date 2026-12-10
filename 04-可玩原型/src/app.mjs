@@ -2,7 +2,7 @@ import {GameSession,orientedShape,poseCells} from './logic.mjs';
 import {CatScene} from './scene.mjs';
 import {GameAudio} from './audio.mjs';
 import {PlaytestLog,PLAYTEST_KEY,RATINGS} from './playtest.mjs';
-import {backgroundForLevel,preloadBackgrounds} from './backgrounds.mjs';
+import {BACKGROUNDS,backgroundForLevel,preloadBackgrounds} from './backgrounds.mjs';
 const paths={
   paw:'M8 14c-1-3 1-5 4-5s5 2 4 5c4 1 4 5 0 5-2 0-2-1-4-1s-2 1-4 1c-4 0-4-4 0-5ZM5 9c-2 0-3-4-1-5 2-1 4 4 1 5Zm5-3c-3 0-3-5-1-5 3 0 4 5 1 5Zm5 0c-3 0-2-5 0-5 3 0 3 5 0 5Zm4 3c-3 0-1-6 1-5 3 1 1 5-1 5Z',
   grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -27,7 +27,11 @@ const $=id=>document.getElementById(id);
 const icons=root=>(root??document).querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 icons();
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const STORAGE='cozy-cat-puzzle:v1.3:prototype';
+const query=new URLSearchParams(location.search);
+const previewLevel=query.get('preview')==='21'?21:null;
+const storageSuffix=previewLevel?':preview-21':'';
+const STORAGE='cozy-cat-puzzle:v1.3:prototype'+storageSuffix;
+const PLAYTEST_STORAGE=PLAYTEST_KEY+storageSuffix;
 function playClock(){return window.CatPuzzleAndroid?.foregroundMillis?.()??performance.now();}
 let config,game,scene,audio,playtest,selected=null,pending=null,drag=null,hint=null,hintStage=0,activeMs=0,lastFrame=playClock(),modalOpen=false,toastTimer;
 let appPaused=false;
@@ -56,7 +60,7 @@ function advanceTime(){
 function save(){
   advanceTime();
   try{localStorage.setItem(STORAGE,JSON.stringify({...game.serialize(activeMs,settings),playtestAttemptId:playtest?.active?.id??null}));}catch{}
-  try{if(playtest)localStorage.setItem(PLAYTEST_KEY,JSON.stringify(playtest.state()));}catch{}
+  try{if(playtest)localStorage.setItem(PLAYTEST_STORAGE,JSON.stringify(playtest.state()));}catch{}
 }
 function exportPlaytest(){advanceTime();return playtest.export(game.records,window.CatPuzzleAndroid?'android':'web');}
 function displayPlacements(){if(!drag)return game.placements;return Object.fromEntries(Object.entries(game.placements).filter(([id])=>id!==drag.id));}
@@ -65,7 +69,8 @@ function refresh(){
   const level=game.level,placements=displayPlacements(),requirements=game.requirements(placements),met=requirements.filter(r=>r.met).length;
   const background=backgroundForLevel(level.id),area=$('play-area');
   if(area.dataset.scene!==background.id){
-    area.dataset.scene=background.id;area.style.backgroundImage='url("'+background.image+'")';area.style.backgroundColor=background.color;
+    area.dataset.scene=background.id;const image='url("'+background.image+'")';
+    area.style.backgroundImage=background.wash?'linear-gradient('+background.wash+','+background.wash+'),'+image:image;area.style.backgroundColor=background.color;
     area.setAttribute('aria-label',background.name+' · 午睡拼图棋盘');
     $('scene-name').textContent=background.name+' · '+background.first+'–'+background.last+'关';
     $('scene-message').textContent=background.message;
@@ -198,12 +203,21 @@ function openModal(html){
   requestAnimationFrame(()=>$('modal-content').querySelector('button')?.focus());
 }
 function showLevels(){
-  const options=config.levels.map((level,i)=>{
-    const unlocked=game.isUnlocked(i)||game.completed.includes(level.id);
-    return'<button class="level-option '+(game.levelIndex===i?'current':'')+'" data-level="'+i+'" '+(!unlocked?'disabled':'')+'><strong>'+String(level.id).padStart(2,'0')+'</strong><span>'+escape(level.title)+'</span><span style="margin-left:auto">'+(game.completed.includes(level.id)?'✓':unlocked?'→':'未开启')+'</span></button>';
+  const chapters=BACKGROUNDS.map(chapter=>{
+    const options=config.levels.slice(chapter.first-1,chapter.last).map(level=>{
+      const i=level.id-1,current=game.levelIndex===i,completed=game.completed.includes(level.id);
+      const unlocked=game.isUnlocked(i)||completed;
+      return '<button class="level-option '+(current?'current':'')+'" data-level="'+i+'" '+(current?'aria-current="true" ':'')+(!unlocked?'disabled':'')+'><strong>'+String(level.id).padStart(2,'0')+'</strong><span>'+escape(level.title)+'</span><span class="level-status">'+(completed?'重玩':unlocked?'可玩':'未开启')+'</span></button>';
+    }).join('');
+    return '<section class="level-chapter"><h3>'+escape(chapter.name)+' <span>'+chapter.first+'–'+chapter.last+' 关</span></h3><div class="level-grid">'+options+'</div></section>';
   }).join('');
-  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">午睡安排</h2><p class="modal-subtitle">已完成 '+game.completed.length+' / '+config.levels.length+' 关 · 把每一屋的小猫安排得刚刚好。</p><div class="level-grid">'+options+'</div>');
-  $('modal-content').querySelectorAll('[data-level]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.level);if(index!==game.levelIndex)loadLevel(index);closeModal();});
+  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">午睡安排</h2><p class="modal-subtitle">已完成 '+game.completed.length+' / '+config.levels.length+' 关</p>'+chapters);
+  $('modal-content').querySelectorAll('[data-level]').forEach(button=>button.onclick=()=>{
+    const index=Number(button.dataset.level);
+    if(index!==game.levelIndex||game.finished)loadLevel(index);
+    closeModal();
+  });
+  requestAnimationFrame(()=>$('modal-content').querySelector('[data-level="'+game.levelIndex+'"]')?.focus());
 }
 function loadLevel(index,outcome='switched'){
   advanceTime();playtest.end(outcome);
@@ -222,7 +236,7 @@ function showNeeds(){
   $('needs-close').onclick=closeModal;
 }
 function showSettings(){
-  openModal('<h2 id="modal-title">午后设置</h2><p class="modal-subtitle">按你舒服的方式，慢慢安排。</p><div class="setting-row"><span>背景音乐</span><button id="music-toggle" class="'+(settings.music?'on':'')+'" aria-pressed="'+settings.music+'">'+(settings.music?'开启':'关闭')+'</button></div><label class="music-volume-row" for="music-volume"><span>音乐音量</span><input id="music-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settings.musicVolume*100)+'"><output id="music-volume-value">'+Math.round(settings.musicVolume*100)+'%</output></label><div class="setting-row"><span>轻声音效</span><button id="sound-toggle" class="'+(settings.sound?'on':'')+'" aria-pressed="'+settings.sound+'">'+(settings.sound?'开启':'关闭')+'</button></div><div class="setting-row"><span>减少晃动</span><button id="motion-toggle" class="'+(settings.reducedMotion?'on':'')+'" aria-pressed="'+settings.reducedMotion+'">'+(settings.reducedMotion?'开启':'关闭')+'</button></div><button class="modal-secondary" id="export-records">导出试玩记录</button><p class="modal-subtitle" style="font-size:10px;margin-top:17px;margin-bottom:0">20关 · 8只猫 · 进度自动保存在本机<br>V'+escape(config.appVersion)+' · 午后小憩</p>');
+  openModal('<h2 id="modal-title">午后设置</h2><p class="modal-subtitle">按你舒服的方式，慢慢安排。</p><div class="setting-row"><span>背景音乐</span><button id="music-toggle" class="'+(settings.music?'on':'')+'" aria-pressed="'+settings.music+'">'+(settings.music?'开启':'关闭')+'</button></div><label class="music-volume-row" for="music-volume"><span>音乐音量</span><input id="music-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settings.musicVolume*100)+'"><output id="music-volume-value">'+Math.round(settings.musicVolume*100)+'%</output></label><div class="setting-row"><span>轻声音效</span><button id="sound-toggle" class="'+(settings.sound?'on':'')+'" aria-pressed="'+settings.sound+'">'+(settings.sound?'开启':'关闭')+'</button></div><div class="setting-row"><span>减少晃动</span><button id="motion-toggle" class="'+(settings.reducedMotion?'on':'')+'" aria-pressed="'+settings.reducedMotion+'">'+(settings.reducedMotion?'开启':'关闭')+'</button></div><button class="modal-secondary" id="export-records">导出试玩记录</button><p class="modal-subtitle" style="font-size:10px;margin-top:17px;margin-bottom:0">'+config.levels.length+'关 · 8只猫 · 进度自动保存在本机<br>V'+escape(config.appVersion)+' · 午后小憩</p>');
   $('music-toggle').onclick=()=>{toggleMusic();showSettings();};
   const review=document.createElement('button');review.id='playtest-button';review.className='modal-secondary';review.textContent='试玩记录与感受';$('export-records').after(review);review.onclick=showPlaytest;
   $('music-volume').oninput=event=>{settings.musicVolume=Number(event.target.value)/100;$('music-volume-value').value=event.target.value+'%';audio.sync();save();};
@@ -257,7 +271,7 @@ function showCollection(){
   openModal('<div class="modal-hero">'+icon('cat')+'</div><h2 id="modal-title">午睡猫咪图鉴</h2><p class="modal-subtitle">已认识 '+discovered.length+' / 8 只猫。每次收工，留下一张小小的相遇。</p><div class="collection-grid">'+cards+'</div>');
 }
 function showHelp(){
-  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">安排一个好午觉</h2><p class="modal-subtitle">没有倒计时，慢慢想也没关系。</p><ol class="help-steps"><li><strong>把猫拖到软垫上</strong><span>也可先选猫，再点格子。绿框能放，红框要换个位置。</span></li><li><strong>转个方向，留好空位</strong><span>点旋转，或在电脑按 R。可拖回待摆区，也能随时撤销。</span></li><li><strong>照顾三种小要求</strong><span>蛋挞至少晒2格阳光；面条别挨喇叭；糯米要挨芝麻。相邻只算上下左右。</span></li><li><strong>摆满、满意，再收工</strong><span>右上角可查看本关需求。卡住就点两次提示，金框会给出一种位置。</span></li></ol><button class="modal-primary" id="help-close">去安排小猫</button>');
+  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">安排一个好午觉</h2><p class="modal-subtitle">共 '+config.levels.length+' 关，收工后解锁下一关。已完成的关卡可以从关卡菜单重玩。</p><ol class="help-steps"><li><strong>把猫拖到软垫上</strong><span>也可先选猫，再点格子。绿框能放，红框要换个位置。</span></li><li><strong>转个方向，留好空位</strong><span>点旋转，或在电脑按 R。可拖回待摆区，也能随时撤销。</span></li><li><strong>照顾三种小要求</strong><span>蛋挞至少晒2格阳光；面条别挨喇叭；糯米要挨芝麻。相邻只算上下左右。</span></li><li><strong>摆满、满意，再收工</strong><span>右上角可查看本关需求。卡住就点两次提示，金框会给出一种位置。</span></li></ol><button class="modal-primary" id="help-close">去安排小猫</button>');
   $('help-close').onclick=closeModal;
 }
 function showReset(){
@@ -285,7 +299,7 @@ function finish(){
   const last=game.levelIndex===config.levels.length-1;
   const newCats=game.discovered.filter(id=>!previous.includes(id));
   const unlocks=newCats.length?'<div class="new-friends"><span>新朋友加入图鉴</span><div>'+newCats.map(id=>'<figure><img src="'+scene.thumbnail(id)+'" alt=""><figcaption>'+escape(config.cats[id].name)+'</figcaption></figure>').join('')+'</div></div>':'';
-  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">'+(last?'二十屋猫，都睡着啦':'这一屋，都睡着啦')+'</h2><p class="modal-subtitle">'+(last?'20关全部完成。谢谢你，给每只猫都留了好位置。':'软垫刚好铺满，每只猫的小要求也满足了。')+'</p><div class="result-stats"><div><strong>'+time+'</strong><span>有效用时</span></div><div><strong>'+record.moves+'</strong><span>调整次数</span></div><div><strong>'+record.hintPresses+'</strong><span>提示次数</span></div></div>'+unlocks+'<button class="modal-primary" id="next-button">'+(last?'回顾午睡旅程':'去下一屋')+'</button><button class="modal-secondary" id="stay-button">再看看小猫</button>');
+  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">'+(last?'每一屋猫，都睡着啦':'这一屋，都睡着啦')+'</h2><p class="modal-subtitle">'+(last?config.levels.length+'关全部完成。谢谢你，给每只猫都留了好位置。':'软垫刚好铺满，每只猫的小要求也满足了。')+'</p><div class="result-stats"><div><strong>'+time+'</strong><span>有效用时</span></div><div><strong>'+record.moves+'</strong><span>调整次数</span></div><div><strong>'+record.hintPresses+'</strong><span>提示次数</span></div></div>'+unlocks+'<button class="modal-primary" id="next-button">'+(last?'回顾午睡旅程':'去下一屋')+'</button><button class="modal-secondary" id="stay-button">再看看小猫</button>');
   $('next-button').onclick=()=>{if(last)showLevels();else{loadLevel(game.levelIndex+1);closeModal();}};$('stay-button').onclick=closeModal;
   if(attempt){$('stay-button').insertAdjacentHTML('afterend',feedbackMarkup(attempt));bindFeedback();}
 }
@@ -294,9 +308,15 @@ async function start(){
   let saved=null;try{saved=JSON.parse(localStorage.getItem(STORAGE));}catch{}
   if(saved?.settings)for(const k of['sound','music','reducedMotion'])if(typeof saved.settings[k]==='boolean')settings[k]=saved.settings[k];
   if(Number.isFinite(saved?.settings?.musicVolume))settings.musicVolume=Math.max(0,Math.min(1,saved.settings.musicVolume));
-  game=new GameSession(config,saved);activeMs=game.restoredActiveMs??0;
-  let savedLog=null;try{savedLog=JSON.parse(localStorage.getItem(PLAYTEST_KEY));}catch{}
-  playtest=new PlaytestLog(config,savedLog,{source:new URLSearchParams(location.search).has('test')?'automated-test':'local-player'});
+  game=new GameSession(config,saved);
+  if(previewLevel&&game.restoredActiveMs===undefined){
+    const index=config.levels.findIndex(level=>level.id===previewLevel);
+    game.completed=config.levels.slice(0,index).map(level=>level.id);
+    game.setLevel(index);
+  }
+  activeMs=game.restoredActiveMs??0;
+  let savedLog=null;try{savedLog=JSON.parse(localStorage.getItem(PLAYTEST_STORAGE));}catch{}
+  playtest=new PlaytestLog(config,savedLog,{source:query.has('test')?'automated-test':'local-player'});
   const restored=game.restoredActiveMs!==undefined;
   playtest.resume({level:game.level.id,finished:game.finished,replay:game.completed.includes(game.level.id),legacy:restored,activeMs,attemptId:restored?saved?.playtestAttemptId:null});
   audio=new GameAudio(settings,()=>toast('背景音乐未能加载，请重新开启试试',true));syncAudioLifecycle();
@@ -333,7 +353,7 @@ async function start(){
   requestAnimationFrame(animate);$('loading').hidden=true;$('play-area').dataset.ready='true';
   save();
   toast(game.finished?'这一屋已经收工，可从关卡菜单继续':game.levelIndex===0?'把小猫放进软垫，让蛋挞晒到2格阳光':'欢迎回来，继续安排小猫吧',false,3600);
-  if(new URLSearchParams(location.search).has('test')){
+  if(query.has('test')){
     window.__CAT_TEST__=Object.freeze({
       audioStatus:()=>audio.status(),
       backgroundInfo:()=>({theme:backgroundForLevel(game.level.id),assets:structuredClone(backgroundAssets),transparent:scene.renderer.getClearAlpha()===0}),

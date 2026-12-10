@@ -39,3 +39,18 @@ test('提示、旧版续档和跨版本数据分清；不完整用时不会进�
   let row=analyzePlaytests([exportOf(a),exportOf(b)],config.levels).groups[0].levels[0];assert.equal(row.startedClients,2);assert.equal(row.incompleteCoverageClients,1);assert.equal(row.comparableCompletions,1);assert.equal(row.medianCumulativeActiveMs,700);assert.equal(row.medianNoHintActiveMs,null);
   const c=make({prefix:'l'});c.begin(1);c.end('restarted');const old=exportOf(c);c.config={...config,appVersion:'0.8.0'};c.begin(1);c.end('completed');const mixed=analyzePlaytests([old,exportOf(c)],config.levels);assert.ok(mixed.groups.every(g=>g.levels[0].comparableCompletions===0));
 });
+
+test('扩关后延续旧关的进行中试玩记录，保留来源指纹',()=>{
+  const previous=make({prefix:'migration'});
+  const attempt=previous.begin(2);
+  previous.action('placements');
+  previous.tick(300);
+  const next={...config,appVersion:'0.9.0',sourceSHA256:'b'.repeat(64),compatibleLevelSources:{[config.sourceSHA256]:2}};
+  const upgraded=new PlaytestLog(next,previous.state());
+  upgraded.resume({level:2,attemptId:attempt.id,finished:false,activeMs:300});
+  assert.equal(upgraded.active.id,attempt.id);
+  assert.equal(upgraded.active.sourceSHA256,config.sourceSHA256);
+  assert.deepEqual(upgraded.active.versions,['0.7.0','0.9.0']);
+  assert.equal(upgraded.active.counters.placements,1);
+  assert.equal(upgraded.active.activeMs,300);
+});

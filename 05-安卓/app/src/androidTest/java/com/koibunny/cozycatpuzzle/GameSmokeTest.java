@@ -51,13 +51,14 @@ public class GameSmokeTest {
     private JSONObject state() throws Exception {return new JSONObject(evaluate("window.__CAT_TEST__.snapshot()"));}
     private JSONObject audioState() throws Exception {return new JSONObject(evaluate("window.__CAT_TEST__.audioStatus()"));}
     private void checkBackground(int level) throws Exception {
-        String[] themes={"window-living-room","garden-greenhouse","seaside-terrace","fireplace-cabin"};
-        JSONObject info=new JSONObject(evaluate("(()=>{const b=window.__CAT_TEST__.backgroundInfo(),e=document.getElementById('play-area');return{theme:b.theme.id,allLoaded:b.assets.length===4&&b.assets.every(a=>a.loaded&&a.width===1024&&a.height===1024),transparent:b.transparent,data:e.dataset.scene,image:getComputedStyle(e).backgroundImage};})()"));
+        String[] themes={"window-living-room","garden-greenhouse","seaside-terrace","fireplace-cabin","sunlit-courtyard","twilight-cabin"};
+        String[] images={themes[0],themes[1],themes[2],themes[3],themes[1],themes[3]};
+        JSONObject info=new JSONObject(evaluate("(()=>{const b=window.__CAT_TEST__.backgroundInfo(),e=document.getElementById('play-area');return{theme:b.theme.id,allLoaded:b.assets.length===6&&b.assets.every(a=>a.loaded&&a.width===1024&&a.height===1024),transparent:b.transparent,data:e.dataset.scene,image:getComputedStyle(e).backgroundImage};})()"));
         String expected=themes[(level-1)/5];
         assertEquals(expected,info.getString("theme"));assertEquals(expected,info.getString("data"));
         assertTrue("Background images did not load offline",info.getBoolean("allLoaded"));
         assertTrue("3D canvas hides the background",info.getBoolean("transparent"));
-        assertTrue(info.getString("image").contains(expected+".webp"));
+        assertTrue(info.getString("image").contains(images[(level-1)/5]+".webp"));
         backgrounds.put(new JSONObject().put("level",level).put("theme",expected).put("allLoaded",true).put("transparent",true));
     }
     private void waitForMusic() throws Exception {
@@ -226,10 +227,10 @@ public class GameSmokeTest {
                 JSONArray cats=level.getJSONArray("cats");for(int c=0;c<cats.length();c++)place(cats.getJSONObject(c));
                 assertTrue("Requirements failed for level "+(i+1),state().getBoolean("canFinish"));
                 assertEquals("0",evaluate("document.querySelectorAll('.cat-card.unmet').length"));
-                if(i==0||i==4||i==5||i==10||i==15||i==19)screenshot("level-"+(i+1)+".png");
+                if(i==0||i==4||i==5||i==10||i==15||i==19||i==20||i==25||i==levels.length()-1)screenshot("level-"+(i+1)+".png");
                 tapUntil("#finish-button","window.__CAT_TEST__.snapshot().completed.includes("+(i+1)+")");
                 assertEquals(i+1,state().getJSONArray("completed").length());completed.put(i+1);
-                if(i<19)tapUntil("#next-button","window.__CAT_TEST__.snapshot().levelId==="+(i+2));
+                if(i<levels.length()-1)tapUntil("#next-button","window.__CAT_TEST__.snapshot().levelId==="+(i+2));
                 if(i==0){
                     assertEquals("android-foreground",state().getString("clockSource"));
                     shell("input keyevent 3");
@@ -248,9 +249,9 @@ public class GameSmokeTest {
             screenshot("collection.png");instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(300);
             tapUntil("#settings-button","!!document.getElementById('sound-toggle')");
             instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);SystemClock.sleep(300);assertEquals("true",evaluate("document.getElementById('modal-backdrop').hidden"));
-            evaluate("window.__CAT_TEST__=undefined;location.reload();true");ready();assertEquals(20,state().getJSONArray("records").length());checkBackground(20);
+            evaluate("window.__CAT_TEST__=undefined;location.reload();true");ready();assertEquals(levels.length(),state().getJSONArray("records").length());checkBackground(levels.length());
             tapUntil("#help-button","!!document.getElementById('help-close')");
-            lifecycleChecks.put("reloadPreservesTwentyLevels",true);writeReport(true,"");
+            lifecycleChecks.put("reloadPreservesCompletedLevels",true);writeReport(true,"");
         }catch(Throwable error){
             try{screenshot("failure.png");writeReport(false,error.toString());}catch(Exception ignored){}
             throw new AssertionError(error);

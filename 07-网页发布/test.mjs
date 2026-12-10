@@ -51,8 +51,8 @@ try{
   const label=live?'在线网页':'子路径网页';await page.screenshot({path:path.join(output,'V'+config.appVersion+'-'+label+'实景.png')});
   await page.locator('#finish-button').click();assert.equal((await page.evaluate(()=>window.__CAT_TEST__.snapshot())).records.length,1);
   await page.reload();await page.waitForSelector('[data-ready="true"]',{timeout:90000});assert.equal((await page.evaluate(()=>window.__CAT_TEST__.snapshot())).completed.length,1);
-  await page.locator('#levels-button').click();assert.equal(await page.locator('.level-option[data-level]').count(),20);
+  await page.locator('#levels-button').click();assert.equal(await page.locator('.level-option[data-level]').count(),config.levels.length);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  const report={passed:true,version:config.appVersion,scope:live?'已发布网站：桌面Chrome模拟触屏；非手机真机':'仓库子路径下的静态发布构建检查',url,verifiedFiles:Object.keys(manifest.files).length,firstLevelPointerComplete:true,reloadPreservesProgress:true,levelMenuCount:20,external,errors};
+  const report={passed:true,version:config.appVersion,scope:live?'已发布网站：桌面Chrome模拟触屏；非手机真机':'仓库子路径下的静态发布构建检查',url,verifiedFiles:Object.keys(manifest.files).length,firstLevelPointerComplete:true,reloadPreservesProgress:true,levelMenuCount:config.levels.length,external,errors};
   fs.writeFileSync(path.join(output,'V'+config.appVersion+'-'+label+'验证.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
 }finally{await browser.close();if(server)await new Promise(resolve=>server.close(resolve));}

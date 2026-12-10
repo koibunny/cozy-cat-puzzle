@@ -7,7 +7,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo 猫咪挤一挤 - 完整20关试玩
+echo 猫咪挤一挤 - 完整30关试玩
 echo 正在检查并启动后台服务...
 node start-preview.mjs --open
 if errorlevel 1 (
