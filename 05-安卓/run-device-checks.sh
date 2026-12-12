@@ -11,6 +11,11 @@ collect() {
   exit "$status"
 }
 trap collect EXIT
+# Keep a record even if the emulator disconnects before the EXIT trap.
+adb logcat -v threadtime -b crash -b system -b main '*:W' > android-delivery/device-live.log 2>&1 &
+# Use a phone-sized WebView with a smaller software rendering surface.
+adb shell wm size 720x1280
+adb shell wm density 300
 adb shell svc wifi disable
 adb shell svc data disable
 adb install -r 05-安卓/app/build/outputs/apk/debug/app-debug.apk
