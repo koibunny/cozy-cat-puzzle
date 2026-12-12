@@ -41,6 +41,8 @@ export function boundary(cells){
 
 function surface(width,height){
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  // The transient artwork is read back for thumbnails and WebGL textures.
+  if(window.CatPuzzleAndroid)canvas.getContext('2d',{willReadFrequently:true});
   return canvas;
 }
 

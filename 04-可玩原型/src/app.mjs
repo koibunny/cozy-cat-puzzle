@@ -344,6 +344,7 @@ function finish(){
   if(attempt){$('stay-button').insertAdjacentHTML('afterend',feedbackMarkup(attempt));bindFeedback();}
 }
 async function start(){
+  if(window.CatPuzzleAndroid)document.documentElement.classList.add('android-webview');
   config=await fetch('/data/levels.json').then(r=>{if(!r.ok)throw Error('关卡读取失败');return r.json();});
   let saved=null;try{saved=JSON.parse(localStorage.getItem(STORAGE));}catch{}
   if(saved?.settings)for(const k of['sound','music','reducedMotion'])if(typeof saved.settings[k]==='boolean')settings[k]=saved.settings[k];

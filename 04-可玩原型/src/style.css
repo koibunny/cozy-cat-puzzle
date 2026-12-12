@@ -22,3 +22,6 @@
 .cat-picture canvas:not([hidden])+img{visibility:hidden}
 @media(max-width:520px){.many-cats .topbar{padding-top:max(5px,env(safe-area-inset-top))}.many-cats .cat-card{min-height:63px}.many-cats .cat-card img{height:42px}.many-cats .icon-button{height:35px}.many-cats .level-header{padding-bottom:7px}.many-cats .progress-strip{padding-bottom:9px}.many-cats .level-title h2{margin-top:2px}.many-cats .eyebrow{font-size:8px}.selection-copy>span{font-size:10px}}
 @media(max-height:700px){.many-cats .cat-card{min-height:56px}.many-cats .cat-card img{height:34px}.many-cats .tray-empty{min-height:56px}.many-cats .play-area{min-height:130px}.many-cats .selection-bar{min-height:51px;padding-top:4px;padding-bottom:4px}.many-cats .level-header{padding-bottom:5px}.many-cats .topbar{padding-top:3px}.many-cats .level-title h2{font-size:17px}.many-cats .footer-note{padding-bottom:3px}}
+/* Keep the WebGL board and the tray on separate layers in Android WebView.
+   Reusing the header's raster tile could obscure the waiting cats on launch. */
+.android-webview :is(.play-area,.selection-bar,.waiting-area){transform:translateZ(0)}
