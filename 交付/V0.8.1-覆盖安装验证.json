@@ -1,0 +1,7 @@
+{
+  "previousVersion": "0.8.0",
+  "version": "0.8.1",
+  "installed": true,
+  "updatedWithoutUninstall": true,
+  "scope": "Android 15 emulator; signed APK installation/update; not a physical phone"
+}

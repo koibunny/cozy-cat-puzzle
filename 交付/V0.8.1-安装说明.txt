@@ -1,0 +1,25 @@
+猫咪挤一挤 · 午后小憩 V0.8.1
+绘本猫咪试玩版
+
+网页试玩  https://koibunny.github.io/cozy-cat-puzzle/
+版本下载  https://github.com/koibunny/cozy-cat-puzzle/releases/tag/v0.8.1
+
+安卓
+下载 cozy-cat-puzzle-v0.8.1-android.apk。最低 Android 8，需要支持 WebGL2 的系统 WebView。安装后无需联网。
+已安装 V0.8.0 的玩家可直接覆盖更新，保留原有应用数据。不要为更新先卸载旧版。
+
+电脑离线试玩
+下载 cozy-cat-puzzle-v0.8.1-desktop.zip，解压到独立文件夹。需要安装 Node.js 和支持 WebGL2 的浏览器。
+Windows 双击“启动试玩.cmd”。若已启动旧版试玩服务，可以在新版解压目录中用 PowerShell 运行下面两行，在另一个端口试玩。
+
+    $env:CAT_PUZZLE_PORT = '4183'
+    node start-preview.mjs --open
+
+其他系统可在解压目录执行 node server.mjs，然后访问 http://127.0.0.1:4173/。
+网页、本地不同端口和安卓应用各自保存进度。用同一浏览器、同一地址继续游戏可读取已有存档。
+
+游戏
+把猫拖到软垫上，可以旋转或取回。小太阳表示阳光格。放好一只猫后，绿色对勾表示它已满足需求，琥珀色边框提示位置还要调整。
+全部铺满并满足要求后点“收工”。想看它们打盹，可以点“再看看小猫”。猫叫和呼噜声跟随操作音效开关。
+
+本次设备检查使用模拟器，实体手机的手感、扬声器效果和性能仍待验证。

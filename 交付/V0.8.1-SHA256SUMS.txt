@@ -1,0 +1,10 @@
+adedde0fec76c57576ee8e8c99d27239c53175471c2c5a85ee196aa8a2fc16a0  cozy-cat-puzzle-v0.8.1-android-audio.json
+09d94b34b84f85243a9ad3b403f0ba13314913043b478e20d03425756bda1594  cozy-cat-puzzle-v0.8.1-android-check.json
+b3cf527bf54037e57c855efd9034ab255de1dc419bb20197c22b06a2f536a2b1  cozy-cat-puzzle-v0.8.1-android-export.json
+f01d27b24f4adfef91c41f23ca23fb4d121fbeae8c565049b65ac1c5340d79de  cozy-cat-puzzle-v0.8.1-android.apk
+b3f2d15a2344e7cac3dfa0c6dd144922476bc1928d617dfc9590c6478ae000d5  cozy-cat-puzzle-v0.8.1-apk-check.json
+61f15ea9db4b7fcdd93f6250bf6f78cba60497c18ea73f31206d7f61f9ab8ef6  cozy-cat-puzzle-v0.8.1-desktop.zip
+ec4c6b037cd9bcac631a7c2b5cd81a49b076fd9d2e355ed8a37100c18d26e075  cozy-cat-puzzle-v0.8.1-install.txt
+302636b908958b9f4b8ddb5e0ca8639c3d8db43af64833f4aa6b0136c9c70ccd  cozy-cat-puzzle-v0.8.1-signature.txt
+aba6108db5f7c55fb81597938ddd1be611329e8ed683d06fd175a756a403d582  cozy-cat-puzzle-v0.8.1-update-check.json
+08e37b8b4a60be200b15e70f03e0522c8cf737de5d48a33732e5e0f5f39b6246  cozy-cat-puzzle-v0.8.1-verification.json

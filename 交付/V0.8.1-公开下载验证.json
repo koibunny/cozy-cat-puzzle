@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "release": "https://github.com/koibunny/cozy-cat-puzzle/releases/tag/v0.8.1",
+  "files": [
+    {
+      "file": "cozy-cat-puzzle-v0.8.1-android.apk",
+      "url": "https://github.com/koibunny/cozy-cat-puzzle/releases/download/v0.8.1/cozy-cat-puzzle-v0.8.1-android.apk",
+      "sha256": "f01d27b24f4adfef91c41f23ca23fb4d121fbeae8c565049b65ac1c5340d79de",
+      "bytes": 3156859,
+      "anonymousDownload": true
+    },
+    {
+      "file": "cozy-cat-puzzle-v0.8.1-desktop.zip",
+      "url": "https://github.com/koibunny/cozy-cat-puzzle/releases/download/v0.8.1/cozy-cat-puzzle-v0.8.1-desktop.zip",
+      "sha256": "61f15ea9db4b7fcdd93f6250bf6f78cba60497c18ea73f31206d7f61f9ab8ef6",
+      "bytes": 2242332,
+      "anonymousDownload": true
+    }
+  ]
+}

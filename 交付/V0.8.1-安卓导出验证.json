@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "scope": "Android emulator; actual system document picker and JSON read-back",
+  "schemaVersion": 2,
+  "attemptsWrittenAndRead": 20,
+  "automatedSourceTagged": true,
+  "systemFilePicker": true,
+  "recordsWrittenAndRead": 20,
+  "jsonReadBack": true
+}

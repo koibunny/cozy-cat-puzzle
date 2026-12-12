@@ -1,0 +1,230 @@
+{
+  "version": "0.8.1",
+  "webSource": "dc8fe0f7dfa24c52b3de9f7b6cb664662a33139a",
+  "pagesBuild": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/48995511883",
+  "browser": {
+    "passed": true,
+    "version": "0.8.1",
+    "scope": "已发布网站：桌面Chrome模拟触屏；非手机真机",
+    "url": "https://koibunny.github.io/cozy-cat-puzzle/",
+    "verifiedFiles": 30,
+    "firstLevelPointerComplete": true,
+    "reloadPreservesProgress": true,
+    "levelMenuCount": 20,
+    "external": [],
+    "errors": []
+  },
+  "publicPageTests": {
+    "previousVersionData": "0.8.0",
+    "backgrounds": [
+      "真实指针完成第5关，点下一关后从窗边客厅切换花园温室",
+      "第1/5/6/10/11/15/16/20关的五关分组边界、场景名及实际图片路径一致",
+      "刷新恢复第20关与壁炉木屋背景，旧存档格式继续可用",
+      "反复跨组切关使用已加载图片，无异步错图",
+      "四套背景均能实际放猫，320×640、390×844及桌面布局无溢出；保存4张手机实景",
+      "模拟4幅背景均加载失败，仍能进入并操作棋盘，使用主题底色"
+    ],
+    "interactions": [
+      "点选待摆猫时播放一次猫叫，卡片显示张嘴表情并回到常态",
+      "真实触摸拖起，猫咪抬离软垫、睁大眼睛",
+      "松手立即完成合法放置，视觉缓落不阻塞输入",
+      "正确放置后出现舒服的笑脸，并播放一次呼噜",
+      "落垫后高度与形体回稳，不改变占格",
+      "无效放置反馈后回到原位置，布局保持完整",
+      "放错后退回待摆区的猫咪展示不开心表情",
+      "占格合法但缺阳光时保留暂放，猫咪皱脸且无呼噜",
+      "减少晃动保留静态表情，关闭音效不会播放猫叫或呼噜"
+    ]
+  },
+  "localChrome": {
+    "unitTestsPassed": 22,
+    "catOrientationsVerified": 32,
+    "levelsCompleted": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "pointerChecks": [
+      "20关菜单、逐关锁定、操作说明可访问",
+      "手机390×844首屏、4猫14格与3D渲染",
+      "越界松手返回待摆区",
+      "真实触摸拖放与90度旋转",
+      "拖动取消不改稳定布局",
+      "系统触摸取消恢复原布局",
+      "刷新恢复稳定存档",
+      "棋盘铺满但需求未满足时禁止收工",
+      "连续撤销恢复前两步",
+      "两阶段提示只展示，不代替玩家放置",
+      "通关就绪后重复提示不会报错",
+      "几何合法但挨着吵闹猫时安静需求失败",
+      "3关均通过实际指针操作完成、结算与下一关",
+      "完成后刷新不重复结算",
+      "完成后刷新保留七只猫的睡姿与已入位头像",
+      "全部20关实际指针拖放、伙伴需求、连续结算、终章读档和8猫图鉴解锁",
+      "七猫双行待摆区、20关滚动菜单在320×640、360×740、390×844可见",
+      "360×740与1440×960布局不溢出且操作栏可见"
+    ],
+    "otherChecks": {
+      "绘本猫咪-美术检查": "第1、3、20关2D角色外观与完整图鉴检查",
+      "猫咪点选检查": "模拟触屏点选第1、3、20关的2D猫咪，按逻辑占格命中",
+      "动作反馈验证": [
+        "点选待摆猫时播放一次猫叫，卡片显示张嘴表情并回到常态",
+        "真实触摸拖起，猫咪抬离软垫、睁大眼睛",
+        "松手立即完成合法放置，视觉缓落不阻塞输入",
+        "正确放置后出现舒服的笑脸，并播放一次呼噜",
+        "落垫后高度与形体回稳，不改变占格",
+        "无效放置反馈后回到原位置，布局保持完整",
+        "放错后退回待摆区的猫咪展示不开心表情",
+        "占格合法但缺阳光时保留暂放，猫咪皱脸且无呼噜",
+        "减少晃动保留静态表情，关闭音效不会播放猫叫或呼噜"
+      ],
+      "背景音乐验证": [
+        "首次交互前不播放",
+        "真实音频解码、播放并测得非零声波",
+        "关闭操作音效不关闭背景音乐",
+        "设置开关静音，并同步主界面状态",
+        "关闭背景音乐后操作音效仍独立生效",
+        "快捷切换无重复音轨",
+        "刷新保留开关和音量",
+        "原生后台暂停与返回恢复",
+        "网页失焦与焦点事件暂停和恢复音频",
+        "320、360、390像素主界面按钮无重叠",
+        "实际跨越完整乐段后继续循环播放"
+      ],
+      "背景验证": [
+        "真实指针完成第5关，点下一关后从窗边客厅切换花园温室",
+        "第1/5/6/10/11/15/16/20关的五关分组边界、场景名及实际图片路径一致",
+        "刷新恢复第20关与壁炉木屋背景，旧存档格式继续可用",
+        "反复跨组切关使用已加载图片，无异步错图",
+        "四套背景均能实际放猫，320×640、390×844及桌面布局无溢出；保存4张手机实景",
+        "模拟4幅背景均加载失败，仍能进入并操作棋盘，使用主题底色"
+      ],
+      "移动适配检查": [
+        "系统返回优先关闭弹层",
+        "系统返回取消悬空拖动",
+        "切后台暂停有效计时并恢复",
+        "导出记录调用原生保存入口",
+        "安卓前台时钟与网页时间解耦"
+      ],
+      "启动兼容检查": [
+        "importmap",
+        "structuredClone",
+        "PointerEvent",
+        "module-load"
+      ],
+      "试玩记录验证": [
+        "首次安排开始记录，失焦暂停、返回继续计时",
+        "感受选填、小屏可操作、菜单不计时、未完成记录实际下载",
+        "无效放置、取回、撤销、两阶段提示与重来完整保留",
+        "通关、换关、重玩、刷新与旧通关记录兼容；重复导出自动化数据不计作真人",
+        "升级旧存档保留布局与用时，并标记统计覆盖不完整"
+      ],
+      "子路径网页验证": "仓库子路径下的静态发布构建检查"
+    }
+  },
+  "desktop": {
+    "filename": "cozy-cat-puzzle-v0.8.1-desktop.zip",
+    "verifiedFiles": 34,
+    "model": "illustrated-2d",
+    "externalRequests": [],
+    "sha256": "61f15ea9db4b7fcdd93f6250bf6f78cba60497c18ea73f31206d7f61f9ab8ef6"
+  },
+  "signedStartup": {
+    "url": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/48995645610",
+    "scope": "Signed release APK; Android 15 emulator; offline startup",
+    "apkSHA256": "f01d27b24f4adfef91c41f23ca23fb4d121fbeae8c565049b65ac1c5340d79de",
+    "processRunning": true,
+    "visualReview": "Checked first launch, idle screen, relaunch and selection on the signed APK."
+  },
+  "androidBuild": "https://github.com/koibunny/cozy-cat-puzzle/actions/runs/48995511789",
+  "apk": {
+    "passed": true,
+    "version": "0.8.1",
+    "versionCode": 9,
+    "packageId": "com.koibunny.cozycatpuzzle",
+    "minimumAndroidSDK": 26,
+    "targetAndroidSDK": 36,
+    "sourceCommit": "dc8fe0f7dfa24c52b3de9f7b6cb664662a33139a",
+    "sourceFiles": 29,
+    "allSourceHashesMatch": true,
+    "certificateSHA256": "2ad4d66983ac04b861dd8e0d8a1dad622718b4ab1d51e1dfefbd86dc2430b7d5",
+    "sameCertificateAsV080": true,
+    "apk": "cozy-cat-puzzle-v0.8.1-android.apk",
+    "bytes": 3156859,
+    "sha256": "f01d27b24f4adfef91c41f23ca23fb4d121fbeae8c565049b65ac1c5340d79de"
+  },
+  "android": {
+    "platform": "15",
+    "sdk": 35,
+    "webView": "124.0.6367.219",
+    "scope": "Android emulator; native touch input; not a physical phone",
+    "completed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "catArt": "illustrated-2d",
+    "audio": {
+      "passed": true,
+      "scope": "Android emulator; native taps; decoded audio signal and lifecycle, not physical speakers",
+      "decodedSignalRms": 0.02961632899145159,
+      "loopSeconds": 58.0165,
+      "backgroundContextSuspended": true,
+      "foregroundResumesSameTrack": true,
+      "savedVolume": 0.5,
+      "reloadPreservesMusicSettings": true
+    },
+    "export": {
+      "passed": true,
+      "scope": "Android emulator; actual system document picker and JSON read-back",
+      "schemaVersion": 2,
+      "attemptsWrittenAndRead": 20,
+      "automatedSourceTagged": true,
+      "systemFilePicker": true,
+      "recordsWrittenAndRead": 20,
+      "jsonReadBack": true
+    },
+    "update": {
+      "previousVersion": "0.8.0",
+      "version": "0.8.1",
+      "installed": true,
+      "updatedWithoutUninstall": true,
+      "scope": "Android 15 emulator; signed APK installation/update; not a physical phone"
+    }
+  },
+  "limitations": "实测范围为桌面 Chrome、模拟触屏及 Android 模拟器。实体手机性能、扬声器效果及真人难度仍待验证。"
+}
