@@ -19,16 +19,32 @@ try{
   assert.equal((await page.evaluate(()=>window.__CAT_TEST__.snapshot())).canFinish,true);
   for(const id of session.level.catIds){await page.locator('[data-cat="'+id+'"]').click();assert.equal(await page.locator('.cat-card.unmet').count(),0,'已满足全部需求时不应出现琥珀边框');}
   await page.locator('[data-cat="A"]').click();
-  await page.screenshot({path:fileURLToPath(new URL('../artifacts/'+prefix+'-新版猫咪-游戏实景.png',import.meta.url))});
+  await page.waitForFunction(()=>window.__CAT_TEST__.motionInfo().every(cat=>!cat.reaction));
+  await page.screenshot({path:fileURLToPath(new URL('../artifacts/'+prefix+'-绘本猫咪-游戏实景.png',import.meta.url))});
   const model=await page.evaluate(()=>window.__CAT_TEST__.modelInfo());
+  assert.equal(model.catArt,'illustrated-2d');
   for(const cat of model.cats){assert.equal(cat.breed,config.cats[cat.id].breed);assert.equal(cat.coat,config.cats[cat.id].appearance.coat);assert.equal(cat.fur,config.cats[cat.id].appearance.fur);}
   assert.notEqual(model.cats.find(c=>c.id==='B').coat,model.cats.find(c=>c.id==='G').coat);
   assert.notEqual(model.cats.find(c=>c.id==='C').fur,model.cats.find(c=>c.id==='H').fur);
   await page.setViewportSize({width:390,height:1100});await page.locator('#collection-button').click();
-  await page.screenshot({path:fileURLToPath(new URL('../artifacts/'+prefix+'-新版猫咪-图鉴实景.png',import.meta.url))});
+  const portraits=await page.locator('.collection-card img').evaluateAll(async images=>{
+    await Promise.all(images.map(image=>image.decode()));
+    return images.map(image=>image.src);
+  });
+  assert.equal(new Set(portraits).size,8);
+  await page.screenshot({path:fileURLToPath(new URL('../artifacts/'+prefix+'-绘本猫咪-图鉴实景.png',import.meta.url))});
   assert.equal(await page.getByText('暹罗猫 · 4格',{exact:true}).count(),1);assert.equal(await page.getByText('波斯猫 · 4格',{exact:true}).count(),1);
   assert.equal(await page.locator('.collection-card').count(),8);assert.equal(await page.locator('.undiscovered').count(),0);assert.deepEqual(errors,[]);
   await page.locator('#modal-close').click();
+  await page.locator('#finish-button').click();await page.locator('#stay-button').click();
+  await page.waitForFunction(()=>window.__CAT_TEST__.motionInfo().every(cat=>cat.face==='sleep'));
+  for(const viewport of [{width:390,height:844},{width:360,height:740},{width:320,height:640}]){
+    await page.setViewportSize(viewport);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const oneLine=await page.locator('#selected-description').evaluate(el=>el.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(el).lineHeight)));
+    assert.ok(oneLine,'收工提示应保持单行 '+viewport.width);
+    await page.screenshot({path:fileURLToPath(new URL('../artifacts/'+prefix+'-七猫-'+viewport.width+'x'+viewport.height+'.png',import.meta.url))});
+  }
   const checkedLevels=[];
   for(const index of[0,2]){
     await page.setViewportSize({width:390,height:844});await page.locator('#levels-button').click();await page.locator('.level-option[data-level="'+index+'"]').click();
@@ -37,6 +53,6 @@ try{
     checkedLevels.push(index+1);await page.screenshot({path:fileURLToPath(new URL('../artifacts/'+prefix+'-第'+(index+1)+'关-不同品种.png',import.meta.url))});
   }
   assert.deepEqual(errors,[]);
-  const result={passed:true,version:config.appVersion,scope:'第1、3、20关3D外观与图鉴检查；完整20关规则解集另由npm test验证',checkedLevels:[...checkedLevels,20],model,errors};
-  fs.writeFileSync(new URL('../artifacts/'+prefix+'-美术检查.json',import.meta.url),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
+  const result={passed:true,version:config.appVersion,scope:'第1、3、20关2D角色外观与完整图鉴检查',checkedLevels:[...checkedLevels,20],model,errors};
+  fs.writeFileSync(new URL('../artifacts/'+prefix+'-绘本猫咪-美术检查.json',import.meta.url),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }finally{await browser.close();}

@@ -1,9 +1,15 @@
 const MUSIC_URL=new URL('./audio/afternoon-nap.ogg',import.meta.url);
+const VOICE_URLS={
+  meow:new URL('./audio/cat-meow.ogg',import.meta.url),
+  purr:new URL('./audio/cat-purr.ogg',import.meta.url),
+};
 
 export class GameAudio{
   constructor(settings,onError=()=>{}){
     this.settings=settings;this.onError=onError;this.unlocked=false;this.paused=false;
     this.starts=0;this.effects=0;this.error=null;
+    this.voiceRequests=new Map();this.voices=new Map();this.voiceCounts={meow:0,purr:0};this.voiceBuffers=new Map();
+    this.voiceBytes=new Map(Object.entries(VOICE_URLS).map(([kind,url])=>[kind,fetch(url).then(response=>response.ok?response.arrayBuffer():null).catch(()=>null)]));
     if(settings.music)this.preload();
   }
   preload(){
@@ -28,6 +34,7 @@ export class GameAudio{
   }
   sync(){
     if(!this.ctx)return;
+    if(this.paused||!this.settings.sound)this.stopVoices();
     const gain=this.musicGain.gain,now=this.ctx.currentTime;
     gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);
     gain.linearRampToValueAtTime(this.settings.music?this.settings.musicVolume:0,now+.045);
@@ -48,8 +55,35 @@ export class GameAudio{
     finally{this.loading=false;}
   }
   setPaused(paused){this.paused=paused;if(this.unlocked)this.sync();}
+  stopVoices(){
+    this.voiceRequests.clear();
+    for(const source of this.voices.values())source.stop();
+    this.voices.clear();
+  }
+  async playVoice(kind){
+    const request=Symbol(kind);
+    this.voiceRequests.set(kind,request);
+    try{
+      const ctx=this.context();
+      if(!this.voiceBuffers.has(kind)){
+        this.voiceBuffers.set(kind,this.voiceBytes.get(kind).then(bytes=>bytes?ctx.decodeAudioData(bytes):null));
+      }
+      const buffer=await this.voiceBuffers.get(kind);
+      if(!buffer||request!==this.voiceRequests.get(kind)||!this.settings.sound||this.paused)return;
+      this.voices.get(kind)?.stop();
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=buffer;gain.gain.value=kind==='meow'?.52:.62;
+      source.connect(gain);gain.connect(ctx.destination);
+      source.onended=()=>{
+        source.disconnect();gain.disconnect();
+        if(this.voices.get(kind)===source)this.voices.delete(kind);
+      };
+      source.start();this.voices.set(kind,source);this.voiceCounts[kind]++;this.effects++;
+    }catch{}
+  }
   playEffect(kind){
     if(!this.settings.sound||this.paused||!this.unlocked)return;
+    if(Object.hasOwn(VOICE_URLS,kind)){this.playVoice(kind);return;}
     try{
       const ctx=this.context(),t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';
       const initial=kind==='invalid'?210:kind==='finish'?440:kind==='select'?520:360;
@@ -68,6 +102,6 @@ export class GameAudio{
     return{unlocked:this.unlocked,contextState:this.ctx?.state??'locked',paused:this.paused,musicEnabled:this.settings.music,
       effectsEnabled:this.settings.sound,volume:this.settings.musicVolume,gain:this.musicGain?.gain.value??0,loaded:Boolean(this.buffer),sourceStarts:this.starts,
       playing:Boolean(this.source)&&this.ctx?.state==='running'&&!this.paused&&this.settings.music&&this.settings.musicVolume>0,
-      musicRms:rms,loopSeconds:this.buffer?.duration??0,elapsed:this.source?this.ctx.currentTime-this.startedAt:0,effectCount:this.effects,error:this.error};
+      musicRms:rms,loopSeconds:this.buffer?.duration??0,elapsed:this.source?this.ctx.currentTime-this.startedAt:0,effectCount:this.effects,voiceCounts:{...this.voiceCounts},voicePlaying:this.voices.size>0,error:this.error};
   }
 }

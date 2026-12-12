@@ -10,14 +10,17 @@ varying vec3 vCatCoatPosition;
 vec3 catCoat(vec3 p){
   vec3 color=catBase;
   float x=p.x,y=p.y,z=p.z;
-  if(catCoatType>0.5 && catCoatType<2.5){
-    float bands=sin(x*12.6+abs(z)*3.5+sin(y*7.0)*0.5);
-    float stripes=smoothstep(0.58,0.88,bands);
+  if(catCoatType<0.5){
+    float loft=smoothstep(0.32,0.83,y)*(0.40+0.60*(1.0-smoothstep(0.00,1.0,abs(x-0.4))));
+    color=mix(catBase,catLight,loft*0.49);
+  }else if(catCoatType<2.5){
+    float bands=sin(x*10.8+abs(z)*6.0+sin(y*5.8+z*3.2)*0.78);
+    float stripes=smoothstep(0.48,0.86,bands);
     stripes*=0.68+0.32*smoothstep(-0.6,0.7,sin(x*4.3+z*10.0));
     if(catFace>0.5){
       stripes*=max(1.0-smoothstep(-0.07,0.01,z),smoothstep(0.24,0.30,abs(x)));
     }
-    float strength=catCoatType<1.5?0.88:0.70;
+    float strength=catCoatType<1.5?0.71:0.59;
     color=mix(catBase,catDark,stripes*strength);
     if(catFace>0.5)color=mix(color,catLight,smoothstep(0.15,0.23,z)*(1.0-smoothstep(0.20,0.28,abs(x))));
   }else if(catCoatType>2.5 && catCoatType<3.5){
@@ -40,9 +43,10 @@ vec3 catCoat(vec3 p){
     }else color=mix(catBase,catDark,clamp((x-1.55)*0.5,0.0,0.65));
   }else if(catCoatType>5.5){
     float mask=max((1.0-smoothstep(0.18,0.26,y))*0.65,max(0.0,1.0-length(p.xz)/0.66)*0.8);
-    color=mix(catBase,catDark,catFace>0.5?1.0:mask);
+    float faceMask=0.27+0.73*smoothstep(0.07,0.29,z)*(1.0-smoothstep(0.23,0.37,abs(x)));
+    color=mix(catBase,catDark,catFace>0.5?faceMask:mask);
   }
-  float grain=sin(x*153.0+sin(z*218.0)+y*173.0)*0.018;
+  float grain=sin(x*118.0+sin(z*87.0)*1.3+y*156.0)*0.023;
   return max(vec3(0.0),color*(1.0+grain));
 }`;
 
@@ -52,7 +56,7 @@ export function coatMaterial(id,face,bumpMap){
   const key=id+':'+face;
   if(materials.has(key))return materials.get(key);
   const look=CAT_LOOKS[id],p=look.palette;
-  const mat=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.96,sheen:.9,sheenRoughness:.85,sheenColor:p.light,bumpMap,bumpScale:.012});
+  const mat=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.91,sheen:1,sheenRoughness:.76,sheenColor:p.light,bumpMap,bumpScale:.015});
   mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{
       catBase:{value:new THREE.Color(p.base)},catLight:{value:new THREE.Color(p.light)},
@@ -64,6 +68,6 @@ export function coatMaterial(id,face,bumpMap){
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+coatShader)
       .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=catCoat(vCatCoatPosition);');
   };
-  mat.customProgramCacheKey=()=> 'cozy-cat-coat-v4';
+  mat.customProgramCacheKey=()=> 'cozy-cat-coat-v5';
   materials.set(key,mat);return mat;
 }

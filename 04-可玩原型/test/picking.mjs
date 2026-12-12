@@ -32,6 +32,6 @@ try{
     await context.close();
   }
   assert.equal(picked.size,8);assert.deepEqual(errors,[]);
-  const report={passed:true,version:config.appVersion,scope:'实际模拟触屏点选3D模型；第1、3、20关；装饰毛发与胡须不占用触摸范围',checkedCats:[...picked].sort(),checkedLevels:[1,3,20],adjacentEmptyCellStaysUnselected:true,errors};
+  const report={passed:true,version:config.appVersion,scope:'模拟触屏点选第1、3、20关的2D猫咪，按逻辑占格命中',checkedCats:[...picked].sort(),checkedLevels:[1,3,20],adjacentEmptyCellStaysUnselected:true,errors};
   fs.writeFileSync(new URL('../artifacts/V'+config.appVersion+'-猫咪点选检查.json',import.meta.url),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
 }finally{await browser.close();}

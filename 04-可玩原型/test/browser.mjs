@@ -85,6 +85,7 @@ try{
     for(const[id,cells]of Object.entries(config.levels[i].solutions[0]))await place(page,id,cells,i===4&&id==='E'?'touch':'mouse');
     assert.equal((await state(page)).canFinish,true,'第'+(i+1)+'关未就绪');
     assert.equal(await page.locator('.cat-card.unmet').count(),0);
+    await page.waitForFunction(()=>window.__CAT_TEST__.motionInfo().every(m=>m.visible&&Math.abs(m.faceTurn)<.35));
     if(i>=4)assert.equal((await state(page)).requirements.find(r=>r.type==='buddy').met,true);
     if([4,12,19].includes(i))await saveImage(page,prefix+'-第'+String(i+1).padStart(2,'0')+'关-完成布局.png');
     await page.locator('#finish-button').click();assert.equal((await state(page)).records.length,i+1);
@@ -94,6 +95,10 @@ try{
   assert.equal((await state(page)).completed.length,20);assert.ok((await page.locator('#modal-title').textContent()).includes('二十屋'));
   await saveImage(page,prefix+'-20关通关结算.png');await page.locator('#stay-button').click();
   await page.reload();await wait(page);assert.equal((await state(page)).completed.length,20);assert.equal((await state(page)).records.length,20);
+  await page.waitForFunction(()=>window.__CAT_TEST__.motionInfo().every(m=>m.visible&&m.face==='sleep'));
+  assert.equal(await page.locator('.cat-card.placed').count(),7);
+  assert.equal(await page.locator('#waiting-count').innerText(),'都睡着啦');
+  checks.push('完成后刷新保留七只猫的睡姿与已入位头像');
   await page.locator('#collection-button').click();assert.equal(await page.locator('.collection-card').count(),8);assert.equal(await page.locator('.undiscovered').count(),0);
   await saveImage(page,prefix+'-八只猫图鉴.png');await page.locator('#modal-close').click();
   checks.push('全部20关实际指针拖放、伙伴需求、连续结算、终章读档和8猫图鉴解锁');

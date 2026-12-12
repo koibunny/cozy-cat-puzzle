@@ -20,6 +20,7 @@ try{
   checks.push('设置开关静音，并同步主界面状态');
   await page.locator('#sound-toggle').click();await page.locator('#modal-close').click();
   const before=(await status(page)).effectCount;await page.locator('[data-cat="F"]').click();
+  await page.waitForFunction(count=>window.__CAT_TEST__.audioStatus().effectCount>count,before);
   assert.equal((await status(page)).effectCount,before+1);assert.equal((await status(page)).musicEnabled,false);checks.push('关闭背景音乐后操作音效仍独立生效');
   await page.locator('#music-button').click();await playing(page);assert.equal((await status(page)).sourceStarts,1);
   for(let n=0;n<4;n++)await page.locator('#music-button').click();await playing(page);assert.equal((await status(page)).sourceStarts,1);checks.push('快捷切换无重复音轨');

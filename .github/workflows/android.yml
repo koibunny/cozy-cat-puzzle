@@ -75,7 +75,7 @@ jobs:
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
         env:
           GH_TOKEN: ${{ github.token }}
-          COZY_UPDATE_FROM: '0.7.0'
+          COZY_UPDATE_FROM: '0.8.0'
         with:
           api-level: 35
           arch: x86_64

@@ -1,0 +1,11 @@
+Cat sound recordings
+
+cat-meow.ogg — “cat meow” by tuberatanka, CC0 1.0.
+https://freesound.org/people/tuberatanka/sounds/110011/
+https://creativecommons.org/publicdomain/zero/1.0/
+WAV copy from https://slapalert.com/sounds/cat-meow
+
+cat-purr.ogg — “Purring cat.oga” by Mysid, released into the public domain.
+https://commons.wikimedia.org/wiki/File:Purring_cat.oga
+
+Both clips have been trimmed, filtered, faded, and converted to mono Ogg Vorbis.
