@@ -20,6 +20,8 @@ const names=['窗边第一眠','安静的小角落','拐角留给谁','留一块
 const cats=Object.fromEntries(Object.entries(source.cats).map(([id,cat])=>{
   const {breed,description,coat,fur,face}=CAT_LOOKS[id];return[id,{...cat,breed,description,appearance:{coat,fur,face}}];
 }));
+// 从空棋盘开局至少需要每只猫一次落位。额外步数供试摆与取回。
+const moveLimits=[12,15,14,16,18,17,18,17,19,18,20,19,19,18,21,20,22,20,21,22,20,19,20,21,23,21,21,22,23,24];
 const levels=sourceLevels.map((level,i)=>{
   if(level.id!==i+1)throw Error('关卡编号须连续：'+level.id);
   const seen=new Set();for(const id of level.catIds){const key=cats[id].shape+':'+cats[id].breed;if(seen.has(key))throw Error('第'+level.id+'关同形状出现重复品种：'+key);seen.add(key);}
@@ -27,7 +29,9 @@ const levels=sourceLevels.map((level,i)=>{
   const result=makeSearch(source,level,true).solve({collectWitnesses:true,limit:10000});
   if(!result.exhaustive||!result.witnesses.length)throw Error('第'+level.id+'关解集未完整获得');
   const {witness,validation,seed,...publicLevel}=level;
-  return {...publicLevel,title:level.title??names[i],solutions:result.witnesses};
+  const moveLimit=moveLimits[i];
+  if(!Number.isInteger(moveLimit)||moveLimit<=level.catIds.length)throw Error('关卡步数预算无效：'+level.id);
+  return {...publicLevel,moveLimit,title:level.title??names[i],solutions:result.witnesses};
 });
 const appVersion=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version;
 const data={version:'1.3-game-0.2',appVersion,compatibleSaveVersions:['1.3-prototype-0.1'],sourceVersion:'1.3',sourceSHA256:createHash('sha256').update(raw).update(extensionRaw).digest('hex'),compatibleLevelSources:{[createHash('sha256').update(raw).digest('hex')]:originalLevelCount,[previousSource]:originalLevelCount},revisedLevelSources:{[previousSource]:extraLevels.map(level=>level.id)},cats,shapes:source.shapes,levels};

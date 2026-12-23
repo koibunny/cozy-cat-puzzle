@@ -29,7 +29,7 @@ icons();
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const query=new URLSearchParams(location.search);
 const previewLevel=query.get('preview')==='21'?21:null;
-const storageSuffix=previewLevel?':preview-21-v091':'';
+const storageSuffix=previewLevel?':preview-21-v092':'';
 const STORAGE='cozy-cat-puzzle:v1.3:prototype'+storageSuffix;
 const PLAYTEST_STORAGE=PLAYTEST_KEY+storageSuffix;
 function playClock(){return window.CatPuzzleAndroid?.foregroundMillis?.()??performance.now();}
@@ -55,10 +55,11 @@ function toggleMusic(){settings.music=!settings.music;audio.sync();renderMusicBu
 function syncAudioLifecycle(){audio?.setPaused(appPaused||document.hidden||(!window.CatPuzzleAndroid&&!windowFocused));}
 function advanceTime(){
   const clock=playClock(),delta=Math.max(0,clock-lastFrame);lastFrame=clock;
-  if(game&&!game.finished&&!document.hidden&&!appPaused&&!modalOpen&&(window.CatPuzzleAndroid||windowFocused)){activeMs+=delta;playtest?.tick(delta);}
+  if(game&&!game.finished&&!game.outOfMoves&&!document.hidden&&!appPaused&&!modalOpen&&(window.CatPuzzleAndroid||windowFocused)){activeMs+=delta;playtest?.tick(delta);}
 }
 function save(){
   advanceTime();
+  playtest?.countMoves(game.moves,game.moveLimit,game.legacyMoveStart);
   try{localStorage.setItem(STORAGE,JSON.stringify({...game.serialize(activeMs,settings),playtestAttemptId:playtest?.active?.id??null}));}catch{}
   try{if(playtest)localStorage.setItem(PLAYTEST_STORAGE,JSON.stringify(playtest.state()));}catch{}
 }
@@ -82,9 +83,14 @@ function refresh(){
   $('play-area').classList.toggle('has-cats',Object.keys(placements).length>0);
   $('need-count').textContent=met+'/'+requirements.length;$('needs-button').classList.toggle('all-met',met===requirements.length);
   $('waiting-count').textContent=(level.catIds.length-Object.keys(placements).length)+'只在等位置';
+  const movesLeft=game.movesLeft,moveCount=game.moves+'/'+game.moveLimit,moveLabel='余 '+movesLeft+' 步';
+  if($('move-count').textContent!==moveCount)$('move-count').textContent=moveCount;
+  if($('move-left').textContent!==moveLabel)$('move-left').textContent=moveLabel;
+  $('move-progress').classList.toggle('low',movesLeft<=3&&!game.finished);
+  $('move-ended').hidden=!game.outOfMoves;
   $('undo-button').disabled=!game.history.length||Boolean(drag)||game.finished;
   $('finish-button').disabled=!game.canFinish||Boolean(drag)||game.finished;
-  $('rotate-button').disabled=!selected||game.finished;$('return-button').disabled=!selected||!game.placements[selected]||Boolean(drag)||game.finished;
+  $('rotate-button').disabled=!selected||game.finished||game.outOfMoves;$('return-button').disabled=!selected||!game.placements[selected]||Boolean(drag)||game.finished||game.movesLeft===0;
   if(selected){
     const cat=config.cats[selected],rotation=drag?.id===selected?drag.pose.rotation:game.placements[selected]?.rotation??game.trayRotations[selected];
     $('selected-name').textContent=cat.name;
@@ -103,7 +109,7 @@ function renderTray(){
   for(const id of game.level.catIds){
     const card=tray.querySelector('[data-cat="'+id+'"]'),cat=config.cats[id],p=game.placements[id],rotation=drag?.id===id?drag.pose.rotation:p?.rotation??game.trayRotations[id],isPlaced=Boolean(p)&&drag?.id!==id;
     card.classList.toggle('placed',isPlaced);card.classList.toggle('selected',selected===id);card.setAttribute('aria-pressed',String(selected===id));
-    const img=card.querySelector('img'),src=scene.thumbnail(id,rotation);if(img.src!==src)img.src=src;
+    const img=card.querySelector('img'),src=scene.thumbnail(id,rotation,drag?.id===id?'held':reaction===id?'blocked':'idle');if(img.src!==src)img.src=src;
     card.querySelector('.on-board').hidden=!isPlaced;
     const requirement=game.requirements(displayPlacements()).find(r=>r.id===id);
     card.classList.toggle('unmet',Boolean(isPlaced&&requirement&&!requirement.met));card.classList.toggle('need-met',Boolean(requirement?.met));
@@ -120,7 +126,7 @@ function currentShape(id,rotation){return orientedShape(config.shapes[config.cat
 function shapeSize(id,rotation){const cells=currentShape(id,rotation);return{w:Math.max(...cells.map(c=>c[0]))+1,h:Math.max(...cells.map(c=>c[1]))+1};}
 function liftFor(type){return type==='touch'?.42:.08;}
 function beginPointer(event){
-  if(modalOpen||game.finished||pending||event.button>0||event.isPrimary===false)return;
+  if(modalOpen||game.finished||game.outOfMoves||pending||event.button>0||event.isPrimary===false)return;
   const card=event.target.closest?.('.cat-card');let id,from,world;
   if(card){id=card.dataset.cat;from='tray';}
   else if(event.target===$('game-canvas')){
@@ -140,7 +146,7 @@ function updateDrag(event){
   drag.clientX=event.clientX;drag.clientY=event.clientY;
   drag.pose.x=Math.round(world.x+(game.level.width-1)/2-drag.grab.x);
   drag.pose.y=Math.round(world.z+(game.level.height-1)/2-drag.grab.y-liftFor(drag.type));
-  const result=game.evaluate(drag.id,drag.pose);
+  const result=game.evaluate(drag.id,drag.pose);drag.blocked=!result.valid;
   scene.preview(poseCells(config,drag.id,drag.pose),result.valid?'valid':'invalid');scene.sync(game.placements,selected,drag);
 }
 function movePointer(event){
@@ -153,10 +159,16 @@ function movePointer(event){
   if(drag){event.preventDefault();updateDrag(event);}
 }
 function pointerWithin(element,x,y){const r=element.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;}
+let reaction=null,reactionTimer;
+function showReject(id){
+  scene.reject(id);reaction=id;
+  clearTimeout(reactionTimer);
+  reactionTimer=setTimeout(()=>{reaction=null;renderTray();},850);
+}
 function commitPlacement(id,pose){
   const result=game.place(id,pose);
   if(result.valid){if(result.changed){scene.bounce(id);playtest.action('placements');}sound('place');}
-  else{playtest.action('invalidDrops');scene.reject(id);toast(result.reason,true);sound('invalid');}
+  else{playtest.action('invalidDrops');showReject(id);toast(result.reason,true);sound('invalid');}
   hint=null;hintStage=0;$('hint-label').hidden=true;save();return result;
 }
 function endPointer(event){
@@ -166,7 +178,7 @@ function endPointer(event){
     updateDrag(event);
     if(pointerWithin($('waiting-area'),event.clientX,event.clientY)){if(game.takeBack(drag.id))playtest.action('returns');sound('place');save();}
     else if(pointerWithin($('game-canvas'),event.clientX,event.clientY))commitPlacement(drag.id,{...drag.pose});
-    else{playtest.action('invalidDrops');toast('放回原来的位置啦');sound('invalid');save();}
+    else{playtest.action('invalidDrops');showReject(drag.id);toast('放回原来的位置啦');sound('invalid');save();}
   }else if(source.from==='empty'){
     const world=scene.screenToWorld(event.clientX,event.clientY);
     const pose={x:Math.round(world.x+(game.level.width-1)/2),y:Math.round(world.z+(game.level.height-1)/2),rotation:source.rotation};
@@ -181,13 +193,13 @@ function cancelDrag(){
   if(pointerId!==undefined)try{$('app').releasePointerCapture(pointerId);}catch{}
 }
 function rotate(){
-  if(!selected||game.finished)return;
+  if(!selected||game.finished||game.outOfMoves)return;
   if(drag){
     const size=shapeSize(drag.id,drag.pose.rotation);drag.grab={x:size.h-1-drag.grab.y,y:drag.grab.x};drag.pose.rotation=(drag.pose.rotation+90)%360;
     playtest.action('rotations');
     updateDrag({clientX:drag.clientX,clientY:drag.clientY});refresh();sound('select');
   }else{
-    const result=game.rotate(selected);if(!result.valid){toast(result.reason,true);sound('invalid');}else{playtest.action('rotations');sound('select');}refresh();save();
+    const result=game.rotate(selected);if(!result.valid){showReject(selected);toast(result.reason,true);sound('invalid');}else{playtest.action('rotations');sound('select');}refresh();save();
   }
 }
 function closeModal(){
@@ -220,7 +232,7 @@ function showLevels(){
   requestAnimationFrame(()=>$('modal-content').querySelector('[data-level="'+game.levelIndex+'"]')?.focus());
 }
 function loadLevel(index,outcome='switched'){
-  advanceTime();playtest.end(outcome);
+  advanceTime();playtest.end(outcome);reaction=null;clearTimeout(reactionTimer);
   cancelDrag();game.setLevel(index);selected=null;hint=null;hintStage=0;activeMs=0;lastFrame=playClock();
   playtest.begin(game.level.id,{replay:game.completed.includes(game.level.id)});
   scene.setLevel(game.level);$('cat-tray').dataset.level='';$('hint-label').hidden=true;refresh();save();
@@ -271,7 +283,7 @@ function showCollection(){
   openModal('<div class="modal-hero">'+icon('cat')+'</div><h2 id="modal-title">午睡猫咪图鉴</h2><p class="modal-subtitle">已认识 '+discovered.length+' / '+Object.keys(config.cats).length+' 只猫。每次收工，留下一张小小的相遇。</p><div class="collection-grid">'+cards+'</div>');
 }
 function showHelp(){
-  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">安排一个好午觉</h2><p class="modal-subtitle">共 '+config.levels.length+' 关，收工后解锁下一关。已完成的关卡可以从关卡菜单重玩。</p><ol class="help-steps"><li><strong>把猫拖到软垫上</strong><span>也可先选猫，再点格子。绿框能放，红框要换个位置。</span></li><li><strong>转个方向，留好空位</strong><span>点旋转，或在电脑按 R。可拖回待摆区，也能随时撤销。</span></li><li><strong>照顾三种小要求</strong><span>爱晒太阳的猫至少要有一半身子在阳光里，五格的跨步要晒三格。面条别挨吵闹的猫，糯米要挨芝麻。相邻只算上下左右。</span></li><li><strong>摆满、满意，再收工</strong><span>右上角可查看本关需求。卡住就点两次提示，金框会给出一种位置。</span></li></ol><button class="modal-primary" id="help-close">去安排小猫</button>');
+  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">安排一个好午觉</h2><p class="modal-subtitle">共 '+config.levels.length+' 关，收工后解锁下一关。已完成的关卡可以从关卡菜单重玩。</p><ol class="help-steps"><li><strong>把猫拖到软垫上</strong><span>也可先选猫，再点格子。绿框能放，红框要换个位置。</span></li><li><strong>转个方向，留好空位</strong><span>放入、移动、取回或旋转后占格改变，各用一步。托盘试转、无效落点和提示免费。撤销复原摆法，已用步数照计。</span></li><li><strong>照顾三种小要求</strong><span>爱晒太阳的猫至少要有一半身子在阳光里，五格的跨步要晒三格。面条别挨吵闹的猫，糯米要挨芝麻。相邻只算上下左右。</span></li><li><strong>摆满、满意，再收工</strong><span>最后一步摆对也能收工。步数用完可直接重开。卡住时点两次提示，金框会给出一种位置。</span></li></ol><button class="modal-primary" id="help-close">去安排小猫</button>');
   $('help-close').onclick=closeModal;
 }
 function showReset(){
@@ -299,7 +311,7 @@ function finish(){
   const last=game.levelIndex===config.levels.length-1;
   const newCats=game.discovered.filter(id=>!previous.includes(id));
   const unlocks=newCats.length?'<div class="new-friends"><span>新朋友加入图鉴</span><div>'+newCats.map(id=>'<figure><img src="'+scene.thumbnail(id)+'" alt=""><figcaption>'+escape(config.cats[id].name)+'</figcaption></figure>').join('')+'</div></div>':'';
-  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">'+(last?'每一屋猫，都睡着啦':'这一屋，都睡着啦')+'</h2><p class="modal-subtitle">'+(last?config.levels.length+'关全部完成。谢谢你，给每只猫都留了好位置。':'软垫刚好铺满，每只猫的小要求也满足了。')+'</p><div class="result-stats"><div><strong>'+time+'</strong><span>有效用时</span></div><div><strong>'+record.moves+'</strong><span>调整次数</span></div><div><strong>'+record.hintPresses+'</strong><span>提示次数</span></div></div>'+unlocks+'<button class="modal-primary" id="next-button">'+(last?'回顾午睡旅程':'去下一屋')+'</button><button class="modal-secondary" id="stay-button">再看看小猫</button>');
+  openModal('<div class="modal-hero">'+icon('paw')+'</div><h2 id="modal-title">'+(last?'每一屋猫，都睡着啦':'这一屋，都睡着啦')+'</h2><p class="modal-subtitle">'+(last?config.levels.length+'关全部完成。谢谢你，给每只猫都留了好位置。':'软垫刚好铺满，每只猫的小要求也满足了。')+'</p><div class="result-stats"><div><strong>'+time+'</strong><span>有效用时</span></div><div><strong>'+record.moves+'</strong><span>已用步数 / '+record.moveLimit+'</span></div><div><strong>'+record.hintPresses+'</strong><span>提示次数</span></div></div>'+unlocks+'<button class="modal-primary" id="next-button">'+(last?'回顾午睡旅程':'去下一屋')+'</button><button class="modal-secondary" id="stay-button">再看看小猫</button>');
   $('next-button').onclick=()=>{if(last)showLevels();else{loadLevel(game.levelIndex+1);closeModal();}};$('stay-button').onclick=closeModal;
   if(attempt){$('stay-button').insertAdjacentHTML('afterend',feedbackMarkup(attempt));bindFeedback();}
 }
@@ -332,7 +344,7 @@ async function start(){
   });
   $('rotate-button').onclick=rotate;$('return-button').onclick=()=>{cancelDrag();if(game.takeBack(selected)){playtest.action('returns');sound('place');refresh();save();}};
   $('undo-button').onclick=()=>{cancelDrag();if(game.undo()){playtest.action('undos');hint=null;hintStage=0;$('hint-label').hidden=true;refresh();save();sound('place');}};
-  $('hint-button').onclick=showHint;$('reset-button').onclick=showReset;$('finish-button').onclick=finish;
+  $('hint-button').onclick=showHint;$('reset-button').onclick=showReset;$('restart-limit').onclick=()=>loadLevel(game.levelIndex,'restarted');$('finish-button').onclick=finish;
   $('settings-button').onclick=showSettings;$('levels-button').onclick=showLevels;$('level-chip').onclick=showLevels;$('needs-button').onclick=showNeeds;$('modal-close').onclick=closeModal;
   $('music-button').onclick=toggleMusic;
   $('collection-button').onclick=showCollection;$('help-button').onclick=showHelp;
@@ -352,17 +364,17 @@ async function start(){
   }
   requestAnimationFrame(animate);$('loading').hidden=true;$('play-area').dataset.ready='true';
   save();
-  toast(game.layoutReset?'这关换了新拼图，已保留原有通关记录。':game.finished?'这一屋已经收工，可从关卡菜单继续':game.levelIndex===0?'把小猫放进软垫，让蛋挞晒到2格阳光':'欢迎回来，继续安排小猫吧',false,3600);
+  if(!game.outOfMoves)toast(game.legacyMoveStart&&!game.finished?'已保留旧摆法，从现在开始计步。':game.layoutReset?'这关换了新拼图，已保留原有通关记录。':game.finished?'这一屋已经收工，可从关卡菜单继续':game.levelIndex===0?'把小猫放进软垫，让蛋挞晒到2格阳光':'欢迎回来，继续安排小猫吧',false,3600);
   if(query.has('test')){
     window.__CAT_TEST__=Object.freeze({
       audioStatus:()=>audio.status(),
       backgroundInfo:()=>({theme:backgroundForLevel(game.level.id),assets:structuredClone(backgroundAssets),transparent:scene.renderer.getClearAlpha()===0}),
       playtestExport:()=>exportPlaytest(),
-      snapshot:()=>structuredClone({levelIndex:game.levelIndex,levelId:game.level.id,placements:game.placements,trayRotations:game.trayRotations,requirements:game.requirements(),canFinish:game.canFinish,completed:game.completed,records:game.records,selected,drag:drag?{id:drag.id,pose:drag.pose}:null,activeMs,clockSource:window.CatPuzzleAndroid?.foregroundMillis?'android-foreground':'browser'}),
+      snapshot:()=>structuredClone({levelIndex:game.levelIndex,levelId:game.level.id,placements:game.placements,trayRotations:game.trayRotations,requirements:game.requirements(),canFinish:game.canFinish,completed:game.completed,records:game.records,moves:game.moves,moveLimit:game.moveLimit,movesLeft:game.movesLeft,outOfMoves:game.outOfMoves,selected,drag:drag?{id:drag.id,pose:drag.pose}:null,activeMs,clockSource:window.CatPuzzleAndroid?.foregroundMillis?'android-foreground':'browser'}),
       screenForCell:(x,y)=>scene.screenForCell(x,y),
       screenForDrop:(id,pose,type='mouse')=>{const size=shapeSize(id,pose.rotation);return scene.screenForCell(pose.x+(size.w-1)/2,pose.y+(size.h-1)/2+liftFor(type));},
       modelInfo:()=>({models:scene.catModels.size,cats:[...scene.catModels].map(([id,m])=>({id,breed:m.userData.breed,coat:m.userData.coat,fur:m.userData.fur,face:m.userData.face})),triangles:scene.renderer.info.render.triangles,drawCalls:scene.renderer.info.render.calls,geometries:scene.renderer.info.memory.geometries,webgl:true}),
-      motionInfo:()=>[...scene.catModels].map(([id,m])=>({id,visible:m.visible,held:scene.dragging?.id===id,x:m.position.x,z:m.position.z,height:m.position.y,scale:m.scale.toArray(),headAngle:m.userData.head.rotation.x,tailAngle:m.userData.tail.rotation.y,landingAge:m.userData.landingAge,rejectAge:m.userData.rejectAge,targetX:m.userData.targetX,targetZ:m.userData.targetZ})),
+      motionInfo:()=>[...scene.catModels].map(([id,m])=>({id,visible:m.visible,expression:m.userData.expression,held:scene.dragging?.id===id,x:m.position.x,z:m.position.z,height:m.position.y,scale:m.scale.toArray(),headAngle:m.userData.head.rotation.x,tailAngle:m.userData.tail.rotation.y,landingAge:m.userData.landingAge,rejectAge:m.userData.rejectAge,targetX:m.userData.targetX,targetZ:m.userData.targetZ})),
     });
   }
 }

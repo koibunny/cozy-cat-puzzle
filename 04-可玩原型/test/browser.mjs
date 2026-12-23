@@ -33,7 +33,7 @@ async function place(p,id,cells,type='mouse'){
 }
 async function saveImage(p,name){await p.waitForTimeout(200);await p.screenshot({path:output+'/'+name});}
 try{
-  await page.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/?test=1'));await wait(page);
+  await page.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4175)+'/?test=1'));await wait(page);
   assert.equal((await state(page)).levelId,1);assert.equal(await page.locator('.cat-card').count(),4);
   await page.locator('#levels-button').click();assert.equal(await page.locator('.level-option[data-level]').count(),config.levels.length);assert.equal(await page.locator('.level-option[data-level="1"]').isDisabled(),true);await page.locator('#modal-close').click();
   await page.locator('#help-button').click();assert.equal(await page.locator('.help-steps li').count(),4);await page.locator('#help-close').click();
@@ -87,7 +87,7 @@ try{
     assert.equal(await page.locator('.cat-card.unmet').count(),0);
     if(i>=4)assert.equal((await state(page)).requirements.find(r=>r.type==='buddy').met,true);
     if([4,12,19,20,25,29].includes(i))await saveImage(page,prefix+'-第'+String(i+1).padStart(2,'0')+'关-完成布局.png');
-    await page.locator('#finish-button').click();assert.equal((await state(page)).records.length,i+1);
+    await page.locator('#finish-button').click();assert.equal((await state(page)).records.length,i+1);assert.equal((await state(page)).records.at(-1).moves,config.levels[i].catIds.length);
     console.log('实际指针通关 '+(i+1)+'/'+config.levels.length);
     if(i<config.levels.length-1)await page.locator('#next-button').click();
   }
@@ -98,6 +98,7 @@ try{
   await saveImage(page,prefix+'-十一只猫图鉴.png');await page.locator('#modal-close').click();
   checks.push('全部30关实际指针拖放、伙伴需求、连续结算、终章读档和11猫图鉴解锁');
   const completeState=await state(page);
+  assert.ok(completeState.records.every(record=>record.moveRules===1&&record.moves<=record.moveLimit));
   await page.locator('#levels-button').click();
   assert.equal(await page.locator('.level-chapter').count(),6);
   await page.locator('.level-option[data-level="29"]').click();
@@ -108,7 +109,7 @@ try{
   await page.locator('#export-records').click();
   await page.locator('#modal-close').click();
   for(const viewport of[{width:360,height:740},{width:1440,height:960}]){
-    const extraContext=await browser.newContext({viewport});const p=await extraContext.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/?test=1'));await wait(p);
+    const extraContext=await browser.newContext({viewport});const p=await extraContext.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4175)+'/?test=1'));await wait(p);
     const layout=await p.evaluate(()=>({height:innerHeight,scroll:document.documentElement.scrollHeight,buttonBottom:document.getElementById('finish-button').getBoundingClientRect().bottom}));
     assert.ok(layout.scroll<=layout.height);assert.ok(layout.buttonBottom<=layout.height);
     await saveImage(p,viewport.width===360?'07-手机360x740.png':'08-桌面预览.png');await extraContext.close();

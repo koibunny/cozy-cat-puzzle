@@ -13,7 +13,7 @@ try{
       if(feature==='importmap')HTMLScriptElement.supports=()=>false;
       else Object.defineProperty(window,feature,{configurable:true,value:undefined});
     },feature);
-    const page=await context.newPage();await page.goto('http://127.0.0.1:4173/');
+    const page=await context.newPage();await page.goto('http://127.0.0.1:4175/');
     await page.locator('#startup-retry').waitFor();
     assert.equal(await page.locator('#play-area').getAttribute('data-startup'),feature==='module-load'?'load-failed':'unsupported');
     assert.equal(await page.locator('#startup-retry').isEnabled(),true);assert.equal(await page.locator('#settings-button').isDisabled(),true);

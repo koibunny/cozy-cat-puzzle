@@ -42,8 +42,11 @@ vec3 catCoat(vec3 p){
     float mask=max((1.0-smoothstep(0.18,0.26,y))*0.65,max(0.0,1.0-length(p.xz)/0.66)*0.8);
     color=mix(catBase,catDark,catFace>0.5?1.0:mask);
   }
-  float grain=sin(x*153.0+sin(z*218.0)+y*173.0)*0.018;
-  return max(vec3(0.0),color*(1.0+grain));
+  float axis=mix(z,x,catFace);
+  float drift=sin(x*7.0+y*5.2)*0.9;
+  float fine=sin(axis*137.0+drift+y*58.0);
+  float soft=sin(axis*62.0+sin(x*31.0-y*12.0)*1.7+z*14.0);
+  return max(vec3(0.0),color*(1.0+fine*0.013+soft*0.021));
 }`;
 
 // Fragment coloring keeps stripes and patches smooth at every mesh resolution.
@@ -52,7 +55,7 @@ export function coatMaterial(id,face,bumpMap){
   const key=id+':'+face;
   if(materials.has(key))return materials.get(key);
   const look=CAT_LOOKS[id],p=look.palette;
-  const mat=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.96,sheen:.9,sheenRoughness:.85,sheenColor:p.light,bumpMap,bumpScale:.012});
+  const mat=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.81,sheen:.34,sheenRoughness:.73,sheenColor:p.light,bumpMap,bumpScale:.012});
   mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{
       catBase:{value:new THREE.Color(p.base)},catLight:{value:new THREE.Color(p.light)},
@@ -64,6 +67,6 @@ export function coatMaterial(id,face,bumpMap){
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+coatShader)
       .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=catCoat(vCatCoatPosition);');
   };
-  mat.customProgramCacheKey=()=> 'cozy-cat-coat-v4';
+  mat.customProgramCacheKey=()=> 'cozy-cat-coat-v5';
   materials.set(key,mat);return mat;
 }

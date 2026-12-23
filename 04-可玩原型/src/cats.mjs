@@ -13,7 +13,11 @@ const eyeMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2
 function furBump(){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d'),r=rng(807);
   ctx.fillStyle='#888';ctx.fillRect(0,0,256,256);
-  for(let i=0;i<11000;i++){const x=r()*256,y=r()*256;ctx.strokeStyle=i%2?'#a7a7a7':'#696969';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(r()-.5)*2,y+1+r()*3);ctx.stroke();}
+  for(let i=0;i<9200;i++){
+    const x=r()*256,y=r()*256,length=2+r()*7,drift=.9*Math.sin(y/27)+.6*Math.cos(x/31);
+    ctx.strokeStyle=i%2?'#969696':'#777777';ctx.lineWidth=.35+r()*.6;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+drift*.55,y+length*.55,x+drift,y+length);ctx.stroke();
+  }
   const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return t;
 }
 const bumpTexture=furBump();
@@ -176,13 +180,15 @@ function furOn(parent,geo,id,count,face=false,long=false,offset=null,part='body'
       v.copy(a).multiplyScalar(1-u-w).addScaledVector(b,u).addScaledVector(c,w);
       n.fromBufferAttribute(norm,ix[0]).multiplyScalar(1-u-w);a.fromBufferAttribute(norm,ix[1]);b.fromBufferAttribute(norm,ix[2]);n.addScaledVector(a,u).addScaledVector(b,w).normalize();
       if(n.y<-.15)continue;
-      const len=(long?.045:.012)+r()*(long?.050:.018),col=coat(id,v.x,v.y,v.z,face);
-      const flow=face?new THREE.Vector3(v.x*.5,-.12,v.z*.2):new THREE.Vector3(.35,-.10,.10);
-      flow.addScaledVector(n,-flow.dot(n)).multiplyScalar(long?.07:.022);
+      const cheek=face?Math.max(0,Math.abs(v.x)-.23)*4:0;
+      const len=(long?.028:.009)+r()*(long?.035:.009)+cheek*.019;
+      const col=coat(id,v.x,v.y,v.z,face);
+      const flow=face?new THREE.Vector3(v.x*1.9,-.23,-.15):new THREE.Vector3(.66,-.14,.12+Math.sin(v.x*1.25)*.37);
+      flow.addScaledVector(n,-flow.dot(n)).multiplyScalar(long?.067:.034);
       const mid=v.clone().addScaledVector(n,len*.65).addScaledVector(flow,.35),tip=v.clone().addScaledVector(n,len).add(flow);
       vertices.push(v.x,v.y,v.z,mid.x,mid.y,mid.z,mid.x,mid.y,mid.z,tip.x,tip.y,tip.z);
-      col.multiplyScalar(1.02+r()*.06);
-      for(const alpha of[.55,.30,.30,0])colors.push(col.r,col.g,col.b,alpha);
+      col.multiplyScalar(.94+r()*.14);
+      for(const alpha of[.46,.26,.26,0])colors.push(col.r,col.g,col.b,alpha);
     }
     fur=new THREE.BufferGeometry();fur.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));fur.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));cache.set(key,fur);
   }
@@ -196,6 +202,14 @@ function ear(parent,id,side,x,z){
   const geo=new THREE.ExtrudeGeometry(shape,{depth:.065,bevelEnabled:true,bevelSegments:3,bevelSize:.028,bevelThickness:.028,curveSegments:7});
   const mesh=new THREE.Mesh(geo,material(outer));mesh.castShadow=true;group.add(mesh);
   const inside=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.008,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.008,curveSegments:7}),pink);inside.position.set(0,.035,.096);inside.scale.set(.58,.61,1);group.add(inside);
+  const fibers=[];
+  for(let i=0;i<15;i++){
+    const spread=(i-7)*.009,curve=Math.sin(i*1.7)*.012;
+    fibers.push(spread,.071,.112,spread*.65+curve,.16+Math.abs(spread)*.32,.117);
+  }
+  const fiberGeo=new THREE.BufferGeometry();
+  fiberGeo.setAttribute('position',new THREE.Float32BufferAttribute(fibers,3));
+  const earFur=new THREE.LineSegments(fiberGeo,whiskerMaterial);earFur.raycast=()=>{};group.add(earFur);
   group.updateMatrix();
   for(const child of [...group.children]){
     child.updateMatrix();child.geometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(group.matrix,child.matrix));
@@ -230,8 +244,7 @@ function face(parent,id,hx,hz){
   const whiskers=[];
   for(const side of[-1,1]){
     const e=surface(side*(round?.185:.175),.55,.014),eye=new THREE.Group();eye.position.copy(e.point);eye.rotation.x=Math.atan2(e.normal.z,e.normal.y);head.add(eye);
-    if(id==='H')stroke(eye,[[-.070,.018,-.005],[0,.020,.020],[.070,.018,-.005]],ink,.010);
-    else{
+    {
       ellipse(eye,material('#3b3631',.6),0,0,0,.091,.016,.068);
       ellipse(eye,material(p.eye,.28),0,.010,.002,.077,.011,.058);
       ellipse(eye,material('#24282a',.22),0,.020,.005,id==='A'?.018:.026,.008,.047);
@@ -250,7 +263,27 @@ function face(parent,id,hx,hz){
   const noseShape=new THREE.Shape();noseShape.moveTo(-.043,0);noseShape.quadraticCurveTo(0,.018,.043,0);noseShape.lineTo(0,-.037);noseShape.closePath();
   const nosePoint=surface(0,id==='H'?.80:.88,.025);
   const nose=new THREE.Mesh(new THREE.ExtrudeGeometry(noseShape,{depth:.009,bevelEnabled:true,bevelSegments:2,bevelSize:.005,bevelThickness:.004}),material(p.nose,.56));nose.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),nosePoint.normal);nose.position.copy(nosePoint.point);head.add(nose);
-  for(const side of[-1,1])stroke(head,[[0,.92],[0,1.00],[side*.039,1.10],[side*.070,1.05]].map(([x,a])=>surface(x,a,.030).point.toArray()),ink,.0045);
+  const expressions={};
+  const faceLine=(group,points,radius=.007)=>stroke(group,points.map(([x,a])=>surface(x,a,.035).point.toArray()),ink,radius);
+  const curious=look.face==='slender',gentle=long||round;
+  for(const mood of ['idle','held','placed','blocked']){
+    const group=new THREE.Group();head.add(group);expressions[mood]=group;
+    if(mood==='held'){
+      faceLine(group,[[-.032,1.04],[0,.99],[.032,1.04],[0,1.14],[-.032,1.04]],.008);
+    }else if(mood==='blocked'){
+      faceLine(group,[[-.064,1.115],[-.027,1.028],[.012,1.042],[.067,1.12]],.009);
+    }else for(const side of [-1,1]){
+      const smile=mood==='placed'?.105:curious?.063:.073;
+      faceLine(group,[[0,.94],[0,1.00],[side*.047,1.095],[side*smile,mood==='placed'?1.003:1.055]]);
+    }
+    for(const side of [-1,1]){
+      const height=mood==='held'?.29:mood==='blocked'?.355:mood==='placed'?.40:gentle?.38:.34;
+      const tilt=mood==='blocked'?-.102:mood==='held'?.012:curious?.05:.020;
+      faceLine(group,[[side*.110,height-tilt],[side*.174,height-.035],[side*.243,height+tilt]],.010);
+    }
+    compact(group);group.traverse(part=>{part.raycast=()=>{};part.castShadow=false;});
+    group.visible=mood==='idle';
+  }
   if(id==='A'||id==='F'){
     const stripe=material(p.dark);
     stroke(head,[[-.12,.995,-.12],[-.07,1.013,-.17],[0,1.023,-.12],[.07,1.013,-.17],[.12,.995,-.12]],stripe,.008);
@@ -263,7 +296,7 @@ function face(parent,id,hx,hz){
   // Animate the head around its center rather than around the floor.
   for(const child of head.children)child.position.y-=headY;
   head.position.y=headY;
-  return{head,eyeParts};
+  return{head,eyeParts,expressions};
 }
 export function makeCat(config,id){
   const cat=config.cats[id],cells=config.shapes[cat.shape],p=palettes[id],look=CAT_LOOKS[id],long=look.fur==='long';
@@ -273,7 +306,7 @@ export function makeCat(config,id){
   const maxX=Math.max(...cells.map(c=>c[0]));let hx=0,hz=0;
   if(look.pose)[hx,hz]=look.pose.head;
   else if(cat.shape==='O4'){hx=.37;hz=.96;}
-  const {head,eyeParts}=face(inner,id,hx,hz);
+  const {head,eyeParts,expressions}=face(inner,id,hx,hz);
   if(cat.shape==='O4')head.position.y+=.22;
   if(look.pose){head.scale.setScalar(.80);head.position.y-=.09;}
   const tail=new THREE.Group();inner.add(tail);const tailMat=material(id==='E'||look.coat==='point'?p.dark:p.base);
@@ -303,8 +336,23 @@ export function makeCat(config,id){
   for(const child of tail.children)child.position.sub(tailRoot);
   tail.position.copy(tailRoot);
   root.traverse(o=>{o.userData.catId=id;});
-  root.userData={id,breed:look.breed,coat:look.coat,fur:look.fur,face:look.face,inner,head,tail,eyeParts,rotation:0,baseHeight:.255,landingAge:1,rejectAge:1,seed:id.charCodeAt(0),targetX:0,targetZ:0};return root;
+  root.userData={id,breed:look.breed,coat:look.coat,fur:look.fur,face:look.face,inner,head,tail,eyeParts,expressions,expression:'idle',rotation:0,baseHeight:.255,landingAge:1,rejectAge:1,seed:id.charCodeAt(0),targetX:0,targetZ:0};return root;
 }
 export function disposeCat(model){
   const shared=new Set([unitSphere,...cache.values()]);model.traverse(o=>{if(o.geometry&&!shared.has(o.geometry))o.geometry.dispose();});
+}
+
+export function setCatExpression(model,mood,blink=1){
+  const d=model.userData,look=CAT_LOOKS[d.id];
+  if(d.expression!==mood){
+    d.expressions[d.expression].visible=false;
+    d.expressions[mood].visible=true;
+    d.expression=mood;
+  }
+  const resting=d.id==='H'?.47:look.fur==='long'?.72:look.face==='slender'?.89:1;
+  const opening=mood==='held'?1.27:mood==='placed'?.45:mood==='blocked'?.58:resting;
+  for(const eye of d.eyeParts){
+    eye.scale.x=mood==='held'?1.08:mood==='blocked'?.91:1;
+    eye.scale.z=opening*blink;
+  }
 }

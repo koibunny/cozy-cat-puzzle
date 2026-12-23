@@ -26,7 +26,7 @@ async function dragStart(id,pose){
 }
 async function drop(){await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
 try{
-  await page.goto('http://127.0.0.1:4173/?test=1');await page.waitForSelector('[data-ready="true"]',{timeout:90000});
+  await page.goto('http://127.0.0.1:4175/?test=1');await page.waitForSelector('[data-ready="true"]',{timeout:90000});
   const pose=poseFromCells(config,'G',config.levels[0].solutions[0].G);
   await dragStart('G',pose);await page.waitForTimeout(160);const held=await motion('G');
   assert.equal((await state()).drag.id,'G');assert.ok(held.height>.6);checks.push('真实触摸拖起，猫咪抬离软垫');

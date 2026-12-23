@@ -24,11 +24,13 @@
     <div class="progress-strip">
       <span class="progress-item"><i data-icon="grid"></i><strong id="cell-count">14</strong><span>格软垫</span></span>
       <span class="progress-item"><i data-icon="cat"></i><strong id="placed-count">0/4</strong><span>已入位</span></span>
+      <span class="move-progress" id="move-progress" aria-live="polite"><strong id="move-count">–</strong><span id="move-left"></span></span>
       <button class="requirement-progress" id="needs-button"><i data-icon="sun"></i><strong id="need-count">0/1</strong><span>必达需求</span></button>
     </div>
     <section class="play-area" id="play-area" aria-label="午睡拼图棋盘">
       <canvas id="game-canvas" aria-label="可拖放猫咪的3D棋盘"></canvas>
       <div class="board-label"><span class="tiny-sun" data-icon="sun"></span><span id="scene-message">日光正好，慢慢安排。</span></div>
+      <div id="move-ended" class="move-ended" hidden><strong>步数用完啦</strong><button id="restart-limit">重开本关</button></div>
       <div id="loading" class="loading"><span data-icon="paw"></span><p>小猫正在找舒服的位置…</p><noscript>请启用浏览器的JavaScript后再打开游戏。</noscript></div>
       <div class="board-message" id="board-message" role="status" aria-live="polite"></div>
       <div class="hint-label" id="hint-label" hidden></div>

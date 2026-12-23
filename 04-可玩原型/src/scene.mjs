@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {orientedShape} from './logic.mjs';
-import {makeCat,disposeCat} from './cats.mjs';
+import {makeCat,disposeCat,setCatExpression} from './cats.mjs';
 export function boundary(cells){
   const available=new Set(cells.map(c=>c.join(','))),edges=[];
   for(const[x,y]of cells){
@@ -145,7 +145,8 @@ export class CatScene{
       model.rotation.z=held&&!this.reducedMotion?Math.sin(time*7)*.010:0;
       const cycle=(time+d.seed*.53)%(4.4+d.seed%3*.6),close=cycle<.22?Math.sin(cycle/.22*Math.PI)**2:0;
       const blink=this.reducedMotion||id==='H'?1:1-close*.88;
-      for(const eye of d.eyeParts)eye.scale.z=blink;
+      const mood=held?(this.dragging.blocked?'blocked':'held'):d.rejectAge<.8?'blocked':d.landingAge<.78?'placed':'idle';
+      setCatExpression(model,mood,blink);
       d.tail.rotation.y=this.reducedMotion?0:Math.sin(time*(held?2.5:1.1)+d.seed)*(held?.055:.018);
       d.head.rotation.z=held&&!this.reducedMotion?Math.sin(time*4)*.025:0;d.head.rotation.x=this.reducedMotion?0:landing*.045;
       if(d.landingAge<.65&&!this.reducedMotion)landingShadow=true;
@@ -154,10 +155,10 @@ export class CatScene{
     if(landingShadow)this.renderer.shadowMap.needsUpdate=true;
     this.renderer.render(this.scene,this.camera);
   }
-  thumbnail(id,rotation=0){
-    const cacheKey=id+':'+rotation;if(this.thumbnails.has(cacheKey))return this.thumbnails.get(cacheKey);
+  thumbnail(id,rotation=0,mood='idle'){
+    const cacheKey=id+':'+rotation+':'+mood;if(this.thumbnails.has(cacheKey))return this.thumbnails.get(cacheKey);
     if(!this.thumbRenderer){this.thumbRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});this.thumbRenderer.setSize(360,240);this.thumbRenderer.setPixelRatio(1);this.thumbRenderer.outputColorSpace=THREE.SRGBColorSpace;this.thumbRenderer.toneMapping=THREE.ACESFilmicToneMapping;this.thumbRenderer.toneMappingExposure=1.05;}
-    const scene=new THREE.Scene();lighting(scene,false);const cat=makeCat(this.config,id);this.orient(cat,rotation);scene.add(cat);
+    const scene=new THREE.Scene();lighting(scene,false);const cat=makeCat(this.config,id);this.orient(cat,rotation);setCatExpression(cat,mood);scene.add(cat);
     const shape=orientedShape(this.config.shapes[this.config.cats[id].shape],rotation),w=Math.max(...shape.map(c=>c[0]))+1,h=Math.max(...shape.map(c=>c[1]))+1;
     const viewW=Math.max(w+.55,(h+.65)*1.5),viewH=viewW/1.5,camera=new THREE.OrthographicCamera(-viewW/2,viewW/2,viewH/2,-viewH/2,.1,20);
     cat.position.set(-(w-1)/2,0,-(h-1)/2);

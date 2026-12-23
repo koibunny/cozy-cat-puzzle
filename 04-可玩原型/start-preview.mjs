@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url)),logDir=path.join(root,'artifacts','service');
 const {version}=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
-let port=Number(process.env.CAT_PUZZLE_PORT||4173),url='http://127.0.0.1:'+port;
+let port=Number(process.env.CAT_PUZZLE_PORT||4175),url='http://127.0.0.1:'+port;
 fs.mkdirSync(logDir,{recursive:true});
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function health(){
@@ -13,7 +13,7 @@ async function health(){
 async function main(){
   let status=await health();
   if(status&&status.version!==version&&!process.env.CAT_PUZZLE_PORT){
-    port=4174;
+    port=4176;
     url='http://127.0.0.1:'+port;
     status=await health();
   }

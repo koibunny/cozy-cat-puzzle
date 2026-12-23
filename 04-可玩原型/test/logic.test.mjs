@@ -169,3 +169,58 @@ test('V0.9.0 的改版关卡只清空旧局，保留历史和解锁',()=>{
     assert.equal(s.moves,0);assert.equal(s.hintPresses,0);assert.equal(s.restoredActiveMs,undefined);
   }
 });
+
+test('30关步数预算均容纳精确铺法及试错余量',()=>{
+  for(const [index,level] of config.levels.entries()){
+    assert.ok(Number.isInteger(level.moveLimit)&&level.moveLimit>=level.catIds.length+6);
+    const game=new GameSession(config);game.setLevel(index);
+    for(const [id,cells] of Object.entries(level.solutions[0])){
+      const pose=poseFromCells(config,id,cells);
+      while(game.trayRotations[id]!==pose.rotation)assert.equal(game.rotate(id).cost,0);
+      assert.equal(game.place(id,pose).cost,1);
+      assert.equal(game.place(id,{rotation:pose.rotation,y:pose.y,x:pose.x}).changed,false);
+    }
+    assert.equal(game.moves,level.catIds.length);
+    assert.ok(game.finish());
+  }
+});
+test('无效放置、提示、托盘转向、同占格旋转与撤销不返还步数',()=>{
+  const game=new GameSession(config),level=game.level;
+  assert.equal(game.rotate('H').cost,0);game.hint();
+  assert.equal(game.place('H',{x:900,y:900,rotation:0}).valid,false);
+  assert.equal(game.moves,0);
+  const pose=poseFromCells(config,'H',level.solutions[0].H);
+  assert.equal(game.place('H',pose).cost,1);
+  assert.equal(game.rotate('H').cost,0);
+  assert.equal(game.takeBack('H'),true);
+  assert.equal(game.moves,2);
+  assert.equal(game.undo(),true);
+  assert.equal(game.moves,2);
+  assert.ok(game.placements.H);
+});
+test('最后一步既可收工，也会在未解开时耗尽并持久化',()=>{
+  const game=new GameSession(config),pieces=Object.entries(game.level.solutions[0]);
+  const moves=game.moveLimit-pieces.length;
+  for(const [solved,cats] of [[true,pieces],[false,pieces.slice(0,-1)]]){
+    const s=new GameSession(config,{...game.serialize(),moves:moves+(solved?0:1)});
+    for(const [id,cells] of cats)assert.ok(s.place(id,poseFromCells(config,id,cells)).valid);
+    assert.equal(s.movesLeft,0);
+    const restored=new GameSession(config,s.serialize());
+    assert.equal(restored.movesLeft,0);assert.equal(restored.outOfMoves,!solved);
+    assert.equal(Boolean(restored.finish()),solved);
+    if(!solved){
+      const [id,cells]=pieces.at(-1);assert.equal(restored.place(id,poseFromCells(config,id,cells)).exhausted,true);
+      assert.ok(s.undo());assert.equal(s.movesLeft,0);
+      s.setLevel(0);assert.equal(s.movesLeft,s.moveLimit);
+    }
+  }
+});
+test('旧版本的计数口径不扣预算，保留已有布局和历史',()=>{
+  const game=new GameSession(config);
+  const id=game.level.catIds[0];game.place(id,poseFromCells(config,id,game.level.solutions[0][id]));
+  const legacy={...game.serialize(),moves:999,records:[{level:1,moves:55}]};delete legacy.moveRules;
+  const upgraded=new GameSession(config,legacy);
+  assert.deepEqual(upgraded.placements,game.placements);assert.deepEqual(upgraded.records,legacy.records);
+  assert.equal(upgraded.movesLeft,upgraded.moveLimit);assert.equal(upgraded.legacyMoveStart,true);
+  assert.equal(new GameSession(config,upgraded.serialize()).legacyMoveStart,true);
+});

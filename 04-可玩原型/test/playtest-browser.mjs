@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {GameSession,poseFromCells} from '../src/logic.mjs';
 import {analyzePlaytests} from '../scripts/playtest-analysis.mjs';
 const config=JSON.parse(fs.readFileSync(new URL('../data/levels.json',import.meta.url),'utf8'));
-const output=fileURLToPath(new URL('../artifacts/',import.meta.url)),prefix='V'+config.appVersion,base=process.env.CAT_PUBLIC_URL??'http://127.0.0.1:4173/';
+const output=fileURLToPath(new URL('../artifacts/',import.meta.url)),prefix='V'+config.appVersion,base=process.env.CAT_PUBLIC_URL??'http://127.0.0.1:4175/';
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
 const errors=[],checks=[];
 const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});

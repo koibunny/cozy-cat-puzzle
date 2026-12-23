@@ -10,7 +10,7 @@ async function open(session){
   await context.addInitScript(saved=>localStorage.setItem('cozy-cat-puzzle:v1.3:prototype',JSON.stringify(saved)),session.serialize(0,{sound:false,reducedMotion:true}));
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await page.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/?test=1'));await page.waitForSelector('[data-ready="true"]',{timeout:90000});
+  await page.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4175)+'/?test=1'));await page.waitForSelector('[data-ready="true"]',{timeout:90000});
   await page.waitForTimeout(300);return{context,page};
 }
 async function touchCell(page,cell){const point=await page.evaluate(([x,y])=>window.__CAT_TEST__.screenForCell(x,y),cell);await page.touchscreen.tap(point.x,point.y);return page.evaluate(()=>window.__CAT_TEST__.snapshot());}

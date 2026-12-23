@@ -18,7 +18,7 @@ log.begin(20);
 log.end('completed');
 
 const saveKey='cozy-cat-puzzle:v1.3:prototype';
-const url='http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/';
+const url='http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4175)+'/';
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
 try{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -65,7 +65,7 @@ try{
   await ready();
   assert.equal((await state()).levelId,21);
   assert.deepEqual(await normalStorage(),saved);
-  const preview=await page.evaluate(key=>JSON.parse(localStorage.getItem(key+':preview-21-v091')),PLAYTEST_KEY);
+  const preview=await page.evaluate(key=>JSON.parse(localStorage.getItem(key+':preview-21-v092')),PLAYTEST_KEY);
   assert.ok(preview.entries.some(attempt=>attempt.level===21&&attempt.counters.hintRequests===1));
   const revisedHash=Object.keys(config.revisedLevelSources)[0];
   await page.evaluate(({key,data})=>localStorage.setItem(key,JSON.stringify(data)),{key:saveKey,data:{...old.serialize(),sourceSHA256:revisedHash,levelIndex:21,placements:{A:{x:0,y:0,rotation:90}},moves:6,activeMs:3000,finished:false,completed:[...old.completed,21],records:[...old.records,{level:21,activeMs:1500}]}});

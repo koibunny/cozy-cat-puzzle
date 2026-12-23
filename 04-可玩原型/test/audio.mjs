@@ -10,7 +10,7 @@ const playing=page=>page.waitForFunction(()=>{const a=window.__CAT_TEST__.audioS
 try{
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await page.goto(new URL('?test=1',live??'http://127.0.0.1:4173/').href);await page.waitForSelector('[data-ready="true"]',{timeout:90000});
+  await page.goto(new URL('?test=1',live??'http://127.0.0.1:4175/').href);await page.waitForSelector('[data-ready="true"]',{timeout:90000});
   assert.equal((await status(page)).unlocked,false);assert.equal((await status(page)).sourceStarts,0);checks.push('首次交互前不播放');
   await page.locator('#settings-button').click();await playing(page);let audio=await status(page);
   assert.ok(Math.abs(audio.loopSeconds-58)<.05);assert.equal(audio.sourceStarts,1);checks.push('真实音频解码、播放并测得非零声波');
@@ -46,6 +46,6 @@ try{
     assert.equal((await status(page)).sourceStarts,1);checks.push('实际跨越完整乐段后继续循环播放');
   }
   assert.deepEqual(errors,[]);
-  const report={passed:true,version:config.appVersion,scope:live?'已发布网页音乐与控制检查':'本机Chrome实际音频解码及Web Audio信号检查；不代表实体手机扬声器',url:live??'http://127.0.0.1:4173/',checks,audio:await status(page),errors};
+  const report={passed:true,version:config.appVersion,scope:live?'已发布网页音乐与控制检查':'本机Chrome实际音频解码及Web Audio信号检查；不代表实体手机扬声器',url:live??'http://127.0.0.1:4175/',checks,audio:await status(page),errors};
   fs.writeFileSync(new URL('../artifacts/V'+config.appVersion+(live?'-在线音乐验证.json':'-背景音乐验证.json'),import.meta.url),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 }finally{await browser.close();}

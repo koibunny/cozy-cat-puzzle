@@ -10,6 +10,7 @@ function clean(entry){
   if(!entry||!identifier(entry.id)||!Number.isInteger(entry.level)||entry.level<1||!OUTCOMES.includes(entry.outcome)||!finite(entry.activeMs)||!entry.startedAt||!Array.isArray(entry.versions))return null;
   return{id:entry.id,level:entry.level,sourceSHA256:String(entry.sourceSHA256??''),versions:entry.versions.filter(v=>typeof v==='string').slice(-10),source:entry.source==='automated-test'?'automated-test':'local-player',coverage:entry.coverage==='full'?'full':'legacy_resume',replay:entry.replay===true,
     startedAt:String(entry.startedAt),updatedAt:String(entry.updatedAt??entry.startedAt),endedAt:entry.endedAt?String(entry.endedAt):null,outcome:entry.outcome,activeMs:entry.activeMs,resumes:finite(entry.resumes)?entry.resumes:0,
+    ...(Number.isInteger(entry.moveLimit)&&entry.moveLimit>0&&Number.isInteger(entry.moves)&&entry.moves>=0?{moveLimit:entry.moveLimit,moves:Math.min(entry.moves,entry.moveLimit),moveRules:1,legacyMoveStart:entry.legacyMoveStart===true}:{}),
     counters:Object.fromEntries(COUNTERS.map(k=>[k,finite(entry.counters?.[k])?Math.floor(entry.counters[k]):0])),rating:Object.hasOwn(RATINGS,entry.rating)?entry.rating:null};
 }
 
@@ -37,6 +38,9 @@ export class PlaytestLog{
     }
     if(entry)this.end('interrupted');
     return finished?null:this.begin(level,{replay,coverage:legacy?'legacy_resume':'full',activeMs});
+  }
+  countMoves(moves,moveLimit,legacyMoveStart){
+    if(this.active&&Number.isFinite(moveLimit))Object.assign(this.active,{moves,moveLimit,moveRules:1,legacyMoveStart});
   }
   tick(ms){if(this.active&&finite(ms))this.active.activeMs+=ms;}
   action(kind){if(this.active&&COUNTERS.includes(kind)){this.active.counters[kind]++;this.active.updatedAt=this.now();}}

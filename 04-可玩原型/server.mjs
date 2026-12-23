@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url));
-const port=Number(process.env.CAT_PUZZLE_PORT||4173);
+const port=Number(process.env.CAT_PUZZLE_PORT||4175);
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 const version=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version;
 const server=http.createServer((req,res)=>{
@@ -29,4 +29,4 @@ server.on('error',error=>{
   console.error(error.code==='EADDRINUSE'?'端口已在使用；可先打开 http://localhost:'+port+' 查看已运行的试玩。':error.message);
   process.exitCode=1;
 });
-server.listen(port,'0.0.0.0',()=>console.log('猫咪挤一挤：http://localhost:'+server.address().port));
+server.listen(port,'127.0.0.1',()=>console.log('猫咪挤一挤：http://localhost:'+server.address().port));

@@ -14,7 +14,7 @@ try{
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.addInitScript(data=>localStorage.setItem('cozy-cat-puzzle:v1.3:prototype',JSON.stringify(data)),saved);
-  await page.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4173)+'/?test=1'));await page.waitForSelector('[data-ready="true"]',{timeout:90000});
+  await page.goto(('http://127.0.0.1:'+(process.env.CAT_PUZZLE_PORT||4175)+'/?test=1'));await page.waitForSelector('[data-ready="true"]',{timeout:90000});
   await page.locator('[data-cat="A"]').click();await page.waitForTimeout(3800);
   assert.equal((await page.evaluate(()=>window.__CAT_TEST__.snapshot())).canFinish,true);
   for(const id of session.level.catIds){await page.locator('[data-cat="'+id+'"]').click();assert.equal(await page.locator('.cat-card.unmet').count(),0,'已满足全部需求时不应出现琥珀边框');}

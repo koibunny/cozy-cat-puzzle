@@ -54,3 +54,13 @@ test('扩关后延续旧关的进行中试玩记录，保留来源指纹',()=>{
   assert.equal(upgraded.active.counters.placements,1);
   assert.equal(upgraded.active.activeMs,300);
 });
+
+test('试玩记录保存限步版本，重新加载后导出预算与实际用步',()=>{
+  const log=new PlaytestLog(config);
+  log.begin(1);
+  log.countMoves(7,12,true);
+  const restored=new PlaytestLog(config,log.state());
+  const [attempt]=restored.export([],'web').attempts;
+  assert.equal(attempt.moves,7);assert.equal(attempt.moveLimit,12);
+  assert.equal(attempt.moveRules,1);assert.equal(attempt.legacyMoveStart,true);
+});

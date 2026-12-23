@@ -18,3 +18,10 @@
 .level-chapter h3{margin:0 0 8px;font-size:13px;color:#785e42}
 .level-chapter h3 span{margin-left:4px;font-size:11px;font-weight:400;color:#8d775b}
 .level-status{margin-left:auto}
+
+.move-progress{display:inline-flex;align-items:baseline;gap:4px;color:#476c59;white-space:nowrap;font-size:11px}
+.move-progress strong{font-variant-numeric:tabular-nums;font-size:13px}
+.move-progress.low{color:#973e31}
+.move-ended{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;border-radius:24px;background:#fff3de;color:#773a30;white-space:nowrap;box-shadow:0 2px 10px #4e2c2444;font-size:12px}
+.move-ended button{min-height:36px;padding:0 12px;border:0;border-radius:18px;background:#914b3c;color:white;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:380px){.progress-strip{gap:5px;padding-inline:10px}.progress-strip .progress-item>i,.requirement-progress>i{display:none}.progress-strip .progress-item,.requirement-progress{gap:3px}.move-progress{gap:3px}}
